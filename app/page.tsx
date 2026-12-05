@@ -127,7 +127,7 @@ function HomeContent() {
             <h1 className="hero-title">
               I&apos;m <NameRotator />
             </h1>
-            <div className="hero-sub">一個喜歡 VOCALOID 和畫插畫的怪人</div>
+            <div className="hero-sub">一個喜歡 VOCALOID 和寫扣的怪人</div>
             <div className="hero-actions">
               <Link
                 className="btn-primary"

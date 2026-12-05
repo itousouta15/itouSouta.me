@@ -40,8 +40,8 @@ export default async function AboutPage() {
         <div className="about-main">
           <div className="about-lead">ciallo～ 我是 itouSouta</div>
           <p className="about-p">
-            一個喜歡 VOCALOID 和畫插畫的怪人。
-            會做點術曲和畫點插畫插畫，偶爾寫點程式/ᐠ｡ꞈ｡ᐟ\
+            一個喜歡 VOCALOID 和寫扣的怪人。
+            會做點術曲和畫點插寫扣，偶爾寫點程式/ᐠ｡ꞈ｡ᐟ\
           </p>
           <p className="about-p">
             其實好像也沒有甚麼好說的，反正我就是一個無聊的高中生
