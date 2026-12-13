@@ -87,7 +87,7 @@ const ENDPOINTS: Endpoint[] = [
 export default function ApiPage() {
   return (
     <section style={{ paddingBottom: 8 }}>
-      <PageHead kicker="API" title="公開端點" desc={lead} />
+      <PageHead title="公開端點" desc={lead} />
 
       {ENDPOINTS.map((e) => (
         <div className="api-endpoint" key={`${e.method}-${e.path}`}>

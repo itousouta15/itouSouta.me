@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
 import PageHead from "../components/PageHead";
-import ExperienceTimeline from "../components/experience/ExperienceTimeline";
-import { EXPERIENCE, ExperienceItem } from "../data";
+import ExperienceList from "../components/experience/ExperienceList";
 import { pageMetadata } from "../lib/seo";
 
 const description =
-  "itouSouta（伊藤蒼太 / 郭家睿）的學習與活動經歷：臺中市立大里高中資訊校隊、SCAICT 中部高中電資社團聯合會議、各種營隊與競賽的年表。";
+  "itouSouta（伊藤蒼太 / 郭家睿）的學歷、競賽成績、教學分享和社群經歷。";
 
 export const metadata: Metadata = pageMetadata({
   title: "經歷",
@@ -13,23 +12,11 @@ export const metadata: Metadata = pageMetadata({
   path: "/experience",
 });
 
-function groupByCategory(items: ExperienceItem[]) {
-  const groups = new Map<string, ExperienceItem[]>();
-  for (const e of items) {
-    const key = e.category ?? "";
-    if (!groups.has(key)) groups.set(key, []);
-    groups.get(key)!.push(e);
-  }
-  return [...groups.entries()];
-}
-
 export default function ExperiencePage() {
-  const groups = groupByCategory(EXPERIENCE);
-
   return (
-    <section style={{ paddingBottom: 8 }}>
-      <PageHead kicker="JOURNEY" title="沒有路!!!" desc="持續追求自身所愛" />
-      <ExperienceTimeline groups={groups} />
+    <section>
+      <PageHead title="經歷" />
+      <ExperienceList />
     </section>
   );
 }

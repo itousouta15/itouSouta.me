@@ -15,7 +15,7 @@ export const metadata: Metadata = pageMetadata({
 export default function LinksPage() {
   return (
     <section style={{ paddingBottom: 8 }}>
-      <PageHead kicker="LINKS" title="偷摸他基" />
+      <PageHead title="偷摸他基" />
       <div className="links-grid">
         {LINKS.map((l, i) => (
           <a

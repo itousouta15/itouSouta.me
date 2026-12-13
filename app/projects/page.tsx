@@ -43,7 +43,7 @@ export default async function ProjectsPage({
 
   return (
     <section style={{ paddingBottom: 8 }}>
-      <PageHead kicker="PROJECTS" title="一些專案們" />
+      <PageHead title="一些專案們" />
       <Suspense fallback={null}>
         <ProjectFilterGrid items={PROJECTS} repoInfoBySlug={repoInfoBySlug} />
       </Suspense>

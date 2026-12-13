@@ -23,7 +23,7 @@ export default async function LikesPage() {
   return (
     <section style={{ paddingBottom: 8 }}>
       <VtuberLiveWarmup />
-      <PageHead kicker="LIKES" title="喜歡的東西" />
+      <PageHead title="喜歡的東西" />
       {LIKE_CATEGORIES.map((cat, i) => (
         <LikeCategorySection cat={cat} key={cat.key} priorityImages={i === 0} />
       ))}

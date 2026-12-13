@@ -56,7 +56,10 @@ export default function Header() {
       done = true;
       reveal();
     };
-    document.fonts.load('40px "ChenYuLuoYan"').then(finish).catch(finish);
+    document.fonts
+      .load('40px "itouSouta Handwriting"')
+      .then(finish)
+      .catch(finish);
     // 保險：字體請求失敗或過慢時，最多等 3 秒仍顯示 logo。
     const timer = window.setTimeout(finish, 3000);
     return () => window.clearTimeout(timer);
@@ -74,7 +77,11 @@ export default function Header() {
 
   return (
     <>
-      <header className="header">
+      <header
+        className={
+          pathname === "/experience" ? "header header--compact" : "header"
+        }
+      >
         <div className="header-inner">
           <Link className="logo" href="/" style={{ textDecoration: "none" }}>
             itouSouta.me

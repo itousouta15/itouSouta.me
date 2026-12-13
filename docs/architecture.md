@@ -30,7 +30,7 @@ For an auxiliary PowerShell session, set `$env:NEXT_DEV_DIST_DIR = ".next-dev-ch
 | `/projects`         | Searchable project gallery; query persisted in `?q=`                                                                                                        |
 | `/projects/[slug]`  | Standalone project story, cover, technologies, and source/demo links                                                                                        |
 | `/links`            | Friend/community links                                                                                                                                      |
-| `/experience`       | Timeline of activities                                                                                                                                      |
+| `/experience`       | Résumé-style lists for education, competitions, teaching, and community roles                                                                               |
 | `/feed.xml`         | Permanent redirect to `/writing/feed.xml`                                                                                                                   |
 
 ## Content
@@ -57,7 +57,7 @@ Local assets are grouped by purpose:
 | `public/assets/projects` | Project cover images                                             |
 | `public/assets/likes`    | Likes, music, and friend-link imagery                            |
 
-The home page keeps `banner.webp` as the primary `<img>` candidate for search previews. Other decorative home images are rendered as CSS backgrounds where practical, so search engines are less likely to select them as page thumbnails.
+The home page uses the full-resolution `banner-hd.webp` as the primary `<img>` candidate for search previews. Other decorative home images are rendered as CSS backgrounds where practical, so search engines are less likely to select them as page thumbnails.
 
 ## Image Proxy
 

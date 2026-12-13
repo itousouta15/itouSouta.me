@@ -108,7 +108,6 @@ export default function PostPage({ params }: { params: { slug: string } }) {
         <WritingBackLink />
       </Suspense>
       <header className="blog-article-header">
-        <div className="page-kicker">ITOUBLOGA</div>
         <h1>{post.title}</h1>
         <p>{post.description}</p>
         {post.cover && (

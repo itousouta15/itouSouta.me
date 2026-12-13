@@ -1,17 +1,21 @@
+export const EXPERIENCE_SECTIONS = [
+  { id: "education", title: "學歷" },
+  { id: "competitions", title: "比賽" },
+  { id: "teaching", title: "教學與分享" },
+  { id: "community", title: "社群" },
+] as const;
+
 export interface ExperienceItem {
   period: string;
   title: string;
   org?: string;
   desc?: string;
-  category?: string;
-  /** 有填其中一個，「經歷」年表項目就會顯示「詳細資訊」按鈕開彈窗；
-   *  三個都沒填就不顯示按鈕。longDesc 是彈窗裡的完整內容。 */
-  longDesc?: string;
-  /** 彈窗裡的外部連結（官網、成果連結、心得文…）。 */
+  category: (typeof EXPERIENCE_SECTIONS)[number]["title"];
+  /** 機構官網、成果連結或心得。 */
   href?: string;
-  /** 年表右側的預覽圖；未設定時會使用 images 的第一張。 */
+  /** 單張活動圖片。 */
   image?: string;
-  /** 彈窗裡的圖片區（現場照片、獎狀、成果截圖…），格狀排列，點圖開原圖。 */
+  /** 同一筆經歷的其他圖片。 */
   images?: string[];
 }
 
@@ -19,39 +23,35 @@ export const EXPERIENCE: ExperienceItem[] = [
   {
     period: "2015-2021",
     title: "臺中市立大明國民小學",
-    org: "學生",
-    desc: "",
     category: "學歷",
   },
   {
     period: "2021-2024",
     title: "臺中市立大雅國民中學",
-    org: "學生",
-    desc: "開始接觸Scratch，對程式設計開始感興趣",
+    desc: "從 Scratch 開始接觸程式設計",
     category: "學歷",
   },
   {
     period: "2024-現在",
     title: "臺中市立大里高級中學",
-    org: "資訊校隊隊長",
-    desc: "加入資訊校隊，開始製作各式專案，參與各式比賽與活動，領導資訊社群，持續精進自我並朝理想邁進。",
+    desc: "實作專案、參與競賽，持續參與學生資訊社群",
     category: "學歷",
   },
   {
     period: "2025",
-    title: "114學年度 校內資訊學科能力競賽",
-    org: "第三名",
+    title: "114 學年度校內資訊學科能力競賽",
+    org: "第 3 名",
     category: "比賽",
   },
   {
     period: "2026",
-    title: "115學年度 校內資訊學科能力競賽",
-    org: "第一名",
+    title: "115 學年度校內資訊學科能力競賽",
+    org: "第 1 名",
     category: "比賽",
   },
   {
     period: "2025",
-    title: "臺北市城市通微服務大黑客松",
+    title: "2025 臺北秋季程式設計節：城市通微服務大黑客松",
     org: "入圍決賽",
     category: "比賽",
   },
@@ -69,18 +69,6 @@ export const EXPERIENCE: ExperienceItem[] = [
   },
   {
     period: "2025",
-    title: "Hackit DayDream",
-    org: "參與",
-    category: "比賽",
-  },
-  {
-    period: "2025",
-    title: "Hackit ScropYard TW",
-    org: "參與",
-    category: "比賽",
-  },
-  {
-    period: "2025",
     title: "FuStar 未來之星-科學創意挑戰賽",
     org: "參賽",
     category: "比賽",
@@ -88,14 +76,13 @@ export const EXPERIENCE: ExperienceItem[] = [
   {
     period: "2025",
     title: "AIS3 Pre-exam",
-    org: "rk.67",
+    org: "第 67 名",
     category: "比賽",
-    image: "/assets/blog/originals/ais3/ais3.webp",
   },
   {
     period: "2025",
     title: "FhCTF",
-    org: "rk.1",
+    org: "第 1 名",
     category: "比賽",
   },
   {
@@ -113,25 +100,25 @@ export const EXPERIENCE: ExperienceItem[] = [
   {
     period: "2026",
     title: "AIS3 Pre-exam",
-    org: "rk.140",
+    org: "第 140 名",
     category: "比賽",
   },
   {
     period: "2026",
     title: "TSCCTF",
-    org: "rk.25 / 115",
+    org: "第 25 名／115 隊",
     category: "比賽",
   },
   {
     period: "2026",
     title: "diceCTF",
-    org: "rk.121 / 497",
+    org: "第 121 名／497 隊",
     category: "比賽",
   },
   {
     period: "2026",
-    title: "PicoCTF",
-    org: "rk.82 / 8295",
+    title: "picoCTF",
+    org: "第 82 名／8,295 隊",
     category: "比賽",
   },
   {
@@ -142,20 +129,14 @@ export const EXPERIENCE: ExperienceItem[] = [
   },
   {
     period: "2026",
-    title: "HiPAC 初賽",
-    org: "rk.11",
-    category: "比賽",
-  },
-  {
-    period: "2026",
-    title: "HiPAC 決賽",
-    org: "佳作、Nvidia 特別獎、未來之星獎",
+    title: "第五屆 HiAPC 國網盃應用程式效能優化競賽",
+    org: "佳作、NVIDIA 特別獎、未來之星獎",
     category: "比賽",
   },
   {
     period: "2026",
     title: "2026 臺北秋季程式設計節：城市通微服務大黑客松",
-    org: "佳作",
+    org: "入圍決賽、決賽佳作",
     category: "比賽",
   },
   {
@@ -163,7 +144,6 @@ export const EXPERIENCE: ExperienceItem[] = [
     title: "大里高中資訊校隊",
     org: "隊長、教學",
     category: "社群",
-    image: "/assets/projects/DLHIT.webp",
   },
   {
     period: "2025",
@@ -173,13 +153,10 @@ export const EXPERIENCE: ExperienceItem[] = [
   },
   {
     period: "2025-2026",
-    title: "第五屆 SCAICT 中電會",
+    title: "第五屆 SCAICT 中部高中電資社團聯合會議",
     org: "會長、資訊組組長",
     category: "社群",
-    image: "/assets/projects/SCAICTLG.webp",
-    longDesc:
-      "中文全名為中部高中電資社團聯合會議，簡稱「中電會」。成立於 2022 年 2 月，由文華高中電腦研究社第 29 屆社長周佑康與臺中一中數位創作社第 16 屆社長蔡承希，在 AIS3 新型態資安實務主題課程講師——台科大鄭欣明教授與陽交大黃俊穎教授——的啟發下共同創立。我們的目標是結合中部電資資源，打造一個跨校交流、合作學習的資訊教育平台，以積極辦理資訊教育活動、促進資源共享與永續傳承為宗旨",
-    href: "https://scaitc.org/",
+    desc: "和中部高中電資社團合作，籌辦資訊教育活動，推廣資訊教育。",
   },
   {
     period: "2025",
@@ -191,7 +168,7 @@ export const EXPERIENCE: ExperienceItem[] = [
     period: "2026",
     title: "第二屆 大里高中機器人研究社資訊組",
     org: "指導老師",
-    category: "社群",
+    category: "教學與分享",
   },
   {
     period: "2026",
@@ -206,8 +183,14 @@ export const EXPERIENCE: ExperienceItem[] = [
     category: "社群",
   },
   {
+    period: "2027",
+    title: "TWNOG8 第八屆台灣網路維運論壇",
+    org: "行銷組",
+    category: "社群",
+  },
+  {
     period: "2026",
-    title: "TWNOG 台灣網路維運論壇",
+    title: "TWNOG7 第七屆台灣網路維運論壇",
     org: "設計組",
     category: "社群",
   },
@@ -215,7 +198,7 @@ export const EXPERIENCE: ExperienceItem[] = [
     period: "2026",
     title: "SITCON 2026",
     org: "閃電講講者",
-    category: "社群",
+    category: "教學與分享",
   },
   {
     period: "2026",
@@ -234,7 +217,6 @@ export const EXPERIENCE: ExperienceItem[] = [
     title: "SCIST x SCAICT 聯合寒訓",
     org: "副召、資訊組",
     category: "社群",
-    image: "/assets/projects/SCIST.webp",
   },
   {
     period: "2026",
@@ -259,19 +241,18 @@ export const EXPERIENCE: ExperienceItem[] = [
     title: "SCAICT x 中興大學 聯合暑訓",
     org: "總召、資訊組",
     category: "社群",
-    image: "/assets/projects/SCAICTsc.webp",
   },
   {
     period: "2026",
     title: "一日資訊體驗營",
     org: "設計組、中部場助教",
-    category: "社群",
+    category: "教學與分享",
   },
   {
     period: "2026",
     title: "AIS3 2026",
-    org: "社團之夜 中電會社群講者",
-    category: "社群",
+    org: "社團之夜講者，代表中電會分享",
+    category: "教學與分享",
   },
   {
     period: "2027",
@@ -282,7 +263,7 @@ export const EXPERIENCE: ExperienceItem[] = [
   {
     period: "2027",
     title: "SITCON 2027",
-    org: "場務組副組長/餐飲股長",
+    org: "場務組副組長、餐飲股長",
     category: "社群",
   },
   {
@@ -290,10 +271,9 @@ export const EXPERIENCE: ExperienceItem[] = [
     title: "第四屆 THJCC 臺灣高中聯合資安競賽",
     org: "設計組組長",
     category: "社群",
-    image: "/assets/projects/THJCC.webp",
   },
   {
-    period: "2027",
+    period: "2026",
     title: "FUTUREMODE 台灣未來祭",
     org: "SITCON Hackathon STAFF",
     category: "社群",
@@ -302,18 +282,19 @@ export const EXPERIENCE: ExperienceItem[] = [
     period: "2026",
     title: "大里高中 APCS 初級營",
     org: "講師",
-    category: "社群",
+    category: "教學與分享",
   },
   {
     period: "2026",
-    title: "AIS3 Club幹部訓練 中部場",
+    title: "AIS3 Club 幹部訓練中部場",
     org: "社群講者",
-    category: "社群",
+    category: "教學與分享",
   },
   {
     period: "2026",
-    title: "國立臺中科技大學 課外多元課程 Init:CTF — 從 Linux 到 Web 的資安初探",
+    title:
+      "國立臺中科技大學多元課程 Init:CTF — 從 Linux 到 Web 的資安初探",
     org: "助教",
-    category: "社群",
+    category: "教學與分享",
   },
 ];

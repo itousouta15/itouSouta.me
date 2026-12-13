@@ -20,7 +20,7 @@ export default async function MusicDetailPage() {
 
   return (
     <section style={{ paddingBottom: 8 }}>
-      <PageHead kicker="MUSIC" title="音樂" back="/likes" />
+      <PageHead title="音樂" back="/likes" />
       <MusicGrid tracks={music.tracks} />
     </section>
   );

@@ -17,11 +17,7 @@ export default function WritingPage() {
   const posts = getPostSummaries();
   return (
     <section>
-      <PageHead
-        kicker="WRITING"
-        title="文章"
-        desc="寫下學到的，也留住生活裡的片段。"
-      />
+      <PageHead title="文章" desc="寫下學到的，也留住生活裡的片段。" />
       <div className="writing-feed">
         <a className="writing-feed-link" href="/writing/feed.xml">
           RSS ↗

@@ -55,11 +55,9 @@ function HomeContent() {
         <div className="profile-card">
           <div className="profile-banner">
             <img
-              src="/assets/brand/banner-400.webp"
-              srcSet="/assets/brand/banner.webp 768w, /assets/brand/banner-400.webp 400w"
-              sizes="400px"
-              width={400}
-              height={150}
+              src="/assets/brand/banner-hd.webp"
+              width={768}
+              height={432}
               alt=""
               fetchPriority="high"
               decoding="async"
@@ -226,7 +224,6 @@ function HomeContent() {
               fetchPriority="high"
             />
             <div className="card-body">
-              <div className="card-kicker">LIKES</div>
               <div className="card-title-lg">
                 喜歡
                 <br />

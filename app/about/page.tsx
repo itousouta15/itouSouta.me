@@ -35,7 +35,7 @@ export default async function AboutPage() {
   const topAlbums = await getTopTracks({ limit: 4, timeRange: "short_term" });
   return (
     <section style={{ paddingBottom: 8 }}>
-      <PageHead kicker="ABOUT" title="關於我" />
+      <PageHead title="關於我" />
       <div className="about-grid">
         <div className="about-main">
           <div className="about-lead">ciallo～ 我是 itouSouta</div>
@@ -69,11 +69,9 @@ export default async function AboutPage() {
         </div>
         <div className="about-side">
           <img
-            src="/assets/brand/banner-400.webp"
-            srcSet="/assets/brand/banner.webp 768w, /assets/brand/banner-400.webp 400w"
-            sizes="400px"
-            width={400}
-            height={150}
+            src="/assets/brand/banner-hd.webp"
+            width={768}
+            height={432}
             alt=""
           />
           <div className="about-side-body">

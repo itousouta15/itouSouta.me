@@ -38,7 +38,7 @@ export default function LikeCategoryPage({
 
   return (
     <section style={{ paddingBottom: 8 }}>
-      <PageHead kicker={cat.en} title={cat.label} back="/likes" />
+      <PageHead title={cat.label} back="/likes" />
       <Suspense fallback={null}>
         <LikeFilterGrid items={cat.items} layout={cat.layout} />
       </Suspense>

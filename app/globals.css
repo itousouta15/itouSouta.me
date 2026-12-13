@@ -27,12 +27,13 @@ html.lenis body {
   transition-behavior: allow-discrete;
 }
 
+/* Self-hosted subset of https://github.com/Chenyu-otf/chenyuluoyan_thin (OFL). */
 @font-face {
-  font-family: "ChenYuLuoYan";
+  font-family: "itouSouta Handwriting";
   font-style: normal;
   font-weight: 100;
   font-display: swap;
-  src: url("/assets/fonts/ChenYuLuoYan-subset.woff2") format("woff2");
+  src: url("/assets/fonts/itouSouta-handwriting-subset.woff2") format("woff2");
 }
 
 @font-face {
@@ -164,7 +165,11 @@ svg {
    [data-theme] before first paint — no dark→light flash. The .root wrapper only
    consumes the inherited tokens for its background/sizing. */
 :root {
+  --layout-gutter: 20px;
+  --layout-max-width: 1180px;
+  --layout-compact-max-width: calc(54rem + 2 * var(--layout-gutter));
   --bg: #18191c;
+  --bg-glow: rgba(141, 181, 200, 0.11);
   --panel: #232426;
   --panel2: #232426;
   --panel2-a: rgba(36, 37, 41, 0.82);
@@ -190,11 +195,7 @@ svg {
   color: var(--tx);
   font-family: "LINE Seed TW", "Noto Sans TC", system-ui, sans-serif;
   background:
-    radial-gradient(
-      1100px 560px at 72% -12%,
-      rgba(141, 181, 200, 0.11),
-      transparent 60%
-    ),
+    radial-gradient(1100px 560px at 72% -12%, var(--bg-glow), transparent 60%),
     var(--bg);
   transition:
     background 0.35s ease,
@@ -202,23 +203,24 @@ svg {
 }
 
 :root[data-theme="light"] {
-  --bg: #dadadd;
-  --panel: #f0f0f5;
-  --panel2: #f0f0f5;
-  --panel2-a: rgba(227, 228, 233, 0.82);
-  --frost: rgba(224, 225, 235, 0.45);
-  --inset: #e1e3ec;
-  --bd: rgba(6, 6, 7, 0.08);
-  --bd2: rgba(20, 24, 40, 0.16);
-  --dc-act-back: rgba(13, 13, 15, 0.14);
-  --tx: #22262d;
-  --dim: #494f59; /* was #5b626d — darkened for WCAG AA contrast on panel bg */
-  --mute: #6b7280; /* was #8a909b — darkened to improve readability */
-  --blue: #2e3d63;
-  --purple: #5c7cbf;
-  --btn: #2b2f36;
-  --btntx: #f2f4f9;
-  --shadow: rgba(60, 70, 90, 0.16);
+  --bg: #ddd6c7;
+  --bg-glow: rgba(193, 95, 60, 0.07);
+  --panel: #f4f1e8;
+  --panel2: #f5f3ec;
+  --panel2-a: rgba(245, 243, 236, 0.9);
+  --frost: rgba(240, 238, 230, 0.58);
+  --inset: #e8e5da;
+  --bd: rgba(49, 40, 28, 0.11);
+  --bd2: rgba(49, 40, 28, 0.23);
+  --dc-act-back: rgba(62, 46, 32, 0.14);
+  --tx: #24211d;
+  --dim: #514b41;
+  --mute: #5e564a;
+  --blue: #903d27;
+  --purple: #8d412e;
+  --btn: #a54a31;
+  --btntx: #fff9f3;
+  --shadow: rgba(65, 45, 26, 0.16);
 }
 
 /* ---- Fonts shorthand ---- */
@@ -480,19 +482,31 @@ body.site-revealed .header {
   }
 }
 .header-inner {
-  max-width: 1180px;
+  max-width: var(--layout-max-width);
   margin: 0 auto;
-  padding: 13px 20px;
+  padding: 13px var(--layout-gutter);
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 14px;
 }
+.header--compact .header-inner,
+.header--compact ~ .main,
+.header--compact ~ .footer .footer-inner {
+  max-width: var(--layout-compact-max-width);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .header-inner,
+  .main,
+  .footer-inner {
+    transition: max-width 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
 .logo {
   background: none;
   border: none;
   cursor: pointer;
-  font-family: "ChenYuLuoYan", "Dancing Script", cursive;
+  font-family: "itouSouta Handwriting", "Dancing Script", cursive;
   font-size: 40px;
   font-weight: 700;
   padding: 0;
@@ -607,11 +621,7 @@ body.site-revealed .header {
   justify-content: center;
   padding: 96px 24px 40px;
   background:
-    radial-gradient(
-      1100px 560px at 72% -12%,
-      rgba(141, 181, 200, 0.11),
-      transparent 60%
-    ),
+    radial-gradient(1100px 560px at 72% -12%, var(--bg-glow), transparent 60%),
     var(--bg);
   opacity: 0;
   visibility: hidden;
@@ -839,11 +849,7 @@ body.site-revealed .header {
   inset: 0;
   z-index: 500;
   background:
-    radial-gradient(
-      1100px 560px at 72% -12%,
-      rgba(141, 181, 200, 0.11),
-      transparent 60%
-    ),
+    radial-gradient(1100px 560px at 72% -12%, var(--bg-glow), transparent 60%),
     var(--bg);
   display: flex;
   flex-direction: column;
@@ -1548,9 +1554,9 @@ body.site-revealed .header {
    Main / layout
    =========================================================================== */
 .main {
-  max-width: 1180px;
+  max-width: var(--layout-max-width);
   margin: 0 auto;
-  padding: 26px 20px 0;
+  padding: 26px var(--layout-gutter) 0;
 }
 .home-grid {
   display: grid;
@@ -2099,6 +2105,9 @@ body.site-revealed .header {
   background: var(--inset);
   border-color: #8f9dc9;
 }
+:root[data-theme="light"] .btn-ghost:hover {
+  border-color: var(--blue);
+}
 .btn-arrow {
   width: 30px;
   height: 30px;
@@ -2537,11 +2546,11 @@ body.site-revealed .header {
   min-width: 0;
 }
 :root[data-theme="light"] .card-github {
-  --gh-0: #d0d7de;
-  --gh-1: #a6bad9;
-  --gh-2: #679cd0;
-  --gh-3: #4183c4;
-  --gh-4: #254f77;
+  --gh-0: #e2ded2;
+  --gh-1: #e5c2ae;
+  --gh-2: #d29779;
+  --gh-3: #b96b4f;
+  --gh-4: #8e3d28;
 }
 .github-calendar-heading {
   display: flex;
@@ -2814,7 +2823,7 @@ body.site-revealed .header {
   position: absolute;
   bottom: -22px;
   right: -6px;
-  font-family: "ChenYuLuoYan", "Dancing Script", cursive;
+  font-family: "itouSouta Handwriting", "Dancing Script", cursive;
   font-size: 130px;
   font-weight: 700;
   color: color-mix(in srgb, var(--tx) 5%, transparent);
@@ -3264,12 +3273,6 @@ body.site-revealed .header {
 }
 .back-btn:active {
   transform: translateX(-3px) scale(0.85);
-}
-.page-kicker {
-  font-family: "JetBrains Mono", monospace;
-  font-size: 11px;
-  letter-spacing: 0.2em;
-  color: var(--mute);
 }
 .page-title {
   font-family: "Shippori Mincho", "Noto Serif TC", serif;
@@ -4794,12 +4797,12 @@ body.site-revealed .header {
   display: block;
 }
 
-/* Experience detail modal: image grid (event photos, certs, screenshots).
-   Each thumbnail links out to the original full-size image. */
+/* Experience photos link to the original full-size image. */
 .exp-detail-gallery {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(140px, 100%), 1fr));
   gap: 10px;
+  margin-top: 6px;
 }
 .exp-detail-gallery-item {
   display: block;
@@ -5512,184 +5515,93 @@ a.guestbook-nick:hover {
   white-space: pre;
 }
 
-/* Experience (經歷) timeline */
-.timeline-group {
-  margin-top: 72px;
+/* Experience */
+.exp-group + .exp-group {
+  margin-top: clamp(36px, 6vw, 64px);
 }
-.timeline-group:first-of-type {
-  margin-top: 0;
-}
-.timeline-group-head {
-  display: grid;
-  grid-template-columns: minmax(140px, 22%) minmax(0, 1fr) auto;
-  gap: 32px;
-  align-items: baseline;
-  padding: 0 24px 18px;
-  border-bottom: 1px solid var(--bd2);
-}
-.timeline-group-number {
+.exp-group h2 {
   font-family: "Shippori Mincho", "Noto Serif TC", serif;
-  color: var(--mute);
-  font-size: 28px;
-  line-height: 1.2;
-}
-.timeline-group-head h2 {
-  font-family: "Shippori Mincho", "Noto Serif TC", serif;
-  font-size: clamp(26px, 4vw, 38px);
-  font-weight: 500;
+  font-size: clamp(24px, 4vw, 32px);
+  font-weight: 600;
   color: var(--tx);
   margin: 0;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--bd2);
 }
-.timeline-group-count {
-  font-family: "JetBrains Mono", monospace;
-  font-size: 12px;
-  color: var(--dim);
-}
-
-/* Dates and typography carry the hierarchy; rows stay in their source order. */
-.exp-timeline {
+.exp-entries {
   list-style: none;
   margin: 0;
   padding: 0;
 }
 .exp-entry {
   display: grid;
-  grid-template-columns: minmax(140px, 22%) minmax(0, 1fr) minmax(180px, 26%);
-  gap: 32px;
-  padding: 28px 24px 30px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 24px;
+  row-gap: 3px;
+  align-items: baseline;
+  padding: 14px 0;
   border-bottom: 1px solid var(--bd);
-  transition: background 0.2s ease;
-}
-.exp-entry:focus-within {
-  background: var(--panel);
-}
-@media (hover: hover) {
-  .exp-entry:hover {
-    background: var(--panel);
-  }
 }
 .exp-period {
   font-family: "JetBrains Mono", monospace;
-  font-size: 14px;
-  line-height: 1.8;
+  font-size: 13px;
   color: var(--dim);
-}
-.exp-entry-content {
-  grid-column: 2 / -1;
-  grid-row: 1;
-  position: relative;
-  z-index: 1;
-  min-width: 0;
-}
-.exp-entry--with-image .exp-entry-content {
   grid-column: 2;
-}
-.exp-entry-media {
-  grid-column: 3;
   grid-row: 1;
-  position: relative;
-  min-height: 144px;
-  margin: -28px -24px -30px -76px;
-  pointer-events: none;
-  -webkit-mask-image: linear-gradient(to right, transparent, #000 30%);
-  mask-image: linear-gradient(to right, transparent, #000 30%);
-}
-.exp-entry-media img {
-  position: absolute;
-  inset: 0;
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  opacity: 0.5;
+  text-align: right;
+  white-space: nowrap;
 }
 .exp-entry-title {
-  font-family: "Shippori Mincho", "Noto Serif TC", serif;
-  font-size: clamp(21px, 2.4vw, 27px);
-  font-weight: 600;
+  font-size: clamp(18px, 2.4vw, 20px);
+  font-weight: 700;
   line-height: 1.5;
   color: var(--tx);
   margin: 0;
   overflow-wrap: anywhere;
 }
+.exp-entry-title a {
+  color: var(--blue);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 .exp-entry-org,
+.exp-entry-result,
+.exp-entry-desc,
+.exp-entry-images {
+  grid-column: 1;
+  margin: 0;
+}
+.exp-entry-org {
+  color: var(--tx);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+.exp-entry-result,
 .exp-entry-desc {
   color: var(--dim);
-  font-size: 15px;
-  margin: 8px 0 0;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.6;
 }
 .exp-entry-desc {
   max-width: 70ch;
-  line-height: 1.85;
-  margin-top: 12px;
 }
-.exp-detail-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  margin-top: 16px;
-  padding: 4px 0 5px;
-  border: 0;
-  border-bottom: 1px solid var(--bd2);
-  background: transparent;
-  color: var(--tx);
-  font: inherit;
+.exp-entry-images summary {
+  width: fit-content;
+  padding: 5px 0;
+  color: var(--blue);
   font-size: 13px;
-  font-weight: 700;
   cursor: pointer;
-  transition: border-color 0.2s ease;
 }
-.exp-detail-btn:hover,
-.exp-detail-btn:focus-visible {
-  border-bottom-color: var(--tx);
-}
-.exp-detail-btn span {
-  font-size: 18px;
-  line-height: 1;
-}
-@media (prefers-reduced-motion: reduce) {
-  .exp-entry,
-  .exp-detail-btn {
-    transition: none;
-  }
-}
-@media (max-width: 760px) {
-  .timeline-group {
-    margin-top: 56px;
-  }
-  .timeline-group-head {
-    grid-template-columns: 32px minmax(0, 1fr) auto;
-    gap: 14px;
-    padding: 0 0 16px;
-  }
-  .timeline-group-number {
-    font-size: 20px;
-  }
-  .timeline-group-head h2 {
-    font-size: clamp(25px, 6vw, 32px);
-  }
+@media (max-width: 520px) {
   .exp-entry {
     grid-template-columns: minmax(0, 1fr);
-    gap: 6px;
-    padding: 22px 0 24px;
-  }
-  .exp-entry-content,
-  .exp-entry--with-image .exp-entry-content {
-    grid-column: 1;
-    grid-row: auto;
-  }
-  .exp-entry-media {
-    display: none;
   }
   .exp-period {
-    font-size: 13px;
-  }
-  .exp-entry-title {
-    font-size: 22px;
-  }
-  .exp-entry-org,
-  .exp-entry-desc {
-    font-size: 14px;
+    grid-column: 1;
+    grid-row: auto;
+    text-align: left;
   }
 }
 
@@ -5721,9 +5633,9 @@ a.guestbook-nick:hover {
   color: var(--mute);
 }
 .footer-inner {
-  max-width: 1180px;
+  max-width: var(--layout-max-width);
   margin: 0 auto;
-  padding: 36px 20px 30px;
+  padding: 36px var(--layout-gutter) 30px;
 }
 .footer-grid {
   display: grid;
@@ -5737,7 +5649,7 @@ a.guestbook-nick:hover {
   padding-right: 20px;
 }
 .footer-logo {
-  font-family: "ChenYuLuoYan", "Dancing Script", cursive;
+  font-family: "itouSouta Handwriting", "Dancing Script", cursive;
   font-size: 32px;
   font-weight: 700;
   color: var(--tx);
@@ -6089,7 +6001,7 @@ a.guestbook-nick:hover {
   .footer-inner {
     /* 底部留出淨空，不然捲到頁尾時固定在右下角的回到頂端按鈕（48px + 20px offset）
        會直接疊到造訪人數那行上 */
-    padding: 44px 20px 88px;
+    padding: 44px var(--layout-gutter) 88px;
   }
   .footer-logo {
     font-size: 38px;
@@ -6198,7 +6110,10 @@ a.guestbook-nick:hover {
   .like-modal {
     animation: none !important;
   }
-  .site-loader {
+  .site-loader,
+  .header-inner,
+  .main,
+  .footer-inner {
     transition: none !important;
   }
   .header {
