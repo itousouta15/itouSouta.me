@@ -1,10 +1,41 @@
 import type { Project } from "../../data";
 import { sourceHostLabel } from "../../lib/repoHost";
 import { getProjectScreenshots } from "../../lib/projectGallery";
+import type { Locale } from "../../lib/i18n";
 import ProjectGallery from "./ProjectGallery";
 import ProjectMarkdown from "./ProjectMarkdown";
 
-export default function ProjectDetailBody({ project }: { project: Project }) {
+const TEXT = {
+  zh: {
+    intro: "專案介紹",
+    aside: "專案技術與連結",
+    tech: "使用技術",
+    source: "原始碼",
+    site: "網站",
+    figma: "Figma 設計稿",
+  },
+  en: {
+    intro: "About the project",
+    aside: "Project tech and links",
+    tech: "Built with",
+    source: "Source code",
+    site: "Website",
+    figma: "Figma design",
+  },
+};
+
+export default function ProjectDetailBody({
+  project,
+  locale = "zh",
+}: {
+  project: Project;
+  locale?: Locale;
+}) {
+  const t = TEXT[locale];
+  const sourceLabel = (href: string) => {
+    const label = sourceHostLabel(href);
+    return label === "原始碼" ? t.source : label;
+  };
   return (
     <>
       <ProjectGallery
@@ -14,16 +45,16 @@ export default function ProjectDetailBody({ project }: { project: Project }) {
       <div className="project-detail-layout">
         <div className="project-detail-story">
           {project.content?.trim() ? (
-            <ProjectMarkdown content={project.content} />
+            <ProjectMarkdown content={project.content} locale={locale} />
           ) : (
             <section className="project-story-section">
-              <h2>專案介紹</h2>
+              <h2>{t.intro}</h2>
               <p className="about-p">{project.desc}</p>
             </section>
           )}
         </div>
-        <aside className="project-detail-sidebar" aria-label="專案技術與連結">
-          <h2>使用技術</h2>
+        <aside className="project-detail-sidebar" aria-label={t.aside}>
+          <h2>{t.tech}</h2>
           <div className="proj-tags">
             {project.tags.map((tag) => (
               <span className="proj-tag" key={tag}>
@@ -39,7 +70,7 @@ export default function ProjectDetailBody({ project }: { project: Project }) {
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                {sourceHostLabel(project.href)}
+                {sourceLabel(project.href)}
                 <span className="btn-arrow dark" aria-hidden="true">
                   →
                 </span>
@@ -52,7 +83,7 @@ export default function ProjectDetailBody({ project }: { project: Project }) {
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                網站
+                {t.site}
                 <span className="btn-arrow inset" aria-hidden="true">
                   →
                 </span>
@@ -78,7 +109,7 @@ export default function ProjectDetailBody({ project }: { project: Project }) {
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                Figma 設計稿
+                {t.figma}
                 <span
                   className={`btn-arrow ${project.href ? "inset" : "dark"}`}
                   aria-hidden="true"

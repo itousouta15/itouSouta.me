@@ -9,6 +9,7 @@ import type { Root as HastRoot } from "hast";
 import type { PluggableList } from "unified";
 import { remarkArticleHeadings } from "../../lib/blogMarkdown";
 import { blogImage, blogImagePreview } from "../../lib/posts";
+import { localizePath, type Locale } from "../../lib/i18n";
 import CodeBlock from "./CodeBlock";
 import BlogImage from "./BlogImage";
 
@@ -27,9 +28,11 @@ const externalImage = (src: string, width?: number) =>
 export default async function BlogMarkdown({
   content,
   deferredHighlight = false,
+  locale = "zh",
 }: {
   content: string;
   deferredHighlight?: boolean;
+  locale?: Locale;
 }) {
   const originalCode: string[] = [];
   const captureSource = () => (tree: HastRoot) => {
@@ -96,9 +99,10 @@ export default async function BlogMarkdown({
                 </a>
               );
             }
+            const internal = href?.startsWith("/") && !href.startsWith("//");
             return (
               <a
-                href={href}
+                href={href && internal ? localizePath(href, locale) : href}
                 title={title}
                 target={/^https?:\/\//.test(href ?? "") ? "_blank" : undefined}
                 rel={
@@ -149,7 +153,7 @@ export default async function BlogMarkdown({
               className="blog-table-scroll"
               tabIndex={0}
               role="region"
-              aria-label="文章表格"
+              aria-label={locale === "en" ? "Article table" : "文章表格"}
             >
               <table>{children}</table>
             </div>

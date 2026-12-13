@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useLocale } from "../../lib/useLocale";
 
 /* ---------------------------------------------------------------------------
    Google Gravity 彩蛋（致敬 elgoog.hk/gravity）
@@ -39,6 +40,7 @@ export default function GravityMode({
 }: {
   autoStart?: boolean;
 }) {
+  const locale = useLocale();
   // autoStart：被 GravityModeLoader 動態載入時，觸發事件已經在載入前發生過了
   const [active, setActive] = useState(autoStart);
   const bodiesRef = useRef<Body[]>([]);
@@ -345,11 +347,13 @@ export default function GravityMode({
       id="gravity-exit"
       type="button"
       onClick={() => window.location.reload()}
-      aria-label="還原頁面"
+      aria-label={locale === "en" ? "Restore page" : "還原頁面"}
     >
-      <span className="gravity-exit-base">↻ 還原</span>
+      <span className="gravity-exit-base">
+        ↻ {locale === "en" ? "Restore" : "還原"}
+      </span>
       <span className="gravity-exit-fill" aria-hidden="true">
-        ↻ 還原
+        ↻ {locale === "en" ? "Restore" : "還原"}
       </span>
     </button>
   );

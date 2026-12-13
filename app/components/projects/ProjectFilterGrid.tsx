@@ -11,18 +11,54 @@ import {
   projectSearchPath,
 } from "../../lib/projectRoutes";
 import { projectCoverThumb } from "../../lib/imageThumb";
+import { localizePath, type Locale } from "../../lib/i18n";
+import { useLocale } from "../../lib/useLocale";
+
+const TEXT = {
+  zh: {
+    preview: (title: string) => `${title} 預覽圖`,
+    stars: (n: number) => `${n} 顆 GitHub 星星`,
+    categories: "專案分類",
+    development: "開發",
+    design: "設計",
+    searchLabel: "搜尋專案名稱、介紹或技術",
+    placeholder: "搜尋名稱、介紹或技術…",
+    clearSearch: "清除搜尋",
+    count: (n: number) => `${n} 個專案`,
+    filteredCount: (shown: number, total: number) =>
+      `${shown} / ${total} 個專案`,
+    noMatch: (query: string) => `沒有符合「${query}」的專案`,
+  },
+  en: {
+    preview: (title: string) => `${title} preview`,
+    stars: (n: number) => `${n} GitHub ${n === 1 ? "star" : "stars"}`,
+    categories: "Project categories",
+    development: "Development",
+    design: "Design",
+    searchLabel: "Search projects by name, description or tech",
+    placeholder: "Search name, description or tech…",
+    clearSearch: "Clear search",
+    count: (n: number) => `${n} ${n === 1 ? "project" : "projects"}`,
+    filteredCount: (shown: number, total: number) =>
+      `${shown} / ${total} ${total === 1 ? "project" : "projects"}`,
+    noMatch: (query: string) => `No projects match "${query}"`,
+  },
+};
 
 function ProjectCards({
   projects,
   query,
   view,
   repoInfoBySlug,
+  locale,
 }: {
   projects: Project[];
   query: string;
   view?: "design";
   repoInfoBySlug: Record<string, GithubRepoInfo | null>;
+  locale: Locale;
 }) {
+  const t = TEXT[locale];
   const params = new URLSearchParams();
   if (query) params.set("q", query);
   if (view) params.set("view", view);
@@ -30,14 +66,16 @@ function ProjectCards({
     <div className="proj-grid">
       {projects.map((p) => {
         const stars = repoInfoBySlug[p.slug]?.stars;
-        const href = projectPath(p) + (params.size ? `?${params}` : "");
+        const href =
+          localizePath(projectPath(p), locale) +
+          (params.size ? `?${params}` : "");
         return (
           <Link className="proj-card" key={p.slug} href={href}>
             <div className="proj-cover-wrap">
               <img
                 className="proj-cover"
                 src={projectCoverThumb(p.cover)}
-                alt={`${p.title} 預覽圖`}
+                alt={t.preview(p.title)}
                 loading="lazy"
                 decoding="async"
               />
@@ -50,10 +88,7 @@ function ProjectCards({
             </div>
             <p className="proj-desc">{p.desc}</p>
             {stars != null && stars > 0 && (
-              <span
-                className="proj-stars"
-                aria-label={`${stars} 顆 GitHub 星星`}
-              >
+              <span className="proj-stars" aria-label={t.stars(stars)}>
                 <span aria-hidden="true">★</span>
                 {stars}
               </span>
@@ -72,6 +107,8 @@ export default function ProjectFilterGrid({
   items: Project[];
   repoInfoBySlug: Record<string, GithubRepoInfo | null>;
 }) {
+  const locale = useLocale();
+  const t = TEXT[locale];
   const searchParams = useSearchParams();
   const designView = searchParams.get("view") === "design";
   const query = searchParams.get("q") ?? "";
@@ -106,17 +143,24 @@ export default function ProjectFilterGrid({
     window.history.replaceState(
       null,
       "",
-      projectSearchPath(value, designView ? "design" : undefined)
+      localizePath(
+        projectSearchPath(value, designView ? "design" : undefined),
+        locale
+      )
     );
   };
 
   const changeView = (view?: "design") => {
-    window.history.replaceState(null, "", projectSearchPath(query, view));
+    window.history.replaceState(
+      null,
+      "",
+      localizePath(projectSearchPath(query, view), locale)
+    );
   };
 
   return (
     <>
-      <div className="project-tabs" role="tablist" aria-label="專案分類">
+      <div className="project-tabs" role="tablist" aria-label={t.categories}>
         <button
           type="button"
           role="tab"
@@ -132,7 +176,7 @@ export default function ProjectFilterGrid({
             }
           }}
         >
-          開發 <span>{developmentCount}</span>
+          {t.development} <span>{developmentCount}</span>
         </button>
         <button
           type="button"
@@ -149,19 +193,19 @@ export default function ProjectFilterGrid({
             }
           }}
         >
-          設計 <span>{designCount}</span>
+          {t.design} <span>{designCount}</span>
         </button>
       </div>
       <div className="project-toolbar">
         <div className="project-search-wrap">
           <label htmlFor="project-search" className="sr-only">
-            搜尋專案名稱、介紹或技術
+            {t.searchLabel}
           </label>
           <input
             id="project-search"
             className="likes-search"
             type="search"
-            placeholder="搜尋名稱、介紹或技術…"
+            placeholder={t.placeholder}
             value={query}
             onChange={(e) => search(e.target.value)}
           />
@@ -170,7 +214,7 @@ export default function ProjectFilterGrid({
               type="button"
               className="project-search-clear"
               onClick={() => search("")}
-              aria-label="清除搜尋"
+              aria-label={t.clearSearch}
             >
               ✕
             </button>
@@ -179,11 +223,11 @@ export default function ProjectFilterGrid({
         <span className="project-result-count" role="status">
           {designView
             ? query.trim()
-              ? `${designProjects.length} / ${designCount} 個專案`
-              : `${designCount} 個專案`
+              ? t.filteredCount(designProjects.length, designCount)
+              : t.count(designCount)
             : query.trim()
-              ? `${development.length} / ${developmentCount} 個專案`
-              : `${developmentCount} 個專案`}
+              ? t.filteredCount(development.length, developmentCount)
+              : t.count(developmentCount)}
         </span>
       </div>
       <div
@@ -197,16 +241,17 @@ export default function ProjectFilterGrid({
             projects={development}
             query={query}
             repoInfoBySlug={repoInfoBySlug}
+            locale={locale}
           />
         ) : (
           <div className="likes-empty">
-            <p>沒有符合「{query}」的專案</p>
+            <p>{t.noMatch(query)}</p>
             <button
               className="btn-ghost"
               type="button"
               onClick={() => search("")}
             >
-              清除搜尋
+              {t.clearSearch}
             </button>
           </div>
         )}
@@ -223,16 +268,17 @@ export default function ProjectFilterGrid({
             query={query}
             view="design"
             repoInfoBySlug={repoInfoBySlug}
+            locale={locale}
           />
         ) : (
           <div className="likes-empty">
-            <p>沒有符合「{query}」的專案</p>
+            <p>{t.noMatch(query)}</p>
             <button
               className="btn-ghost"
               type="button"
               onClick={() => search("")}
             >
-              清除搜尋
+              {t.clearSearch}
             </button>
           </div>
         )}

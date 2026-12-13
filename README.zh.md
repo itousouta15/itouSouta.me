@@ -27,6 +27,7 @@ npm run dev
 2. [`app/data/`](app/data/)：修改作品、收藏、經歷、友鏈、首頁標籤與備用碎碎念。增減資料就能更新列表；作品的 `slug` 會成為 `/projects/<slug>` 的網址，收藏分類的 key 則會成為 `/likes/<category>` 的網址，請使用適合放進網址的名稱。
 3. [`content/blog/welcome.md`](content/blog/welcome.md)：直接改寫範例文章，或在 [`content/blog/`](content/blog/) 新增 `.md` 檔。檔名會成為 `/writing/` 下的文章網址；文章開頭需要的資料可參考 `welcome.md`。圖片放在 [`public/assets/`](public/assets/)；示例頭像和封面在 [`public/assets/template/`](public/assets/template/)，換圖時也要檢查設定檔中的路徑。
 4. [`app/template/theme.css`](app/template/theme.css)：調整深淺色的主題色與背景。改完後執行 `npm run build` 檢查；`npm run start` 可以在本機預覽正式建置。
+5. 英文版：每個頁面都有對應的 `/en` 版本。英文站名與介紹寫在 `config.ts` 的 `site.en`，資料的英文寫在 [`app/data/en/`](app/data/en/)（作品用 slug、收藏用標題、友站用網址、經歷用 `title|org` 當 key），英文文章放在 [`content/blog/en/`](content/blog/en/)，檔名與中文版相同。沒有翻譯的項目會顯示中文原文。`npm run test:i18n` 會檢查每一筆資料是否都有英文。
 
 ## 可選功能
 

@@ -6,6 +6,7 @@ import dynamic from "next/dynamic";
 import { LIKE_CATEGORIES } from "../../data/likes";
 import { PROJECTS } from "../../data/projects";
 import { features } from "../../template/config";
+import { stripLocale } from "../../lib/i18n";
 
 /* Waline 的 bundle 約 77KB，全站每頁都掛會直接把每頁的 JS 翻倍。
    用 IntersectionObserver 等滾到頁底附近才真的載入（rootMargin 400px 提早預熱），
@@ -29,7 +30,9 @@ const GUESTBOOK_PATHS = new Set([
 
 export default function GuestbookSection({ pagePath }: { pagePath?: string }) {
   const pathname = usePathname();
-  const allowed = Boolean(pagePath) || GUESTBOOK_PATHS.has(pathname);
+  // 留言串一律用中文（正規）路徑當 key，讓兩種語言共用同一串留言。
+  const canonicalPath = stripLocale(pagePath ?? pathname);
+  const allowed = Boolean(pagePath) || GUESTBOOK_PATHS.has(canonicalPath);
   const ref = useRef<HTMLDivElement>(null);
   const [shown, setShown] = useState(false);
 
@@ -63,7 +66,7 @@ export default function GuestbookSection({ pagePath }: { pagePath?: string }) {
       <div className="divider" />
       {/* 還沒載入前先佔住高度，避免 Guestbook 進場時把頁尾往下推 */}
       {shown ? (
-        <Guestbook key={pagePath ?? pathname} path={pagePath ?? pathname} />
+        <Guestbook key={canonicalPath} path={canonicalPath} />
       ) : (
         <div className="guestbook-placeholder" />
       )}

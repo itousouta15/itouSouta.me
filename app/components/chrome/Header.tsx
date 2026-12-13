@@ -2,10 +2,39 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useTheme } from "../ThemeProvider";
-import { NAV_LINKS } from "../../lib/navigation";
+import { navLinks } from "../../lib/navigation";
 import { site } from "../../template/config";
+import {
+  counterpartPath,
+  localeFromPath,
+  localizePath,
+  stripLocale,
+} from "../../lib/i18n";
+
+const TEXT = {
+  zh: {
+    search: "搜尋 (Ctrl+K)",
+    close: "關閉選單",
+    open: "開啟選單",
+    menu: "主選單",
+    nav: "主要導覽",
+    switchLabel: "Switch to English",
+    switchText: "EN",
+    switchLang: "en",
+  },
+  en: {
+    search: "Search (Ctrl+K)",
+    close: "Close menu",
+    open: "Open menu",
+    menu: "Main menu",
+    nav: "Main navigation",
+    switchLabel: "切換為中文",
+    switchText: "中",
+    switchLang: "zh-Hant",
+  },
+};
 
 /* 桌機版導覽列的寬度已經很滿了（961px 斷點 + html 的 zoom: 1.15，實際可用寬度
    比想像中窄，.nav 靠 flex-wrap 兜著）。 */
@@ -13,6 +42,25 @@ export default function Header() {
   const { theme, toggle } = useTheme();
   const isDark = theme === "dark";
   const pathname = usePathname();
+  const router = useRouter();
+  const locale = localeFromPath(pathname);
+  const t = TEXT[locale];
+  const canonical = stripLocale(pathname);
+  const links = navLinks(locale);
+  const switchHref = counterpartPath(pathname);
+  const switchLanguage = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (
+      e.defaultPrevented ||
+      e.button !== 0 ||
+      e.metaKey ||
+      e.ctrlKey ||
+      e.shiftKey ||
+      e.altKey
+    )
+      return;
+    e.preventDefault();
+    router.push(switchHref + window.location.search + window.location.hash);
+  };
   const [open, setOpen] = useState(false);
   const [overlayVisible, setOverlayVisible] = useState(false);
   // Overlay only mounts into the DOM while open (see render below), so it can't
@@ -75,17 +123,25 @@ export default function Header() {
 
   return (
     <>
-      <header className="header">
+      <header
+        className={
+          canonical === "/experience" ? "header header--compact" : "header"
+        }
+      >
         <div className="header-inner">
-          <Link className="logo" href="/" style={{ textDecoration: "none" }}>
+          <Link
+            className="logo"
+            href={localizePath("/", locale)}
+            style={{ textDecoration: "none" }}
+          >
             {site.title}
           </Link>
           <div className="header-right">
             <nav className="nav">
-              {NAV_LINKS.map((l) => (
+              {links.map((l) => (
                 <Link
-                  key={l.href}
-                  className={`nav-link${pathname === l.href || pathname.startsWith(`${l.href}/`) ? " active" : ""}`}
+                  key={l.canonical}
+                  className={`nav-link${canonical === l.canonical || canonical.startsWith(`${l.canonical}/`) ? " active" : ""}`}
                   href={l.href}
                   style={{ textDecoration: "none" }}
                 >
@@ -96,8 +152,8 @@ export default function Header() {
             <button
               className="theme-btn"
               onClick={() => window.dispatchEvent(new Event("cmdk:open"))}
-              aria-label="搜尋 (Ctrl+K)"
-              title="搜尋 (Ctrl+K)"
+              aria-label={t.search}
+              title={t.search}
             >
               <svg
                 width="18"
@@ -112,6 +168,18 @@ export default function Header() {
                 <path d="M21 21l-4.3-4.3" />
               </svg>
             </button>
+            <Link
+              className="theme-btn lang-switch"
+              href={switchHref}
+              onClick={switchLanguage}
+              hrefLang={t.switchLang}
+              lang={t.switchLang}
+              aria-label={t.switchLabel}
+              title={t.switchLabel}
+              style={{ textDecoration: "none" }}
+            >
+              {t.switchText}
+            </Link>
             <button
               className="theme-btn theme-btn--pop-in"
               onClick={toggle}
@@ -144,7 +212,7 @@ export default function Header() {
             <button
               className={`nav-toggle${open ? " is-open" : ""}`}
               onClick={() => setOpen((o) => !o)}
-              aria-label={open ? "關閉選單" : "開啟選單"}
+              aria-label={open ? t.close : t.open}
               aria-expanded={open}
               aria-controls="nav-overlay"
             >
@@ -167,7 +235,7 @@ export default function Header() {
           className={`nav-overlay${overlayVisible ? " is-open" : ""}`}
           role="dialog"
           aria-modal="true"
-          aria-label="主選單"
+          aria-label={t.menu}
         >
           <div className="nav-overlay-faces" aria-hidden="true">
             {["= ᗜ ω ᗜ.=", "(◕ᗜ◕✿)", "( ˘ω˘ )zzz", "ฅ^•ﻌ•^ฅ", "(´,,•ω•,,)"].map(
@@ -181,12 +249,12 @@ export default function Header() {
               )
             )}
           </div>
-          <nav className="nav-overlay-links" aria-label="主要導覽">
-            {NAV_LINKS.map((l, i) => (
+          <nav className="nav-overlay-links" aria-label={t.nav}>
+            {links.map((l, i) => (
               <Link
-                key={l.href}
+                key={l.canonical}
                 href={l.href}
-                className={`nav-overlay-link${pathname === l.href || pathname.startsWith(`${l.href}/`) ? " active" : ""}`}
+                className={`nav-overlay-link${canonical === l.canonical || canonical.startsWith(`${l.canonical}/`) ? " active" : ""}`}
                 style={{ "--i": i } as React.CSSProperties}
               >
                 <span className="nav-overlay-index">
@@ -195,6 +263,18 @@ export default function Header() {
                 {l.label}
               </Link>
             ))}
+            <Link
+              href={switchHref}
+              onClick={switchLanguage}
+              hrefLang={t.switchLang}
+              lang={t.switchLang}
+              aria-label={t.switchLabel}
+              className="nav-overlay-link lang-switch-overlay"
+              style={{ "--i": links.length } as React.CSSProperties}
+            >
+              <span className="nav-overlay-index">{t.switchText}</span>
+              {locale === "en" ? "中文" : "English"}
+            </Link>
           </nav>
         </div>
       )}

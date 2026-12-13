@@ -2,9 +2,17 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { PROJECTS, LIKE_CATEGORIES, LINKS, EXPERIENCE } from "../../data";
+import { EXPERIENCE } from "../../data";
 import { projectPath } from "../../lib/projectRoutes";
 import { features } from "../../template/config";
+import { localizePath } from "../../lib/i18n";
+import { useLocale } from "../../lib/useLocale";
+import {
+  likeCategoriesFor,
+  linksFor,
+  localizeExperience,
+  projectsFor,
+} from "../../lib/localizedData";
 
 interface SearchItem {
   id: string;
@@ -18,77 +26,65 @@ interface SearchItem {
   likeIndex?: number;
 }
 
-const STATIC_PAGES: SearchItem[] = [
-  { id: "page-about", title: "關於我", href: "/about", category: "頁面" },
-  {
-    id: "page-projects",
-    title: "一些專案們",
-    href: "/projects",
-    category: "頁面",
+const TEXT = {
+  zh: {
+    page: "頁面",
+    project: "專案",
+    like: "收藏",
+    links: "友鏈",
+    experience: "經歷",
+    pages: {
+      about: "關於我",
+      projects: "一些專案們",
+      likes: "喜歡的東西",
+      writing: "文章",
+      api: "端點",
+      links: "友鏈",
+      experience: "經歷",
+    },
+    dialog: "全站搜尋",
+    close: "關閉搜尋",
+    placeholder: "搜尋...",
+    hint: "↑↓ 選擇 · ↵ 前往 · ESC 關閉",
+    empty: "沒有符合的結果",
   },
-  { id: "page-likes", title: "喜歡的東西", href: "/likes", category: "頁面" },
-  {
-    id: "page-writing",
-    title: "文章與碎碎念",
-    href: "/writing",
-    category: "頁面",
+  en: {
+    page: "Pages",
+    project: "Projects",
+    like: "Favorites",
+    links: "Links",
+    experience: "Experience",
+    pages: {
+      about: "About me",
+      projects: "Projects",
+      likes: "Favorites",
+      writing: "Writing",
+      api: "API",
+      links: "Links",
+      experience: "Experience",
+    },
+    dialog: "Site search",
+    close: "Close search",
+    placeholder: "Search...",
+    hint: "↑↓ select · ↵ open · ESC close",
+    empty: "No results",
   },
-  ...(features.publicApi
-    ? [{ id: "page-api", title: "端點", href: "/api", category: "頁面" }]
-    : []),
-  { id: "page-links", title: "友鏈", href: "/links", category: "頁面" },
-  {
-    id: "page-experience",
-    title: "經歷",
-    href: "/experience",
-    category: "頁面",
-  },
-];
+};
 
-const PROJECT_ITEMS: SearchItem[] = PROJECTS.map((p) => ({
-  id: `project-${p.slug}`,
-  title: p.title,
-  sub: p.desc,
-  href: projectPath(p),
-  category: "專案",
-}));
+const ALL_PAGE_KEYS = [
+  ["about", "/about"],
+  ["projects", "/projects"],
+  ["likes", "/likes"],
+  ["writing", "/writing"],
+  ["api", "/api"],
+  ["links", "/links"],
+  ["experience", "/experience"],
+] as const;
 
-const LIKE_ITEMS: SearchItem[] = LIKE_CATEGORIES.flatMap((cat) =>
-  cat.items.map((item, i) => ({
-    id: `like-${cat.key}-${i}`,
-    title: item.title,
-    sub: item.sub,
-    href: `/likes/${cat.key}?like=${i}`,
-    category: `收藏・${cat.label}`,
-    likeCategory: cat.key,
-    likeIndex: i,
-  }))
+const PAGE_KEYS = ALL_PAGE_KEYS.filter(
+  ([key]) => key !== "api" || features.publicApi
 );
 
-const LINK_ITEMS: SearchItem[] = LINKS.map((l, i) => ({
-  id: `link-${i}`,
-  title: l.name,
-  sub: l.desc,
-  href: l.href,
-  external: true,
-  category: "友鏈",
-}));
-
-const EXPERIENCE_ITEMS: SearchItem[] = EXPERIENCE.map((e, i) => ({
-  id: `exp-${i}`,
-  title: e.title,
-  sub: e.org,
-  href: "/experience",
-  category: "經歷",
-}));
-
-const ALL_ITEMS: SearchItem[] = [
-  ...STATIC_PAGES,
-  ...PROJECT_ITEMS,
-  ...LIKE_ITEMS,
-  ...LINK_ITEMS,
-  ...EXPERIENCE_ITEMS,
-];
 const MAX_RESULTS = 40;
 
 function groupResults(items: SearchItem[]) {
@@ -111,12 +107,60 @@ export default function CommandPaletteInner({
 }: {
   onClose: () => void;
 }) {
+  const locale = useLocale();
+  const t = TEXT[locale];
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
   const [remote, setRemote] = useState<SearchItem[]>([]);
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
+
+  const baseItems = useMemo<SearchItem[]>(() => {
+    const pages: SearchItem[] = PAGE_KEYS.map(([key, href]) => ({
+      id: `page-${key}`,
+      title: t.pages[key],
+      href: localizePath(href, locale),
+      category: t.page,
+    }));
+    const projects: SearchItem[] = projectsFor(locale).map((p) => ({
+      id: `project-${p.slug}`,
+      title: p.title,
+      sub: p.desc,
+      href: localizePath(projectPath(p), locale),
+      category: t.project,
+    }));
+    const likes: SearchItem[] = likeCategoriesFor(locale).flatMap((cat) =>
+      cat.items.map((item, i) => ({
+        id: `like-${cat.key}-${i}`,
+        title: item.title,
+        sub: item.sub,
+        href: localizePath(`/likes/${cat.key}?like=${i}`, locale),
+        category: `${t.like}・${cat.label}`,
+        likeCategory: cat.key,
+        likeIndex: i,
+      }))
+    );
+    const links: SearchItem[] = linksFor(locale).map((l, i) => ({
+      id: `link-${i}`,
+      title: l.name,
+      sub: l.desc,
+      href: l.href,
+      external: true,
+      category: t.links,
+    }));
+    const experience: SearchItem[] = EXPERIENCE.map((e, i) => {
+      const item = localizeExperience(e, locale);
+      return {
+        id: `exp-${i}`,
+        title: item.title,
+        sub: item.org,
+        href: localizePath("/experience", locale),
+        category: t.experience,
+      };
+    });
+    return [...pages, ...projects, ...likes, ...links, ...experience];
+  }, [locale, t]);
 
   useEffect(() => {
     inputRef.current?.focus();
@@ -126,11 +170,10 @@ export default function CommandPaletteInner({
     };
   }, []);
 
-  /* 部落格碎碎念是非同步的，靜態索引拿不到。這個元件只有在使用者按下 Cmd+K
-     之後才會掛載，所以這次請求是真正的隨選——靜態結果先出來，這些晚一個 RTT 補上。 */
+  // 開啟搜尋面板時才載入文章的全文索引，靜態結果可以先顯示。
   useEffect(() => {
     let cancelled = false;
-    fetch("/api/search-index")
+    fetch(`/api/search-index?lang=${locale}`)
       .then((res) => (res.ok ? res.json() : { items: [] }))
       .then((json) => {
         if (!cancelled) setRemote(json.items ?? []);
@@ -139,16 +182,27 @@ export default function CommandPaletteInner({
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [locale]);
 
-  const allItems = useMemo(() => [...ALL_ITEMS, ...remote], [remote]);
+  const allItems = useMemo(
+    () => [
+      ...baseItems,
+      ...remote.map((item) =>
+        item.external
+          ? item
+          : { ...item, href: localizePath(item.href, locale) }
+      ),
+    ],
+    [baseItems, remote, locale]
+  );
 
   // 彩蛋：輸入 "67" 按下 Enter，關閉搜尋回到首頁後讓整個頁面輕輕左右擺動幾下
   // （致敬 Google 搜尋列的 67 彩蛋）。搖晃動畫掛在 body 上，setTimeout 是原生
   // 計時器，不受這個元件即將 unmount 影響，所以擺動能撐到動畫播完。
   const goHome67 = () => {
     onClose();
-    if (window.location.pathname !== "/") router.push("/");
+    const home = localizePath("/", locale);
+    if (window.location.pathname !== home) router.push(home);
     const body = document.body;
     body.classList.remove("shake-67");
     void body.offsetWidth; // 強制 reflow，確保重新播放動畫
@@ -192,7 +246,12 @@ export default function CommandPaletteInner({
     onClose();
     if (item.likeCategory != null && item.likeIndex != null) {
       // 導到收藏分類頁，由該頁讀 ?like= 觸發對應的 client-side modal
-      router.push(`/likes/${item.likeCategory}?like=${item.likeIndex}`);
+      router.push(
+        localizePath(
+          `/likes/${item.likeCategory}?like=${item.likeIndex}`,
+          locale
+        )
+      );
     } else if (item.external) {
       window.open(item.href, "_blank", "noopener,noreferrer");
     } else {
@@ -234,13 +293,13 @@ export default function CommandPaletteInner({
       className="cmdk-overlay"
       role="dialog"
       aria-modal="true"
-      aria-label="全站搜尋"
+      aria-label={t.dialog}
     >
       <button
         type="button"
         className="cmdk-close"
         onClick={onClose}
-        aria-label="關閉搜尋"
+        aria-label={t.close}
       >
         ✕
       </button>
@@ -249,17 +308,15 @@ export default function CommandPaletteInner({
           ref={inputRef}
           className="cmdk-input"
           type="text"
-          placeholder="搜尋..."
+          placeholder={t.placeholder}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={onKeyDown}
         />
-        <div className="cmdk-hint">↑↓ 選擇 · ↵ 前往 · ESC 關閉</div>
+        <div className="cmdk-hint">{t.hint}</div>
         {/* 電腦版 Lenis 不攔截搜尋結果內部的捲動。 */}
         <div className="cmdk-results" ref={listRef} data-lenis-prevent>
-          {results.length === 0 && (
-            <div className="cmdk-empty">沒有符合的結果</div>
-          )}
+          {results.length === 0 && <div className="cmdk-empty">{t.empty}</div>}
           {groups.map((group) => (
             <div className="cmdk-group" key={group.category}>
               <div className="cmdk-group-head">{group.category}</div>

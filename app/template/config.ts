@@ -20,6 +20,22 @@ export const site = {
   },
   quote: "把喜歡的事，慢慢做好。",
   greeting: "你好，歡迎來到我的小角落！",
+  /** English version of the texts above, shown under /en. */
+  en: {
+    description:
+      "Projects, writing and notes, kept in a small corner of my own.",
+    author: {
+      name: "Corner",
+      introduction:
+        "I like design and coding, and sharing what I learn along the way.",
+      about: [
+        "Hi, I'm Corner. This site collects the things I've made and what I'm thinking about lately.",
+        "Start with the projects, writing or favorites, and feel free to reach out through the links below.",
+      ],
+    },
+    quote: "Do the things you love, and do them well, slowly.",
+    greeting: "Hi, welcome to my little corner!",
+  },
   avatar: "/assets/template/avatar.svg",
   banner: "/assets/template/banner.svg",
   shareImage: "/assets/template/banner.svg",

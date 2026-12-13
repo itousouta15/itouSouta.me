@@ -5,8 +5,14 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import type { Like } from "../../data";
 import { sortLikesByRating } from "../../lib/sortLikes";
 import { useVtuberLiveStatus } from "../../hooks/useVtuberLiveStatus";
+import { useLocale } from "../../lib/useLocale";
 import LikeCard from "./LikeCard";
 import LikeModalShell from "./LikeModalShell";
+
+const TEXT = {
+  zh: { search: "搜尋名稱...", all: "全部", empty: "沒有符合條件的項目" },
+  en: { search: "Search by name…", all: "All", empty: "No matching items" },
+};
 
 export default function LikeFilterGrid({
   items,
@@ -15,6 +21,7 @@ export default function LikeFilterGrid({
   items: Like[];
   layout?: "circle" | "square";
 }) {
+  const text = TEXT[useLocale()];
   const [query, setQuery] = useState("");
   const [activeTag, setActiveTag] = useState<string | null>(null);
   const [selectedLike, setSelectedLike] = useState<Like | null>(null);
@@ -70,7 +77,7 @@ export default function LikeFilterGrid({
           className="likes-search"
           type="text"
           inputMode="search"
-          placeholder="搜尋名稱..."
+          placeholder={text.search}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
@@ -81,7 +88,7 @@ export default function LikeFilterGrid({
               className={`likes-tag-chip ${activeTag === null ? "active" : ""}`}
               onClick={() => setActiveTag(null)}
             >
-              全部
+              {text.all}
             </button>
             {tags.map((t) => (
               <button
@@ -112,7 +119,7 @@ export default function LikeFilterGrid({
           ))}
         </div>
       ) : (
-        <div className="likes-empty">沒有符合條件的項目</div>
+        <div className="likes-empty">{text.empty}</div>
       )}
       {useModal && selectedLike && (
         <LikeModalShell like={selectedLike} onClose={closeModal} />

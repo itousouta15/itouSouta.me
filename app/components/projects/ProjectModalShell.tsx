@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { useLocale } from "../../lib/useLocale";
 
 const CLOSE_MS = 160; // 需與 CSS .is-closing 動畫時長一致
 
@@ -18,6 +19,7 @@ export default function ProjectModalShell({
   onClose: () => void;
   children: React.ReactNode;
 }) {
+  const locale = useLocale();
   const [closing, setClosing] = useState(false);
   const scrollerRef = useRef<HTMLDivElement | null>(null);
   const [moreBelow, setMoreBelow] = useState(false);
@@ -97,7 +99,7 @@ export default function ProjectModalShell({
               type="button"
               className="proj-modal-close"
               onClick={requestClose}
-              aria-label="關閉"
+              aria-label={locale === "en" ? "Close" : "關閉"}
             >
               ✕
             </button>

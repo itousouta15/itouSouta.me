@@ -8,6 +8,8 @@ export interface PostSummary {
   slug: string;
   title: string;
   path: string;
+  /** English view of an article that has no English translation yet. */
+  untranslated?: boolean;
   date: string;
   dateISO: string;
   timestamp: number;
@@ -19,6 +21,7 @@ export interface PostSummary {
   coverWidth?: number;
   coverHeight?: number;
   pinned: boolean;
+  unlisted: boolean;
   wordCount: number;
   readingMinutes: number;
   searchText: string;

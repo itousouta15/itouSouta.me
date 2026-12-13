@@ -18,12 +18,56 @@ import {
   layoutImpressionCloud,
   type CloudWord,
 } from "../../lib/impressionCloud";
+import { useLocale } from "../../lib/useLocale";
+
+const TEXT = {
+  zh: {
+    loadError: "暫時無法讀取印記，請稍後再試",
+    lengthError: (max: number) => `印象需 1～${max} 字`,
+    sendError: "留印失敗，請稍後再試",
+    success: (tag: string) => `已留下「${tag}」，謝謝你來過！`,
+    title: "留下些什麼吧！",
+    cloudLabel: "大家留下的印象",
+    loading: "印記載入中…",
+    reload: "重新載入",
+    empty: "還沒有印記，來留下第一個吧。",
+    times: (count: number) => `${count} 次`,
+    overflow: "隨機展示常見印象，剛留下的詞也會保留在牆上。",
+    inputLabel: "留下你的印象",
+    placeholder: "寫下對我的印象…",
+    sending: "留印中…",
+    cooling: "稍候再留印",
+    submit: "留印",
+    collator: "zh-TW",
+  },
+  en: {
+    loadError: "Couldn't load impressions. Please try again later.",
+    lengthError: (max: number) => `An impression must be 1–${max} characters`,
+    sendError: "Couldn't leave your impression. Please try again later.",
+    success: (tag: string) => `Left “${tag}”. Thanks for stopping by!`,
+    title: "Leave something behind!",
+    cloudLabel: "Impressions left by visitors",
+    loading: "Loading impressions…",
+    reload: "Reload",
+    empty: "No impressions yet. Be the first to leave one.",
+    times: (count: number) => `${count}`,
+    overflow:
+      "A random set of common impressions is shown; your newest word stays on the wall.",
+    inputLabel: "Leave your impression",
+    placeholder: "Write your impression of me…",
+    sending: "Sending…",
+    cooling: "Wait a moment",
+    submit: "Leave",
+    collator: "en",
+  },
+};
 
 const MAX_VISIBLE = 60;
 const LOAD_TIMEOUT_MS = 6000;
 const COLORS = ["var(--blue)", "var(--purple)", "var(--tx)", "var(--dim)"];
 
 export default function VisitorImpressionsCard() {
+  const t = TEXT[useLocale()];
   const cloudRef = useRef<HTMLDivElement>(null);
   const cloudSeed = useRef(0);
   const cooldownTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
@@ -53,7 +97,7 @@ export default function VisitorImpressionsCard() {
     setMessage(null);
     const fail = () => {
       setStatus("error");
-      setMessage({ kind: "error", text: "暫時無法讀取印記，請稍後再試" });
+      setMessage({ kind: "error", text: t.loadError });
     };
     const timeout = window.setTimeout(() => {
       if (controller.signal.aborted || loadController.current !== controller)
@@ -68,7 +112,7 @@ export default function VisitorImpressionsCard() {
       });
       const data = await response.json().catch(() => null);
       if (!response.ok || !Array.isArray(data?.impressions))
-        throw new Error("暫時無法讀取印記，請稍後再試");
+        throw new Error(t.loadError);
       if (controller.signal.aborted || loadController.current !== controller)
         return;
       setImpressions(data.impressions);
@@ -81,7 +125,7 @@ export default function VisitorImpressionsCard() {
       window.clearTimeout(timeout);
       if (loadController.current === controller) loadController.current = null;
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     // 提前載入，訪客捲到印記牆時不用才開始等 KV 回應。
@@ -95,7 +139,7 @@ export default function VisitorImpressionsCard() {
 
   const { cloud, total } = useMemo(() => {
     const sorted = [...impressions].sort(
-      (a, b) => b.count - a.count || a.tag.localeCompare(b.tag, "zh-TW")
+      (a, b) => b.count - a.count || a.tag.localeCompare(b.tag, t.collator)
     );
     const visible = sorted.slice(0, MAX_VISIBLE);
     // 新印象也要看得到，不會因為次數少被熱門詞擠出畫面。
@@ -106,7 +150,7 @@ export default function VisitorImpressionsCard() {
       cloud: visible,
       total: impressions.reduce((sum, item) => sum + item.count, 0),
     };
-  }, [impressions, lastSubmitted]);
+  }, [impressions, lastSubmitted, t]);
 
   useEffect(() => {
     const el = cloudRef.current;
@@ -172,7 +216,7 @@ export default function VisitorImpressionsCard() {
     if (!tag) {
       setMessage({
         kind: "error",
-        text: `印象需 1～${IMPRESSION_MAX_LENGTH} 字`,
+        text: t.lengthError(IMPRESSION_MAX_LENGTH),
       });
       return;
     }
@@ -193,7 +237,7 @@ export default function VisitorImpressionsCard() {
         if (response.status === 429 && Number.isFinite(data?.retryAfter))
           startCooldown(Math.min(60, Math.max(1, data.retryAfter)));
         throw new Error(
-          typeof data?.error === "string" ? data.error : "留印失敗，請稍後再試"
+          typeof data?.error === "string" ? data.error : t.sendError
         );
       }
       if (
@@ -201,7 +245,7 @@ export default function VisitorImpressionsCard() {
         !Number.isSafeInteger(data.count) ||
         data.count < 1
       )
-        throw new Error("留印失敗，請稍後再試");
+        throw new Error(t.sendError);
       if (controller.signal.aborted) return;
       setImpressions((current) => [
         ...current.filter((item) => item.tag !== tag),
@@ -210,7 +254,7 @@ export default function VisitorImpressionsCard() {
       setLastSubmitted(tag);
       setInput("");
       startCooldown(IMPRESSION_COOLDOWN_SECONDS);
-      setMessage({ kind: "success", text: `已留下「${tag}」，謝謝你來過！` });
+      setMessage({ kind: "success", text: t.success(tag) });
     } catch (error) {
       if (controller.signal.aborted) return;
       setMessage({
@@ -218,7 +262,7 @@ export default function VisitorImpressionsCard() {
         text:
           error instanceof Error && error.name !== "TypeError"
             ? error.message
-            : "留印失敗，請稍後再試",
+            : t.sendError,
       });
     } finally {
       submitController.current = null;
@@ -232,18 +276,18 @@ export default function VisitorImpressionsCard() {
       aria-labelledby="impressions-title"
     >
       <div className="impressions-heading">
-        <h2 id="impressions-title">留下些什麼吧！</h2>
+        <h2 id="impressions-title">{t.title}</h2>
       </div>
 
       <div
         ref={cloudRef}
         className="impressions-cloud"
-        aria-label="大家留下的印象"
+        aria-label={t.cloudLabel}
         aria-busy={status === "loading"}
       >
         {status === "loading" ? (
           <p className="impressions-empty" role="status">
-            印記載入中…
+            {t.loading}
           </p>
         ) : status === "error" ? (
           <button
@@ -251,10 +295,10 @@ export default function VisitorImpressionsCard() {
             type="button"
             onClick={() => void load()}
           >
-            重新載入
+            {t.reload}
           </button>
         ) : cloud.length === 0 ? (
-          <p className="impressions-empty">還沒有印記，來留下第一個吧。</p>
+          <p className="impressions-empty">{t.empty}</p>
         ) : (
           layout.map(({ tag, count, x, y, size, angle, color }) => {
             return (
@@ -274,18 +318,16 @@ export default function VisitorImpressionsCard() {
               >
                 <span>{tag}</span>
                 <span className="impressions-count" aria-hidden="true">
-                  {count} 次
+                  {t.times(count)}
                 </span>
-                <span className="sr-only"> {count} 次</span>
+                <span className="sr-only"> {t.times(count)}</span>
               </span>
             );
           })
         )}
       </div>
       {impressions.length > MAX_VISIBLE && (
-        <p className="impressions-overflow-note">
-          隨機展示常見印象，剛留下的詞也會保留在牆上。
-        </p>
+        <p className="impressions-overflow-note">{t.overflow}</p>
       )}
 
       <form
@@ -296,12 +338,12 @@ export default function VisitorImpressionsCard() {
         }}
       >
         <label htmlFor="impression-input" className="sr-only">
-          留下你的印象
+          {t.inputLabel}
         </label>
         <input
           id="impression-input"
           type="text"
-          placeholder="寫下對我的印象…"
+          placeholder={t.placeholder}
           value={input}
           onChange={(event) => setInput(event.target.value)}
           maxLength={IMPRESSION_MAX_LENGTH}
@@ -314,7 +356,7 @@ export default function VisitorImpressionsCard() {
             sending || coolingDown || status !== "ready" || !input.trim()
           }
         >
-          {sending ? "留印中…" : coolingDown ? "稍候再留印" : "留印"}
+          {sending ? t.sending : coolingDown ? t.cooling : t.submit}
         </button>
       </form>
       {message && (

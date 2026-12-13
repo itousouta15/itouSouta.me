@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { chapterBackLink, nextChapter } from "../../lib/navigation";
+import { localeFromPath, stripLocale } from "../../lib/i18n";
 
 function Arrow({ right = false }: { right?: boolean }) {
   return (
@@ -26,11 +27,16 @@ function Arrow({ right = false }: { right?: boolean }) {
 
 export default function ChapterNavigation() {
   const pathname = usePathname();
-  if (pathname === "/") return null;
+  const canonical = stripLocale(pathname);
+  if (canonical === "/") return null;
+  const en = localeFromPath(pathname) === "en";
   const next = nextChapter(pathname);
   const back = chapterBackLink(pathname);
   return (
-    <nav className="chapter-navigation" aria-label="章節導覽">
+    <nav
+      className="chapter-navigation"
+      aria-label={en ? "Chapter navigation" : "章節導覽"}
+    >
       <div className="chapter-links">
         <Link className="chapter-link" href={back.href}>
           <Arrow />
@@ -42,7 +48,7 @@ export default function ChapterNavigation() {
         {next && (
           <Link className="chapter-link chapter-next" href={next.href}>
             <span>
-              <small>下一章</small>
+              <small>{en ? "Next chapter" : "下一章"}</small>
               <strong>{next.label}</strong>
             </span>
             <Arrow right />

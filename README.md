@@ -29,6 +29,7 @@ Visit <http://localhost:3000>. The sample site runs without API keys; optional i
 2. Edit [`app/data/`](app/data/) for projects, favorites, experience, friend links, homepage labels, and fallback thoughts. A project's `slug` becomes its `/projects/<slug>` URL; a like category's key becomes `/likes/<category>`. Use URL-friendly identifiers.
 3. Edit [`content/blog/welcome.md`](content/blog/welcome.md) or add `.md` files under [`content/blog/`](content/blog/). Each filename becomes an article URL under `/writing/`; use the existing post as a frontmatter example. Put your images in [`public/assets/`](public/assets/) and replace the sample avatar/banner in [`public/assets/template/`](public/assets/template/) (update their paths in `config.ts` if needed).
 4. Adjust colors and backgrounds in [`app/template/theme.css`](app/template/theme.css). Run `npm run build` to check your changes; `npm run start` serves the production build locally.
+5. English version: every page also exists under `/en`. Write the English site text in `site.en` inside `config.ts`, English copy for your data in [`app/data/en/`](app/data/en/) (keyed by project slug, like title, link URL, and `title|org` for experience), and English articles in [`content/blog/en/`](content/blog/en/) using the same filename. Anything without a translation falls back to the Chinese text. `npm run test:i18n` checks that every entry has English text.
 
 ## Optional integrations
 

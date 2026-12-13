@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { site } from "../template/config";
+import { localizePath, OG_LOCALE, stripLocale, type Locale } from "./i18n";
 
 export const SITE_URL = site.url;
 export const SITE_TITLE = site.title;
@@ -10,11 +11,14 @@ export const SHARE_IMAGE = {
   alt: `${site.title} 分享圖片`,
 };
 
-/* The description is shared by the homepage metadata and social previews. */
+/* 描述是給 Google 抓 snippet 用的：前面放實話、關鍵字擺前面。 */
 export const SITE_DESCRIPTION = site.description;
+export const SITE_DESCRIPTION_EN = site.en.description;
 
 interface PageMetaInput {
-  /** Page title, combined with the configured site title in the layout. */
+  /** 頁面語言，預設中文；英文頁的 path 要帶 /en 前綴。 */
+  locale?: Locale;
+  /** 分頁標題，會套 layout 的 `%s | 站名` 模板 */
   title: string;
   description: string;
   /** 站內路徑，`/about` 這種。同時當 canonical 與 og:url */
@@ -33,16 +37,25 @@ export function pageMetadata({
   description,
   path,
   absolute,
+  locale = "zh",
 }: PageMetaInput): Metadata {
+  const zhPath = stripLocale(path);
   const shareTitle = absolute ? title : `${title} | ${SITE_TITLE}`;
 
   return {
     title: absolute ? { absolute: title } : title,
     description,
-    alternates: { canonical: path },
+    alternates: {
+      canonical: path,
+      languages: {
+        "zh-TW": zhPath,
+        en: localizePath(zhPath, "en"),
+        "x-default": zhPath,
+      },
+    },
     openGraph: {
       type: "website",
-      locale: site.openGraphLocale,
+      locale: OG_LOCALE[locale],
       siteName: SITE_TITLE,
       url: path,
       title: shareTitle,

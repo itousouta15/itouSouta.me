@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useLocale } from "../../lib/useLocale";
 
 const callbacks = new WeakMap<Element, () => void>();
 let highlightObserver: IntersectionObserver | null = null;
@@ -29,6 +30,21 @@ function whenVisible(element: Element, callback: () => void) {
   };
 }
 
+const TEXT = {
+  zh: {
+    copyCode: "複製程式碼",
+    copied: "已複製",
+    failed: "複製失敗，請選取程式碼",
+    copy: "複製",
+  },
+  en: {
+    copyCode: "Copy code",
+    copied: "Copied",
+    failed: "Copy failed. Select the code instead.",
+    copy: "Copy",
+  },
+};
+
 export default function CodeBlock({
   code,
   deferredHighlight = false,
@@ -38,6 +54,7 @@ export default function CodeBlock({
   deferredHighlight?: boolean;
   children: ReactNode;
 }) {
+  const t = TEXT[useLocale()];
   const [status, setStatus] = useState("");
   const block = useRef<HTMLDivElement>(null);
   const rawCode = useRef<string | null>(null);
@@ -79,22 +96,22 @@ export default function CodeBlock({
       <button
         type="button"
         className="blog-code-copy"
-        aria-label="複製程式碼"
+        aria-label={t.copyCode}
         onClick={async () => {
           try {
             const element = block.current?.querySelector("pre code");
             const source = code ?? rawCode.current;
             const text = source ?? element?.textContent ?? "";
             await navigator.clipboard.writeText(text.replace(/\n$/, ""));
-            setStatus("已複製");
+            setStatus(t.copied);
           } catch {
-            setStatus("複製失敗，請選取程式碼");
+            setStatus(t.failed);
           }
           clearTimeout(timer.current);
           timer.current = setTimeout(() => setStatus(""), 2200);
         }}
       >
-        {status || "複製"}
+        {status || t.copy}
       </button>
       <span className="sr-only" role="status">
         {status}

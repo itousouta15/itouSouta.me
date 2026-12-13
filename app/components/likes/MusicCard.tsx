@@ -1,14 +1,19 @@
 import type { MusicTrack } from "../../lib/music";
 import { likeCircleThumb } from "../../lib/imageThumb";
+import type { Locale } from "../../lib/i18n";
 
 export default function MusicCard({
   track,
   carousel = false,
   priority = false,
+  showRank = true,
+  locale = "zh",
 }: {
   track: MusicTrack;
   carousel?: boolean;
   priority?: boolean;
+  showRank?: boolean;
+  locale?: Locale;
 }) {
   return (
     <a
@@ -26,9 +31,14 @@ export default function MusicCard({
           fetchPriority={priority ? "high" : undefined}
           decoding="async"
         />
-        <span className="music-rank" title="Spotify 常聽排行">
-          #{track.rank}
-        </span>
+        {showRank && (
+          <span
+            className="music-rank"
+            title={locale === "en" ? "Spotify top tracks" : "Spotify 常聽排行"}
+          >
+            #{track.rank}
+          </span>
+        )}
       </div>
       <div className="like-body">
         <h3 className="like-title" title={track.title}>

@@ -2,8 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { useLenis } from "lenis/react";
+import { useLocale } from "../../lib/useLocale";
 
 export default function BackToTopButton() {
+  const locale = useLocale();
   const [visible, setVisible] = useState(false);
   const lenis = useLenis();
 
@@ -42,7 +44,7 @@ export default function BackToTopButton() {
     <button
       className={`back-to-top${visible ? " is-visible" : ""}`}
       onClick={scrollToTop}
-      aria-label="回到頂端"
+      aria-label={locale === "en" ? "Back to top" : "回到頂端"}
       tabIndex={visible ? 0 : -1}
     >
       <svg

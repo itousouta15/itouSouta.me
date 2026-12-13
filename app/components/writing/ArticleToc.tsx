@@ -3,10 +3,17 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useLenis } from "lenis/react";
+import { useLocale } from "../../lib/useLocale";
 import type { PostHeading } from "../../lib/postTypes";
 import { activeHeadingAt, type HeadingPosition } from "../../lib/toc";
 
+const TEXT = {
+  zh: { toc: "文章目錄" },
+  en: { toc: "Contents" },
+};
+
 export default function ArticleToc({ headings }: { headings: PostHeading[] }) {
+  const t = TEXT[useLocale()];
   const lenis = useLenis();
   const [active, setActive] = useState(headings[0]?.id ?? "");
   const activeRef = useRef(active);
@@ -152,7 +159,7 @@ export default function ArticleToc({ headings }: { headings: PostHeading[] }) {
   if (!headings.length) return null;
   const summary = () => (
     <summary>
-      文章目錄
+      {t.toc}
       <span className="blog-toc-position" aria-hidden="true">
         {Math.max(
           1,
@@ -163,7 +170,7 @@ export default function ArticleToc({ headings }: { headings: PostHeading[] }) {
     </summary>
   );
   const mobileSummary = () => (
-    <summary aria-label="文章目錄" title="文章目錄">
+    <summary aria-label={t.toc} title={t.toc}>
       <svg
         width="20"
         height="20"
@@ -181,7 +188,7 @@ export default function ArticleToc({ headings }: { headings: PostHeading[] }) {
   const links = (mobile: boolean) => (
     <nav
       ref={mobile ? mobileNavigation : navigation}
-      aria-label="文章目錄"
+      aria-label={t.toc}
       data-lenis-prevent
     >
       <ol>

@@ -1,16 +1,35 @@
+"use client";
+
 import Link from "next/link";
 import FooterMarquee from "./FooterMarquee";
 import VisitorCounter from "./VisitorCounter";
 import { features, site } from "../../template/config";
-import { NAV_LINKS as SECTION_LINKS } from "../../lib/navigation";
+import { localizePath } from "../../lib/i18n";
+import { useLocale } from "../../lib/useLocale";
 
-const NAV_LINKS = [
-  { label: "首頁", href: "/" },
-  ...SECTION_LINKS,
-  ...(features.publicApi ? [{ label: "端點", href: "/api" }] : []),
+const ALL_NAV_LINKS = [
+  { label: { zh: "首頁", en: "Home" }, href: "/" },
+  { label: { zh: "關於", en: "About" }, href: "/about" },
+  { label: { zh: "收藏", en: "Favorites" }, href: "/likes" },
+  { label: { zh: "專案", en: "Projects" }, href: "/projects" },
+  { label: { zh: "文章", en: "Writing" }, href: "/writing" },
+  { label: { zh: "端點", en: "API" }, href: "/api" },
+  { label: { zh: "友鏈", en: "Links" }, href: "/links" },
+  { label: { zh: "經歷", en: "Experience" }, href: "/experience" },
 ];
 
+const NAV_LINKS = ALL_NAV_LINKS.filter(
+  ({ href }) => href !== "/api" || features.publicApi
+);
+
+const TEXT = {
+  zh: { siteNav: "站內導覽" },
+  en: { siteNav: "Site navigation" },
+};
+
 export default function Footer() {
+  const locale = useLocale();
+  const t = TEXT[locale];
   return (
     <footer className="footer">
       <FooterMarquee />
@@ -20,18 +39,18 @@ export default function Footer() {
           className={`footer-grid${site.featuredLinks.length + site.socials.length === 0 ? " footer-grid--two" : site.featuredLinks.length + site.socials.length === 1 ? " footer-grid--three" : ""}`}
         >
           <div className="footer-brand">
-            <Link href="/" className="footer-logo">
+            <Link href={localizePath("/", locale)} className="footer-logo">
               {site.title}
             </Link>
             <p className="footer-tagline">{site.quote}</p>
           </div>
 
-          <nav className="footer-col" aria-label="站內導覽">
+          <nav className="footer-col" aria-label={t.siteNav}>
             <div className="footer-section-label">Site Map</div>
             <div className="footer-link-list footer-link-list--two-col">
               {NAV_LINKS.map((l) => (
-                <Link key={l.href} href={l.href}>
-                  {l.label}
+                <Link key={l.href} href={localizePath(l.href, locale)}>
+                  {l.label[locale]}
                 </Link>
               ))}
             </div>

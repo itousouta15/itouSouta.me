@@ -2,6 +2,8 @@
 
 import { usePathname } from "next/navigation";
 import { discordArtThumb } from "../../lib/imageThumb";
+import { stripLocale } from "../../lib/i18n";
+import { useLocale } from "../../lib/useLocale";
 import { useNowPlayingState } from "./LanyardCards";
 import CrossfadeImage from "./CrossfadeImage";
 import SpotifyProgress from "./SpotifyProgress";
@@ -12,11 +14,14 @@ import SpotifyProgress from "./SpotifyProgress";
 export default function NowPlayingBar() {
   const pathname = usePathname();
   // 首頁整個播放膠囊不掛載，連 context 更新與進度計時器都省掉。
-  return pathname === "/" ? null : <NowPlayingContent />;
+  return stripLocale(pathname) === "/" ? null : <NowPlayingContent />;
 }
 
 function NowPlayingContent() {
   const npState = useNowPlayingState();
+  const locale = useLocale();
+  const listening = locale === "en" ? "Listening on Spotify" : "正在聽 Spotify";
+  const colon = locale === "en" ? ": " : "：";
 
   const track = npState.kind === "playing" ? npState.track : null;
   if (!track) return null;
@@ -52,12 +57,15 @@ function NowPlayingContent() {
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label={`正在聽 Spotify：${track.song} - ${track.artist}`}
+      aria-label={`${listening}${colon}${track.song} - ${track.artist}`}
     >
       {body}
     </a>
   ) : (
-    <div className="now-playing" aria-label={`正在聽 Spotify：${track.song}`}>
+    <div
+      className="now-playing"
+      aria-label={`${listening}${colon}${track.song}`}
+    >
       {body}
     </div>
   );
