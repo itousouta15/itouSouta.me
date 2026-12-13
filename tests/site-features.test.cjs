@@ -129,9 +129,9 @@ test("project routes are unique, resolve legacy links, and retain Unicode search
 });
 
 test("project searches match multiple terms across technologies and story content", () => {
-  const project = findProject("meow-plus-plus");
+  const project = findProject("itouoj");
   assert.ok(matchesProject(project, "C++ webassembly"));
-  assert.ok(matchesProject(project, "  單步   閉包  "));
+  assert.ok(matchesProject(project, "  沙箱   佇列  "));
   assert.ok(matchesProject(project, ""));
   assert.ok(!matchesProject(project, "Flutter WebAssembly"));
 });
