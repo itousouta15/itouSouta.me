@@ -102,21 +102,21 @@ export async function AboutView({ locale }: { locale: Locale }) {
             </>
           ) : (
             <>
-              <div className="about-lead">Ciallo～ I’m itouSouta</div>
+              <div className="about-lead">Ciallo～ I&apos;m itouSouta</div>
               <p className="about-p">
                 A Student who loves VOCALOID and coding. I make a bit of
                 VOCALOID music, draw a little, and write code now and then.
               </p>
               <p className="about-p">
-                Honestly there isn’t much to say. I’m just a boring high school
-                student.
+                Honestly there isn&apos;t much to say. I&apos;m just a boring
+                high school student.
               </p>
               <p className="about-p">
                 I attend Taichung Municipal Dali Senior High School, where I
-                captain the computing team, and I’m the president of the fifth
-                term of SCAICT, the central Taiwan high school computing clubs
-                association. I like running around and meeting people who are
-                ridiculously good at this stuff.
+                captain the computing team, and I&apos;m the president of the
+                fifth term of SCAICT, the central Taiwan high school computing
+                clubs association. I like running around and meeting people who
+                are ridiculously good at this stuff.
               </p>
             </>
           )}

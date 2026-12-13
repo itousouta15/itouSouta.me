@@ -58,7 +58,7 @@ const TEXT = {
     previous: "Previous",
     next: "Next",
     untranslated:
-      "This article hasn’t been translated into English yet. The original Chinese text is shown below.",
+      "This article hasn't been translated into English yet. The original Chinese text is shown below.",
     original: "中文",
     english: "English",
   },

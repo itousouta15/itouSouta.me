@@ -89,6 +89,10 @@ test("every project, favorite, link and experience has English text", () => {
     const original = LIKE_CATEGORIES[i];
     assert.ok(!/[㐀-鿿]/.test(category.label), category.key);
     assert.equal(category.items.length, original.items.length);
+    for (const item of category.items) {
+      for (const field of [item.title, item.sub ?? ""])
+        assert.ok(!/[㐀-鿿぀-ヿ]/.test(field), `${category.key}: ${field}`);
+    }
     category.items.forEach((item, index) => {
       assert.equal(
         item.tags?.length ?? 0,

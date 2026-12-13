@@ -86,7 +86,7 @@ const ENDPOINTS: Endpoint[] = [
     path: "/api/now-playing",
     desc: {
       zh: "正在聽的 Spotify 曲目（直打 Spotify API，缺憑證時退回 Lanyard）；沒有在聽時回 null。",
-      en: "The Spotify track I’m listening to (straight from the Spotify API, falling back to Lanyard without credentials). Returns null when nothing is playing.",
+      en: "The Spotify track I'm listening to (straight from the Spotify API, falling back to Lanyard without credentials). Returns null when nothing is playing.",
     },
     curl: "curl https://itousouta.me/api/now-playing",
   },

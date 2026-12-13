@@ -1888,7 +1888,7 @@ print(result.decode('ascii'))
 FhCTF{http://171.22.28.221/5c06c05b7b34e8e6.php}
 ```
 
-### 🧩 User’s Bad Day
+### 🧩 User's Bad Day
 給出的線索是一段封包紀錄，要求從中找出三個關鍵資訊：主機名稱、帳號名稱與檔案名稱，最後依指定格式組成 Flag。
 
 
@@ -1927,7 +1927,7 @@ FhCTF{http://171.22.28.221/5c06c05b7b34e8e6.php}
     - 使用者誤以為解析成功，實際上連到的是攻擊者主機。
     - 之後便會對攻擊者的 IP 建立 SMB 連線（TCP 445），並送出驗證資訊。
 
-    這就是典型的 **LLMNR Poisoning** 攻擊流程，也是題目「User’s Bad Day」名稱的由來。
+    這就是典型的 **LLMNR Poisoning** 攻擊流程，也是題目「User's Bad Day」名稱的由來。
 
 
 - 帳號名稱：從 NTLM 驗證中取得使用者帳號

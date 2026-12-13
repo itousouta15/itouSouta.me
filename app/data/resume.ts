@@ -2,7 +2,7 @@ import { EXPERIENCE } from "./experience";
 import { PROJECTS } from "./projects";
 
 export const RESUME_SUMMARY =
-  "就讀臺中市立大里高中，擔任資訊校隊隊長，長期投入軟體開發與資訊安全領域，平時致力於網站及工具開發，並積極參與程式設計與資安競賽。曾任第五屆中部高中電資社團聯合會議（SCAICT）會長及資訊組組長，負責跨校協調與技術交流，並與中部高中電資社團共同規劃及舉辦課程、營隊等活動，推動資訊教育與社群交流。";
+  "長期投入軟體開發與資訊安全領域，平時致力於網站及工具開發，並積極參與程式設計與資安競賽。曾任第五屆中部高中電資社團聯合會議（SCAICT）會長及資訊組組長，負責跨校協調與技術交流，並與中部高中電資社團共同規劃及舉辦課程、營隊等活動，推動資訊教育與社群交流。";
 
 export const RESUME_SUMMARY_EN =
   "Computing team captain at Taichung Municipal Dali Senior High School. I build web tools, compete in programming and cybersecurity, and organize student tech events through SCAICT.";

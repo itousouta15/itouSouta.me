@@ -6,11 +6,13 @@ export default function MusicCard({
   track,
   carousel = false,
   priority = false,
+  showRank = true,
   locale = "zh",
 }: {
   track: MusicTrack;
   carousel?: boolean;
   priority?: boolean;
+  showRank?: boolean;
   locale?: Locale;
 }) {
   return (
@@ -29,12 +31,14 @@ export default function MusicCard({
           fetchPriority={priority ? "high" : undefined}
           decoding="async"
         />
-        <span
-          className="music-rank"
-          title={locale === "en" ? "Spotify top tracks" : "Spotify 常聽排行"}
-        >
-          #{track.rank}
-        </span>
+        {showRank && (
+          <span
+            className="music-rank"
+            title={locale === "en" ? "Spotify top tracks" : "Spotify 常聽排行"}
+          >
+            #{track.rank}
+          </span>
+        )}
       </div>
       <div className="like-body">
         <h3 className="like-title" title={track.title}>

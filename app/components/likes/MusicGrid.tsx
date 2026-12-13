@@ -10,6 +10,7 @@ const TEXT = {
     label: "搜尋歌曲或歌手",
     placeholder: "搜尋歌曲或歌手…",
     source: "Spotify 常聽排行",
+    fallbackSource: "精選歌曲",
     none: "沒有符合條件的歌曲",
     unavailable: "目前無法取得常聽歌曲",
   },
@@ -17,12 +18,19 @@ const TEXT = {
     label: "Search songs or artists",
     placeholder: "Search songs or artists…",
     source: "Spotify top tracks",
+    fallbackSource: "Selected songs",
     none: "No matching songs",
     unavailable: "Top tracks are unavailable right now",
   },
 };
 
-export default function MusicGrid({ tracks }: { tracks: MusicTrack[] }) {
+export default function MusicGrid({
+  tracks,
+  fallback = false,
+}: {
+  tracks: MusicTrack[];
+  fallback?: boolean;
+}) {
   const locale = useLocale();
   const t = TEXT[locale];
   const [query, setQuery] = useState("");
@@ -50,7 +58,9 @@ export default function MusicGrid({ tracks }: { tracks: MusicTrack[] }) {
           value={query}
           onChange={(event) => setQuery(event.target.value)}
         />
-        <span className="music-source">{t.source}</span>
+        <span className="music-source">
+          {fallback ? t.fallbackSource : t.source}
+        </span>
       </div>
       {filtered.length ? (
         <div className="likes-grid music-grid">
@@ -59,6 +69,7 @@ export default function MusicGrid({ tracks }: { tracks: MusicTrack[] }) {
               key={track.id}
               track={track}
               priority={index < 2}
+              showRank={!fallback}
               locale={locale}
             />
           ))}

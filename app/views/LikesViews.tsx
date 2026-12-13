@@ -9,7 +9,7 @@ import MusicSection from "../components/likes/MusicSection";
 import VtuberLiveWarmup from "../components/likes/VtuberLiveWarmup";
 import { localizePath, type Locale } from "../lib/i18n";
 import { likeCategoriesFor } from "../lib/localizedData";
-import { getMusicSnapshot } from "../lib/music";
+import { getFallbackTracks, getMusicSnapshot } from "../lib/music";
 import { pageMetadata } from "../lib/seo";
 
 const TEXT = {
@@ -28,12 +28,12 @@ const TEXT = {
     title: "Favorites",
     description: "Things itouSouta likes (╯✧∇✧)╯",
     categoryFallback:
-      "itouSouta’s favorite light novels, manga, anime, VTubers and VOCALOID music (╯✧∇✧)╯",
+      "itouSouta's favorite light novels, manga, anime, VTubers and VOCALOID music (╯✧∇✧)╯",
     category: (label: string, count: number) =>
-      `itouSouta’s ${label} favorites: ${count} titles, each with my own rating and a few thoughts (╯✧∇✧)╯`,
+      `itouSouta's ${label} favorites: ${count} titles, each with my own rating and a few thoughts (╯✧∇✧)╯`,
     musicTitle: "Music",
     musicDescription:
-      "The music itouSouta listens to most, pulled from Spotify’s long-term top tracks. Mostly VOCALOID and Japanese bands (ﾉ´▽`)ﾉ♪",
+      "The music itouSouta listens to most, pulled from Spotify's long-term top tracks. Mostly VOCALOID and Japanese bands (ﾉ´▽`)ﾉ♪",
   },
 } as const;
 
@@ -108,11 +108,16 @@ export function musicMetadata(locale: Locale): Metadata {
 
 export async function MusicView({ locale }: { locale: Locale }) {
   const music = await getMusicSnapshot({ limit: 50, timeRange: "long_term" });
+  // Spotify 沒有資料（沒設定憑證或 API 失敗）時，改顯示手動整理的曲目。
+  const fallback = music.tracks.length === 0;
 
   return (
     <section style={{ paddingBottom: 8 }}>
       <PageHead title={TEXT[locale].musicTitle} back="/likes" locale={locale} />
-      <MusicGrid tracks={music.tracks} />
+      <MusicGrid
+        tracks={fallback ? getFallbackTracks() : music.tracks}
+        fallback={fallback}
+      />
     </section>
   );
 }

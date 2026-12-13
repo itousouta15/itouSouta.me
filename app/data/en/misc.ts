@@ -128,7 +128,7 @@ export const EXPERIENCE_EN: Record<
   },
   "SCAICT 中部高中電資社團聯合會議|會長、資訊組組長": {
     title:
-      "Student Clubs’ Association of Information in Central Taiwan (SCAICT)",
+      "Student Clubs' Association of Information in Central Taiwan (SCAICT)",
     org: "President and Technical Team Lead",
     desc: "Works with central Taiwan high school computing clubs to organize informatics education events and promote informatics education.",
   },

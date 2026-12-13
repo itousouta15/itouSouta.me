@@ -5917,6 +5917,19 @@ a.guestbook-nick:hover {
   }
 }
 
+/* 1081–1240px：右欄只剩約 700px，四欄卡片太窄（英文 Experience 會縮得很小），改用兩欄。 */
+@media (min-width: 1081px) and (max-width: 1240px) {
+  .bento {
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas:
+      "likes      likes"
+      "likes      likes"
+      "thoughts   experience"
+      "friends    experience"
+      "projects   projects";
+  }
+}
+
 @media (max-width: 900px) {
   .roles {
     flex-direction: row;

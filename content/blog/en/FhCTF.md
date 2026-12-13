@@ -1884,7 +1884,7 @@ In VirusTotal's analysis report, we can find the malware's C2 communication targ
 FhCTF{http://171.22.28.221/5c06c05b7b34e8e6.php}
 ```
 
-### 🧩 User’s Bad Day
+### 🧩 User's Bad Day
 The clue given is a packet capture, and we are asked to find three key pieces of information from it: the hostname, the account name and the filename, and finally assemble the Flag in the specified format.
 
 
@@ -1923,7 +1923,7 @@ The clue given is a packet capture, and we are asked to find three key pieces of
     - The user mistakenly thinks resolution succeeded, but is actually connecting to the attacker's host.
     - After that, an SMB connection (TCP 445) is established to the attacker's IP, and authentication information is sent.
 
-    This is the classic **LLMNR Poisoning** attack flow, and also where the challenge name "User’s Bad Day" comes from.
+    This is the classic **LLMNR Poisoning** attack flow, and also where the challenge name "User's Bad Day" comes from.
 
 
 - Account name: obtaining the user account from NTLM authentication

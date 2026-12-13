@@ -13,8 +13,8 @@ const TEXT = {
   },
   en: {
     metaTitle: "Links",
-    heading: "Friends’ sites",
-    description: "Sites of itouSouta’s friends ∠( ᐛ 」∠)_",
+    heading: "Friends' sites",
+    description: "Sites of itouSouta's friends ∠( ᐛ 」∠)_",
   },
 } as const;
 

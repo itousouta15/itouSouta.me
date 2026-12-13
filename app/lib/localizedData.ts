@@ -6,6 +6,7 @@ import { PROJECTS, type Project } from "../data/projects";
 import { PROJECTS_EN_A } from "../data/en/projects-a";
 import { PROJECTS_EN_B } from "../data/en/projects-b";
 import { LIKES_EN } from "../data/en/likes";
+import { LIKE_SUBS_EN, LIKE_TITLES_EN } from "../data/en/likeTitles";
 import {
   EXPERIENCE_EN,
   EXPERIENCE_SECTIONS_EN,
@@ -55,13 +56,14 @@ export function localizeLikeCategory(
     label: copy.label,
     items: category.items.map((item) => {
       const text = copy.items[item.title];
-      return text
+      const title = text?.title ?? LIKE_TITLES_EN[item.title] ?? item.title;
+      return text || title !== item.title
         ? {
             ...item,
-            title: text.title ?? item.title,
-            sub: text.sub ?? item.sub,
-            note: text.note ?? item.note,
-            tags: text.tags ?? item.tags,
+            title,
+            sub: text?.sub ?? (item.sub && LIKE_SUBS_EN[item.sub]) ?? item.sub,
+            note: text?.note ?? item.note,
+            tags: text?.tags ?? item.tags,
           }
         : item;
     }),

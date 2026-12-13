@@ -188,7 +188,7 @@ export const EXPERIENCE: ExperienceItem[] = [
     ],
     resumeEnglish: {
       title:
-        "Student Clubs’ Association of Information in Central Taiwan (SCAICT)",
+        "Student Clubs' Association of Information in Central Taiwan (SCAICT)",
       org: "President and Technical Team Lead",
       highlights: [
         "Served two terms as president, leading a 2,000+ member community and connecting 20+ schools in central Taiwan.",
