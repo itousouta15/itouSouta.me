@@ -17,6 +17,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/likes/music",
     "/links",
     "/projects",
+    "/resume",
   ];
 
   const likeCategoryRoutes = LIKE_CATEGORIES.map((cat) => `/likes/${cat.key}`);

@@ -19,6 +19,7 @@ interface SearchItem {
 
 const STATIC_PAGES: SearchItem[] = [
   { id: "page-about", title: "關於我", href: "/about", category: "頁面" },
+  { id: "page-resume", title: "履歷", href: "/resume", category: "頁面" },
   {
     id: "page-projects",
     title: "一些專案們",

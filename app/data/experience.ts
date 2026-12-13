@@ -11,6 +11,12 @@ export interface ExperienceItem {
   org?: string;
   desc?: string;
   category: (typeof EXPERIENCE_SECTIONS)[number]["title"];
+  /** 收錄於一頁履歷的精選經歷。 */
+  resume?: true;
+  /** 在履歷的同一區塊內優先顯示。 */
+  resumePinned?: true;
+  /** 履歷中列出的具體工作，取代一般摘要。 */
+  resumeHighlights?: string[];
   /** 機構官網、成果連結或心得。 */
   href?: string;
   /** 單張活動圖片。 */
@@ -36,6 +42,7 @@ export const EXPERIENCE: ExperienceItem[] = [
     title: "臺中市立大里高級中學",
     desc: "實作專案、參與競賽，持續參與學生資訊社群",
     category: "學歷",
+    resume: true,
   },
   {
     period: "2025",
@@ -81,15 +88,10 @@ export const EXPERIENCE: ExperienceItem[] = [
   },
   {
     period: "2025",
-    title: "FhCTF",
+    title: "11401 FhCTF",
     org: "第 1 名",
     category: "比賽",
-  },
-  {
-    period: "2026",
-    title: "Hackit Campfire",
-    org: "參與",
-    category: "比賽",
+    resume: true,
   },
   {
     period: "2026",
@@ -117,9 +119,10 @@ export const EXPERIENCE: ExperienceItem[] = [
   },
   {
     period: "2026",
-    title: "picoCTF",
+    title: "Picoctf 2026 Competition",
     org: "第 82 名／8,295 隊",
     category: "比賽",
+    resume: true,
   },
   {
     period: "2026",
@@ -132,12 +135,14 @@ export const EXPERIENCE: ExperienceItem[] = [
     title: "第五屆 HiAPC 國網盃應用程式效能優化競賽",
     org: "佳作、NVIDIA 特別獎、未來之星獎",
     category: "比賽",
+    resume: true,
   },
   {
     period: "2026",
     title: "2026 臺北秋季程式設計節：城市通微服務大黑客松",
     org: "入圍決賽、決賽佳作",
     category: "比賽",
+    resume: true,
   },
   {
     period: "2025",
@@ -153,10 +158,18 @@ export const EXPERIENCE: ExperienceItem[] = [
   },
   {
     period: "2025-2026",
-    title: "第五屆 SCAICT 中部高中電資社團聯合會議",
+    title: "SCAICT 中部高中電資社團聯合會議",
     org: "會長、資訊組組長",
     category: "社群",
     desc: "和中部高中電資社團合作，籌辦資訊教育活動，推廣資訊教育。",
+    resume: true,
+    resumePinned: true,
+    resumeHighlights: [
+      "擔任第五、六屆會長，經營超 2,000 人的資訊社群，串聯 20 餘所中部高中職，促進交流與資源共享",
+      "擔任聯合寒訓副召及資訊組，參與活動規劃與執行，並與團隊共同開發網站，整合課程資訊及報名流程。",
+      "擔任聯合暑訓籌備總召，統籌課程規劃、講師邀約、場地協調及預算評估，推動跨校與大學端合作。",
+      "參與 SITCON 社群攤位及閃電講講者，並代表中電會於 AIS3 2026 社團之夜及 AIS3 Club 社群暨社團幹部訓練分享社群經營、跨校合作及資訊教育推廣經驗。",
+    ],
   },
   {
     period: "2025",
@@ -187,12 +200,14 @@ export const EXPERIENCE: ExperienceItem[] = [
     title: "TWNOG8 第八屆台灣網路維運論壇",
     org: "行銷組",
     category: "社群",
+    resume: true,
   },
   {
     period: "2026",
     title: "TWNOG7 第七屆台灣網路維運論壇",
     org: "設計組",
     category: "社群",
+    resume: true,
   },
   {
     period: "2026",
@@ -265,12 +280,14 @@ export const EXPERIENCE: ExperienceItem[] = [
     title: "SITCON 2027",
     org: "場務組副組長、餐飲股長",
     category: "社群",
+    resume: true,
   },
   {
     period: "2027",
     title: "第四屆 THJCC 臺灣高中聯合資安競賽",
     org: "設計組組長",
     category: "社群",
+    resume: true,
   },
   {
     period: "2026",
@@ -292,8 +309,7 @@ export const EXPERIENCE: ExperienceItem[] = [
   },
   {
     period: "2026",
-    title:
-      "國立臺中科技大學多元課程 Init:CTF — 從 Linux 到 Web 的資安初探",
+    title: "國立臺中科技大學多元課程 Init:CTF — 從 Linux 到 Web 的資安初探",
     org: "助教",
     category: "教學與分享",
   },

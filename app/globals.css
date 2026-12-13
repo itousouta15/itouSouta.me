@@ -3254,6 +3254,9 @@ body.site-revealed .header {
   gap: 14px;
   margin-bottom: 26px;
 }
+.page-head-action {
+  margin-inline-start: auto;
+}
 .back-btn {
   width: 42px;
   height: 42px;

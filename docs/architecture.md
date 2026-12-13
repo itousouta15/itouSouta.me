@@ -31,9 +31,17 @@ For an auxiliary PowerShell session, set `$env:NEXT_DEV_DIST_DIR = ".next-dev-ch
 | `/projects/[slug]`  | Standalone project story, cover, technologies, and source/demo links                                                                                        |
 | `/links`            | Friend/community links                                                                                                                                      |
 | `/experience`       | Résumé-style lists for education, competitions, teaching, and community roles                                                                               |
+| `/resume`           | Curated Chinese résumé with a print layout and a downloadable PDF                                                                                           |
 | `/feed.xml`         | Permanent redirect to `/writing/feed.xml`                                                                                                                   |
 
 ## Content
+
+The résumé combines entries marked `resume: true` in `app/data/experience.ts`
+with the profile and project selections in `app/data/resume.ts`. After editing
+it, open `/resume` in Chromium and use its print button to save an A4 PDF to
+`public/resume-zh-TW.pdf` with headers and footers turned off. Use the production
+site for the export or rewrite local project links to `https://itousouta.me` so
+they still work in the downloaded PDF.
 
 Most static content is declared in `app/data/`, including roles, liked items, projects, friend links, and fallback thoughts.
 

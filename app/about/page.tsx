@@ -35,7 +35,14 @@ export default async function AboutPage() {
   const topAlbums = await getTopTracks({ limit: 4, timeRange: "short_term" });
   return (
     <section style={{ paddingBottom: 8 }}>
-      <PageHead title="關於我" />
+      <PageHead
+        title="關於我"
+        action={
+          <Link className="btn-ghost" href="/resume">
+            查看履歷 ↗
+          </Link>
+        }
+      />
       <div className="about-grid">
         <div className="about-main">
           <div className="about-lead">ciallo～ 我是 itouSouta</div>

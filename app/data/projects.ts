@@ -806,4 +806,33 @@ CSS 負責 3D 變形和視覺樣式，JavaScript 管理載入、動畫狀態與�
       },
     ],
   },
+  {
+    slug: "townpass-care-assistant",
+    category: "development",
+    kicker: "APP",
+    color: "blue",
+    title: "用得了：城市通安心助手",
+    desc: "用語音或文字找無障礙設施、前往台北通服務。2026 城市通微服務大黑客松佳作。",
+    content: `## 專案介紹
+
+**用得了：城市通安心助手（Care Assistant）**是我和「全員被電組」一起做的作品，獲得 **2026 臺北秋季程式設計節・城市通微服務大黑客松佳作**。
+
+城市服務有時不是找不到，而是入口太多、字太小，或表單不好填。我們把助手放進城市通 App，讓長者、身心障礙者和照顧者可以用說的、打字或點選建議，直接查附近的設施或找到要辦事的入口。
+
+## 可以做什麼
+
+- 用臺北市開放資料查附近的無障礙廁所、身障與孕婦優先車位，以及 YouBike 即時可借還數量，並顯示資料來源與時間。
+- 前往繳水費等台北通服務前，可先確認要帶入的欄位；助手不會替使用者送出表單。
+- 支援語音輸入、朗讀、震動回饋與最高 200% 字級。遇到緊急狀況，會顯示可直接撥打的求助電話。
+
+## 技術與開源
+
+助手介面使用 **Vue 3 和 TypeScript**，透過 WebView 整合到 **Flutter** 版城市通 App。在 Android App 內，語言模型在手機上執行，對話不會送到雲端模型。封面是瀏覽器規則模擬模式的畫面，查詢使用的仍是真實開放資料。
+
+GitHub 上有賽後整理的版本；完整開發紀錄保留在[團隊原始儲存庫](https://github.com/Twcat0503/2026_taipei_codefest)。`,
+    tags: ["Flutter", "Vue 3", "TypeScript", "無障礙"],
+    icon: "flutter",
+    href: "https://github.com/taipei-doit/townpass2026-Care-Assistant",
+    cover: "/assets/projects/townpass-care-assistant.webp",
+  },
 ];

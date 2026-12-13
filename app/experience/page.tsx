@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import PageHead from "../components/PageHead";
 import ExperienceList from "../components/experience/ExperienceList";
 import { pageMetadata } from "../lib/seo";
@@ -15,7 +16,14 @@ export const metadata: Metadata = pageMetadata({
 export default function ExperiencePage() {
   return (
     <section>
-      <PageHead title="經歷" />
+      <PageHead
+        title="經歷"
+        action={
+          <Link className="btn-ghost" href="/resume">
+            查看履歷 ↗
+          </Link>
+        }
+      />
       <ExperienceList />
     </section>
   );
