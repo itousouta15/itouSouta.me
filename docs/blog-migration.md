@@ -95,8 +95,8 @@ to this JSON directly; do not publish a raw administrator export with private da
 
 Canonical Chinese pages use `/writing/<urlname>`; the original `urlname` and
 case are preserved. Local article search keeps query/tag/month filters
-in the URL. `/writing?view=thoughts` displays the existing unified thoughts feed.
-Article RSS is `/writing/feed.xml`; the existing `/feed.xml` still serves thoughts.
+in the URL. `/thoughts` redirects to `/writing`.
+Article RSS is `/writing/feed.xml`; `/feed.xml` redirects there.
 
 Month filtering uses a clickable year/month timeline (horizontal month rows on mobile). All
 filters compose and remain in the URL. The article table of contents highlights

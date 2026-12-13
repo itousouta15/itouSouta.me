@@ -10,13 +10,13 @@
 
 - `/`：個人檔案、Discord 狀態、訪客留印牆與 GitHub 貢獻圖。
 - `/about`：關於我的更多介紹。
-- `/writing`：Markdown 文章，以及整合 Threads、GitHub、Discord 內容的碎碎念分頁。
+- `/writing`：Markdown 文章，可依關鍵字、標籤和月份篩選。
 - `/likes`、`/likes/music`：小說、漫畫、動畫、VTuber 與可搜尋的 Spotify 常聽歌曲。
 - `/projects`：可搜尋的專案列表、各專案的故事與截圖。
 - `/links`、`/experience`：友鏈、社群與經歷時間軸。
 - `/api`：公開的訂閱來源、搜尋索引、狀態徽章與其他端點。
 
-網站也支援深淺色主題、Cmd/Ctrl+K 站內搜尋、部分頁面的留言板，以及離線備援頁面。文章訂閱網址是 `/writing/feed.xml`，碎碎念則是 `/feed.xml`。
+網站也支援深淺色主題、Cmd/Ctrl+K 站內搜尋、部分頁面的留言板，以及離線備援頁面。文章訂閱網址是 `/writing/feed.xml`。
 
 ## 網站怎麼運作
 
@@ -24,7 +24,7 @@
 
 - **Vercel KV** 儲存由 Discord 同步的碎碎念、按讚數、訪客留印與留言。留言回覆可透過 **Resend** 寄通知信，也可以選擇用 GitHub 登入。
 - **Spotify** 提供常聽歌曲與目前播放曲目；播放器可退回 **Lanyard** 資料，Discord 上線狀態也由 Lanyard 提供。
-- **Threads 與 GitHub** 提供碎碎念動態及專案資訊；GitHub 貢獻圖則在捲動到附近時才載入。
+- **GitHub** 提供專案資訊，貢獻圖在捲動到附近時才載入。
 - [`public/sw.js`](public/sw.js) 提供基本的離線頁面，僅在正式環境註冊。
 
 本機建置不需要外部服務憑證；未設定時，相關功能會顯示備援內容、錯誤狀態，或不顯示資料。
@@ -41,7 +41,6 @@ npm run dev
 打開 <http://localhost:3000>。不設定憑證也可以啟動、建置網站；若要使用即時功能，請依需求在不納入版本控制的 `.env.local` 設定：
 
 - `KV_REST_API_URL`、`KV_REST_API_TOKEN`：Vercel KV，供碎碎念、按讚、留印牆與留言板使用。
-- `THREADS_ACCESS_TOKEN`：碎碎念中的 Threads 貼文。
 - `GITHUB_TOKEN`：專案資訊及動態的 GitHub API 授權請求。
 - `SPOTIFY_CLIENT_ID`、`SPOTIFY_CLIENT_SECRET`、`SPOTIFY_REFRESH_TOKEN`：常聽歌曲與目前播放曲目。
 - `GITHUB_OAUTH_CLIENT_ID`、`GITHUB_OAUTH_CLIENT_SECRET`、`GUESTBOOK_GH_SECRET`：留言板的選用 GitHub 登入。

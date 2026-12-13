@@ -107,12 +107,6 @@ export default function RootLayout({
         <link
           rel="alternate"
           type="application/rss+xml"
-          title={`${SITE_TITLE} 雜談`}
-          href="/feed.xml"
-        />
-        <link
-          rel="alternate"
-          type="application/rss+xml"
           title="itouBLoGa 文章"
           href="/writing/feed.xml"
         />

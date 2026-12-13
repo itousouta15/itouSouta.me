@@ -10,13 +10,13 @@ The source for [itousouta.me](https://itousouta.me), the personal website of ito
 
 - `/` — Profile, Discord presence, visitor impressions, and a GitHub contribution calendar.
 - `/about` — A little more about me.
-- `/writing` — Markdown articles and a separate thoughts tab combining Threads, GitHub, and Discord-sourced posts.
+- `/writing` — Markdown articles with search, tag, and month filters.
 - `/likes` and `/likes/music` — Favorite novels, manga, anime, VTubers, and searchable Spotify top tracks.
 - `/projects` — Searchable projects with individual story and screenshot pages.
 - `/links` and `/experience` — Friends, communities, and a timeline.
 - `/api` — Public feeds, search index, status badges, and other endpoints.
 
-The site also has a light/dark theme, Cmd/Ctrl+K search, a guestbook on supported pages, and an offline fallback. Articles have their own RSS feed at `/writing/feed.xml`; thoughts are available at `/feed.xml`.
+The site also has a light/dark theme, Cmd/Ctrl+K search, a guestbook on supported pages, and an offline fallback. The article RSS feed is at `/writing/feed.xml`.
 
 ## How it works
 
@@ -24,7 +24,7 @@ This is a **Next.js 14 App Router** project using **React, TypeScript, and plain
 
 - **Vercel KV** stores Discord-sourced thoughts, reactions, visitor impressions, and guestbook entries. Guestbook replies can trigger **Resend** email notifications; GitHub sign-in is optional.
 - **Spotify** supplies top tracks and the currently playing song. The player can fall back to **Lanyard**, which also supplies Discord presence.
-- **Threads and GitHub** supply activity for the thoughts feed and project cards. GitHub contributions are loaded separately when the calendar nears the viewport.
+- **GitHub** supplies project data. Contributions are loaded separately when the calendar nears the viewport.
 - The service worker in [`public/sw.js`](public/sw.js) provides a basic offline page and is registered only in production.
 
 External services are optional for a local build; their dependent features show a fallback, an error state, or no data when credentials are unavailable.
@@ -41,7 +41,6 @@ npm run dev
 Open <http://localhost:3000>. No credentials are needed to start the site or build it. To enable live features locally, add the relevant variables to an untracked `.env.local`:
 
 - `KV_REST_API_URL`, `KV_REST_API_TOKEN` — Vercel KV: thoughts, reactions, impressions, guestbook.
-- `THREADS_ACCESS_TOKEN` — Threads posts in the thoughts feed.
 - `GITHUB_TOKEN` — Authenticated GitHub API requests for projects and activity.
 - `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET`, `SPOTIFY_REFRESH_TOKEN` — Top tracks and now playing.
 - `GITHUB_OAUTH_CLIENT_ID`, `GITHUB_OAUTH_CLIENT_SECRET`, `GUESTBOOK_GH_SECRET` — Optional guestbook GitHub sign-in.

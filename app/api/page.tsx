@@ -6,7 +6,7 @@ import { pageMetadata } from "../lib/seo";
 const lead = "itousouta.me 的公開端點與徽章";
 
 const description =
-  "itousouta.me 的公開 API：雜談 RSS feed、sitemap、站內搜尋索引，以及部落格文章數、GitHub 星數、Discord 狀態的動態徽章，全部可以直接 curl";
+  "itousouta.me 的公開 API：文章 RSS、sitemap、站內搜尋索引，以及部落格、GitHub 星數、Discord 狀態的動態徽章。";
 
 export const metadata: Metadata = pageMetadata({
   title: "API",
@@ -24,14 +24,8 @@ interface Endpoint {
 const ENDPOINTS: Endpoint[] = [
   {
     method: "GET",
-    path: "/feed.xml",
-    desc: "雜談的 RSS 2.0 feed，供 RSS 閱讀器訂閱。",
-    curl: "curl https://itousouta.me/feed.xml",
-  },
-  {
-    method: "GET",
     path: "/writing/feed.xml",
-    desc: "原生部落格文章的 RSS 2.0 feed，與碎碎念訂閱分開。",
+    desc: "部落格文章的 RSS 2.0 feed，供 RSS 閱讀器訂閱。",
     curl: "curl https://itousouta.me/writing/feed.xml",
   },
   {
@@ -43,7 +37,7 @@ const ENDPOINTS: Endpoint[] = [
   {
     method: "GET",
     path: "/api/search-index",
-    desc: "Cmd+K 全站搜尋索引：本站文章全文與最近 20 筆雜談。",
+    desc: "Cmd+K 全站搜尋使用的文章全文索引。",
     curl: "curl https://itousouta.me/api/search-index",
   },
   {
@@ -87,24 +81,6 @@ const ENDPOINTS: Endpoint[] = [
     path: "/api/guestbook",
     desc: "送出留言，body {nick, text}。回覆另帶 commentId（頂層留言 id）＋parentId（被回覆者 id）；被回覆者有留 email 會寄通知。IP rate limit 5/hr，超過回 429。",
     curl: 'curl -X POST https://itousouta.me/api/guestbook -H "Content-Type: application/json" -d \'{"nick":"某人","text":"嗨"}\'',
-  },
-  {
-    method: "GET",
-    path: "/api/reactions?ids=a,b",
-    desc: "雜談按讚計數，ids 用逗號分隔，回 {id: count}。",
-    curl: 'curl "https://itousouta.me/api/reactions?ids=1,2"',
-  },
-  {
-    method: "POST",
-    path: "/api/reactions",
-    desc: "雜談按讚，body {id}。IP rate limit 30/hr，超過回 429。",
-    curl: 'curl -X POST https://itousouta.me/api/reactions -H "Content-Type: application/json" -d \'{"id":"abc"}\'',
-  },
-  {
-    method: "POST",
-    path: "/api/revalidate",
-    desc: "外部服務（itouBot 發完碎碎念後）觸發 /writing 重新驗證。需 x-revalidate-secret header。",
-    curl: 'curl -X POST https://itousouta.me/api/revalidate -H "x-revalidate-secret: $REVALIDATE_SECRET"',
   },
 ];
 
