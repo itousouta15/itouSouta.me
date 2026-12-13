@@ -11,12 +11,16 @@ export interface ExperienceItem {
   org?: string;
   desc?: string;
   category: (typeof EXPERIENCE_SECTIONS)[number]["title"];
+  /** 在經歷頁的所屬分類置頂。 */
+  pinned?: true;
   /** 收錄於一頁履歷的精選經歷。 */
   resume?: true;
   /** 在履歷的同一區塊內優先顯示。 */
   resumePinned?: true;
   /** 履歷中列出的具體工作，取代一般摘要。 */
   resumeHighlights?: string[];
+  /** 英文履歷使用的名稱、職務或成績，以及條列說明。 */
+  resumeEnglish?: { title: string; org?: string; highlights?: string[] };
   /** 機構官網、成果連結或心得。 */
   href?: string;
   /** 單張活動圖片。 */
@@ -43,6 +47,7 @@ export const EXPERIENCE: ExperienceItem[] = [
     desc: "實作專案、參與競賽，持續參與學生資訊社群",
     category: "學歷",
     resume: true,
+    resumeEnglish: { title: "Taichung Municipal Dali Senior High School" },
   },
   {
     period: "2025",
@@ -92,6 +97,7 @@ export const EXPERIENCE: ExperienceItem[] = [
     org: "第 1 名",
     category: "比賽",
     resume: true,
+    resumeEnglish: { title: "11401 FhCTF", org: "1st place" },
   },
   {
     period: "2026",
@@ -123,6 +129,7 @@ export const EXPERIENCE: ExperienceItem[] = [
     org: "第 82 名／8,295 隊",
     category: "比賽",
     resume: true,
+    resumeEnglish: { title: "picoCTF 2026", org: "82nd of 8,295 teams" },
   },
   {
     period: "2026",
@@ -136,6 +143,10 @@ export const EXPERIENCE: ExperienceItem[] = [
     org: "佳作、NVIDIA 特別獎、未來之星獎",
     category: "比賽",
     resume: true,
+    resumeEnglish: {
+      title: "5th High-Performance Application Competition (HiAPC)",
+      org: "Honorable Mention, NVIDIA Special Award, Rising Star Award",
+    },
   },
   {
     period: "2026",
@@ -143,6 +154,10 @@ export const EXPERIENCE: ExperienceItem[] = [
     org: "入圍決賽、決賽佳作",
     category: "比賽",
     resume: true,
+    resumeEnglish: {
+      title: "2026 Taipei Codefest: TownPass Microservices Hackathon",
+      org: "Finalist and Honorable Mention",
+    },
   },
   {
     period: "2025",
@@ -157,10 +172,11 @@ export const EXPERIENCE: ExperienceItem[] = [
     category: "社群",
   },
   {
-    period: "2025-2026",
+    period: "2025-2027",
     title: "SCAICT 中部高中電資社團聯合會議",
     org: "會長、資訊組組長",
     category: "社群",
+    pinned: true,
     desc: "和中部高中電資社團合作，籌辦資訊教育活動，推廣資訊教育。",
     resume: true,
     resumePinned: true,
@@ -170,12 +186,17 @@ export const EXPERIENCE: ExperienceItem[] = [
       "擔任聯合暑訓籌備總召，統籌課程規劃、講師邀約、場地協調及預算評估，推動跨校與大學端合作。",
       "參與 SITCON 社群攤位及閃電講講者，並代表中電會於 AIS3 2026 社團之夜及 AIS3 Club 社群暨社團幹部訓練分享社群經營、跨校合作及資訊教育推廣經驗。",
     ],
-  },
-  {
-    period: "2025",
-    title: "AIS3 中區資安體驗營",
-    org: "參與",
-    category: "社群",
+    resumeEnglish: {
+      title:
+        "Student Clubs’ Association of Information in Central Taiwan (SCAICT)",
+      org: "President and Technical Team Lead",
+      highlights: [
+        "Served two terms as president, leading a 2,000+ member community and connecting 20+ schools in central Taiwan.",
+        "Co-organized the SCIST × SCAICT winter camp and built its course and registration site with the team.",
+        "Led summer camp planning with National Chung Hsing University: curriculum, speakers, venue, and budget.",
+        "Staffed the SITCON booth, gave a lightning talk, and spoke for SCAICT at AIS3 2026 Community Night and AIS3 Club training.",
+      ],
+    },
   },
   {
     period: "2026",
@@ -201,6 +222,7 @@ export const EXPERIENCE: ExperienceItem[] = [
     org: "行銷組",
     category: "社群",
     resume: true,
+    resumeEnglish: { title: "TWNOG 8", org: "Marketing Team" },
   },
   {
     period: "2026",
@@ -208,6 +230,7 @@ export const EXPERIENCE: ExperienceItem[] = [
     org: "設計組",
     category: "社群",
     resume: true,
+    resumeEnglish: { title: "TWNOG 7", org: "Design Team" },
   },
   {
     period: "2026",
@@ -281,6 +304,10 @@ export const EXPERIENCE: ExperienceItem[] = [
     org: "場務組副組長、餐飲股長",
     category: "社群",
     resume: true,
+    resumeEnglish: {
+      title: "SITCON 2027",
+      org: "Deputy Venue Operations Lead and Catering Lead",
+    },
   },
   {
     period: "2027",
@@ -288,6 +315,10 @@ export const EXPERIENCE: ExperienceItem[] = [
     org: "設計組組長",
     category: "社群",
     resume: true,
+    resumeEnglish: {
+      title: "4th THJCC Cybersecurity Competition",
+      org: "Design Lead",
+    },
   },
   {
     period: "2026",

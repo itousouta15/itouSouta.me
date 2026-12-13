@@ -120,37 +120,6 @@ export const PROJECTS: Project[] = [
     siteUrl: "https://dc.scaict.org",
   },
   {
-    slug: "dlhit-website",
-    category: "development",
-    kicker: "WEB",
-    color: "blue",
-    title: "DLHIT-Website",
-    desc: "大里高中資訊校隊官網",
-    content: `## 專案介紹
-
-**DLHIT-Website** 是大里高中資訊校隊的官方網站，整理校隊介紹、成員與對外聯絡入口，讓想認識校隊的人有一個固定的資訊起點。
-
-首頁以校隊主視覺、學習方向與里程紀錄介紹團隊；內容圍繞程式設計、演算法練習、競賽與成員之間的共同學習。
-
-## 頁面與內容
-
-- **認識校隊**：透過關於頁與首頁摘要介紹團隊的方向。
-- **成員介紹**：以獨立頁面呈現成員，名單由 JSON 資料檔維護。
-- **聯絡入口**：將對外聯絡資訊集中在網站，方便有興趣的人進一步交流。
-- **成果展示**：已建立專用頁面，目前仍是籌備中的預留版型，之後可接續整理競賽成果與作品。
-
-## 介面與實作
-
-目前原始碼使用 **Next.js 16、React 19、TypeScript 與 Tailwind CSS 4**，以 App Router 拆分頁面。畫面採用卡片、半透明面板與深淺主題，並依手機和桌面調整排版。
-
-網站框架、主題切換與內容頁面分開維護，讓更新成員與文字時，不必重新處理整套視覺樣式。`,
-    tags: ["Next.js", "TypeScript"],
-    icon: "dlhit",
-    href: "https://github.com/itousouta15/DLHIT-website",
-    cover: "/assets/projects/DLHIT.webp",
-    siteUrl: "https://dlhit.itousouta.me",
-  },
-  {
     slug: "scaict-github-io",
     category: "development",
     kicker: "WEB",
@@ -294,36 +263,6 @@ SITCON 2027 CFP 網站的設計稿。可以透過右側的 Figma 連結查看。
       "https://www.figma.com/design/QJqFwmJCiOPYwdj9eEpEbU/SITCON-2027-CFP-網站?node-id=0-1&t=chp9fjXJBGFg5amq-1",
   },
   {
-    slug: "itoubloga",
-    category: "development",
-    kicker: "BLOG",
-    color: "blue",
-    title: "itouBLoGa",
-    desc: "一個基於 Hexo 的部落格",
-    content: `## 專案介紹
-
-**itouBLoGa** 是我的個人部落格，用來整理學習、程式與生活中的紀錄。網站基於 **Hexo**，搭配自行調整的 **Reimu** 主題，文章以 Markdown 維護，再產生可部署的靜態頁面。
-
-## 閱讀與內容功能
-
-- 透過搜尋、分類、標籤與文章彙整頁找到內容。
-- 支援深色與淺色模式，並調整文章字型、程式碼字型及主題色。
-- 文章可使用 **Mermaid 圖表、MathJax 數學公式與程式碼高亮**，方便記錄技術內容。
-- 提供 **Waline 留言**與 **Atom Feed**，讓讀者留言或用閱讀器追蹤更新。
-
-## 多語系與發布
-
-網站配置繁體中文、英文與日文的多語系頁面與文章輸出。站點設定、主題設定及文章來源各自分開，新增文章與修改外觀不必混在同一處處理。
-
-建置時一併產生 Feed、sitemap 等資訊，文章和頁面最後輸出為靜態檔案，部署在 [blog.itousouta.me](https://blog.itousouta.me)。`,
-    tags: ["Hexo", "Node.js", "itou 系列"],
-    icon: "hexo",
-    href: "https://github.com/itousouta15/itouBLoGa",
-    cover:
-      "https://github.com/itousouta15/itouBLoGa/raw/source/source/images/mainweb.webp",
-    siteUrl: "https://blog.itousouta.me",
-  },
-  {
     slug: "itouslides",
     category: "development",
     kicker: "TOOL",
@@ -455,83 +394,6 @@ HTTP 服務沿用 Piston 執行介面的主要欄位，方便 OJ 接入。C／C+
     cover: "/assets/projects/OJ.webp",
   },
   {
-    slug: "meow-plus-plus",
-    category: "development",
-    kicker: "LANGUAGE",
-    color: "blue",
-    title: "喵++（Meow-plus-plus）",
-    desc: "支援中文語法的程式語言，附 WebAssembly 遊樂場與單步除錯器",
-    content: `## 專案介紹
-
-**喵++**（原名 itouLang）是一個使用中文關鍵字、採 C++ 風格結構的小型程式語言。可以撰寫、執行、編譯與單步除錯，從詞法分析、語法分析、名稱解析，到型別檢查和執行核心，都以 **C++17** 實作。
-
-它保留型別前置宣告、函式、迴圈與串流輸入輸出等熟悉的寫法，但並不是完整的 C++，目前沒有類別、指標或 C++ 標準函式庫。
-
-## 語言可以做什麼
-
-- 中文識別字與關鍵字，也能混用部分英文寫法。
-- 條件、迴圈、遞迴、高階函式與可修改捕獲變數的**閉包**。
-- 漸進式型別檢查，並在執行時檢查參數、回傳值等型別契約。
-- 以「喵in／喵out」進行串流輸入輸出，分別保留標準輸出與標準錯誤。
-
-~~~text
-整數 主程式() {
-  喵out << "你好，喵++！" << 喵endl;
-  回傳 0;
-}
-~~~
-
-## 同一份核心，兩種使用方式
-
-命令列可使用原生 CLI，選擇語法樹直譯器或位元組碼虛擬機，也能只做型別檢查、查看編譯後的指令。
-
-瀏覽器遊樂場則透過 **WebAssembly 與 Worker** 執行同一份核心。可以輸入測資、查看中文型別報告、在行號設定中斷點，並用**單步**操作檢查呼叫堆疊、區域變數、捕獲變數與運算元堆疊。
-
-## 實作與驗證
-
-語言同時維護前端分析、兩種執行引擎和除錯狀態，因此測試不只檢查結果，也包含語意、錯誤診斷、型別契約、生成程式、CLI 與桌面／手機瀏覽器的行為。遊樂場停止執行時會終止 Worker，下一次再建立新的 WebAssembly instance。`,
-    tags: ["C++", "WebAssembly", "JavaScript", "itou 系列"],
-    icon: "cpp",
-    href: "https://github.com/itousouta15/Meow-plus-plus",
-    cover: "/assets/projects/Meow-plus-plus.svg",
-  },
-  {
-    slug: "itoukv",
-    category: "development",
-    kicker: "DATABASE",
-    color: "blue",
-    title: "itouKV",
-    desc: "從零實作的 C++20 持久化鍵值儲存引擎",
-    content: `## 專案介紹
-
-**itouKV** 是從零實作的 **C++20 持久化 key-value 儲存引擎**，提供可嵌入程式的函式庫與獨立 CLI，沒有外部 C++ 套件依賴。除了讀寫文字，也能保存包含 NUL、非 UTF-8 等任意位元組的 key 和 value。
-
-## 從寫入到恢復
-
-修改資料時，會先將操作寫進 **WAL** 並完成持久化 flush，再更新記憶體狀態、回傳成功。重新開啟資料庫時，會檢查紀錄的長度、序號與 checksum，恢復已保存的狀態。
-
-**WriteBatch** 可以把多次新增、修改與刪除包成同一次提交：共用一筆 WAL、序號與 flush，恢復時整批存在或整批不存在，讀取也不會看到只發布一部分的結果。
-
-## 查詢與資料整理
-
-- **MemTable** 保存較新的值與刪除標記。
-- **不可變 SSTable** 將整理過的資料留在磁碟，透過 Bloom filter 和稀疏索引減少查找工作。
-- **範圍掃描**合併記憶體與磁碟的有序資料，讓新版本覆蓋舊版本。
-- **手動 compaction** 產生新的 SSTable 與 WAL，再以原子 manifest 切換資料世代，最後清除舊檔案。
-
-同一個 Store 可供多執行緒呼叫；資料夾則以作業系統的排他鎖限制同時開啟，程序結束後會釋放鎖。
-
-## 驗證與目前範圍
-
-測試包含與參考模型比對、二進位資料、批次可見性、檔案截斷與損毀，以及直接終止 CLI 後的恢復。另有獨立的格式驗證與故障點測試，確認 WAL 和 compaction 各階段的行為。
-
-目前使用單層 SSTable 與手動 compaction，操作以同一把 mutex 序列化；尚未實作 MVCC、多層 LSM、背景 compaction 或 read-modify-write transaction。這讓儲存流程與持久化契約維持在能完整理解、逐步驗證的範圍。`,
-    tags: ["C++", "Database", "itou 系列"],
-    icon: "cpp",
-    href: "https://github.com/itousouta15/itouKV",
-    cover: "/assets/projects/itouKV.svg",
-  },
-  {
     slug: "itoumd",
     category: "development",
     kicker: "APP",
@@ -594,40 +456,6 @@ Android 提供正式簽章 APK 與 App 內更新；iOS／iPadOS 目前提供需�
         alt: "自訂功能展示",
       },
     ],
-  },
-  {
-    slug: "itouqr",
-    category: "development",
-    kicker: "TOOL",
-    color: "blue",
-    title: "itouQR",
-    desc: "一款 QR Code 生成器，支援多種格式與自訂樣式",
-    content: `## 專案介紹
-
-**itouQR** 是一個以 **HTML、CSS 與 JavaScript** 製作的 QR Code 產生器。編碼、預覽與匯出都在瀏覽器裡完成，輸入的文字或網址不需要傳到伺服器處理。
-
-## 外觀與匯出
-
-- 輸入內容後即時預覽，可切換方形、圓角、圓點與菱形模組。
-- 調整容錯等級、匯出尺寸與留白邊界。
-- 使用站內 **HSV 調色器**設定前景、背景與透明度，也能直接輸入色碼。
-- 半透明或全透明背景會以棋盤格預覽，方便放進其他設計。
-- 下載 **PNG／SVG**，或把圖片複製到剪貼簿。
-
-## 渲染與操作設計
-
-QR 編碼採用 qrcode-generator，圖形繪製與幾何計算則自行實作。Canvas 預覽和 SVG 匯出共用同一份計算，讓形狀、顏色與留白保持一致；定位圖標也有獨立處理，維持可辨識的結構。
-
-調色器保留色相、飽和度、明度與透明度的狀態，拖到純黑、純白或透明時也不會遺失原本的色相。介面另提供對比提醒，幫助檢查樣式設定。
-
-## 不同螢幕上的使用方式
-
-桌機版將輸入與選項放在左邊，右邊的預覽跟隨捲動；手機則依「輸入、預覽、選項」排列，輸入後就能看到結果。深淺主題偏好會保存在裝置上，整個專案也能直接以靜態檔案開啟或部署。`,
-    tags: ["HTML", "CSS", "JavaScript", "itou 系列"],
-    icon: "html",
-    href: "https://github.com/itousouta15/itouQR",
-    siteUrl: "https://qr.itousouta.me",
-    cover: "/assets/projects/itouQR.webp",
   },
   {
     slug: "verify.scaict.org",
@@ -815,7 +643,7 @@ CSS 負責 3D 變形和視覺樣式，JavaScript 管理載入、動畫狀態與�
     desc: "用語音或文字找無障礙設施、前往台北通服務。2026 城市通微服務大黑客松佳作。",
     content: `## 專案介紹
 
-**用得了：城市通安心助手（Care Assistant）**是我和「全員被電組」一起做的作品，獲得 **2026 臺北秋季程式設計節・城市通微服務大黑客松佳作**。
+ **用得了：城市通安心助手（Care Assistant）** ，獲得 **2026 臺北秋季程式設計節・城市通微服務大黑客松佳作**。
 
 城市服務有時不是找不到，而是入口太多、字太小，或表單不好填。我們把助手放進城市通 App，讓長者、身心障礙者和照顧者可以用說的、打字或點選建議，直接查附近的設施或找到要辦事的入口。
 

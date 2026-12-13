@@ -1,8 +1,9 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import matter from "gray-matter";
 import images from "../../content/blog/images.json";
 import { inspectMarkdown } from "./blogMarkdown";
+import { formatDate, type Locale } from "./i18n";
 import type { BlogPost, PostSummary } from "./postTypes";
 
 const directory = path.join(process.cwd(), "content/blog");
@@ -35,7 +36,42 @@ export function blogImagePreview(src: string, width = 960): string {
   );
 }
 
-export function getPostBySlug(slug: string): BlogPost | undefined {
+interface PostTranslation {
+  title: string;
+  description?: string;
+  categories?: string[];
+  tags?: string[];
+  content: string;
+}
+
+/** 英文譯文放在 content/blog/en/<同名>.md，只覆寫文字欄位，其餘中繼資料沿用中文原文。 */
+function readTranslation(filename: string): PostTranslation | undefined {
+  const file = path.join(directory, "en", filename);
+  if (!existsSync(file)) return undefined;
+  const { data, content } = matter(readFileSync(file, "utf8"));
+  if (typeof data.title !== "string" || !data.title.trim())
+    throw new Error(`Missing translated article title: ${filename}`);
+  return {
+    title: data.title.trim(),
+    description:
+      typeof data.description === "string" ? data.description : undefined,
+    categories: data.categories ? list(data.categories) : undefined,
+    tags: data.tags ? list(data.tags) : undefined,
+    content,
+  };
+}
+
+export function hasEnglishTranslation(slug: string): boolean {
+  const post = getPostBySlug(slug);
+  return Boolean(
+    post && existsSync(path.join(directory, "en", `${post.slug}.md`))
+  );
+}
+
+export function getPostBySlug(
+  slug: string,
+  locale: Locale = "zh"
+): BlogPost | undefined {
   if (!SLUG.test(slug)) return undefined;
   const filename = readdirSync(directory).find(
     (file) =>
@@ -60,18 +96,17 @@ export function getPostBySlug(slug: string): BlogPost | undefined {
   const timestamp = Date.parse(dateISO);
   if (!Number.isFinite(timestamp))
     throw new Error(`Invalid article date: ${filename}`);
-  const inspected = inspectMarkdown(content);
+  const translation = locale === "en" ? readTranslation(filename) : undefined;
+  const body = translation?.content ?? content;
+  const inspected = inspectMarkdown(body);
   const originalCover = typeof data.cover === "string" ? data.cover : "";
   return {
     slug: canonical,
-    path: `/writing/${canonical}`,
-    title: data.title.trim(),
-    date: new Intl.DateTimeFormat("zh-TW", {
-      year: "numeric",
-      month: "2-digit",
-      day: "2-digit",
-      timeZone: "Asia/Taipei",
-    }).format(timestamp),
+    path:
+      locale === "en" ? `/en/writing/${canonical}` : `/writing/${canonical}`,
+    untranslated: locale === "en" && !translation,
+    title: translation?.title ?? data.title.trim(),
+    date: formatDate(timestamp, locale),
     dateISO,
     timestamp,
     updated:
@@ -79,12 +114,14 @@ export function getPostBySlug(slug: string): BlogPost | undefined {
       Number.isFinite(Date.parse(data.updated))
         ? data.updated
         : undefined,
-    categories: list(data.categories ?? data.category),
-    tags: list(data.tags),
+    categories:
+      translation?.categories ?? list(data.categories ?? data.category),
+    tags: translation?.tags ?? list(data.tags),
     description:
-      typeof data.description === "string"
+      translation?.description ??
+      (translation === undefined && typeof data.description === "string"
         ? data.description
-        : inspected.description,
+        : inspected.description),
     cover: blogImagePreview(originalCover),
     coverWidth: blogImage(originalCover)?.width,
     coverHeight: blogImage(originalCover)?.height,
@@ -108,15 +145,18 @@ export function getPostBySlug(slug: string): BlogPost | undefined {
     legacyPath:
       typeof data.legacyPath === "string" ? data.legacyPath : undefined,
     deferredHighlight: data.deferredHighlight === true,
-    content,
+    content: body,
   };
 }
 
-export function getAllPosts(includeUnlisted = false): BlogPost[] {
+export function getAllPosts(
+  includeUnlisted = false,
+  locale: Locale = "zh"
+): BlogPost[] {
   return readdirSync(directory)
     .filter((file) => file.endsWith(".md"))
     .flatMap((file) => {
-      const post = getPostBySlug(file.slice(0, -3));
+      const post = getPostBySlug(file.slice(0, -3), locale);
       return post && (includeUnlisted || !post.unlisted) ? [post] : [];
     })
     .sort(
@@ -127,8 +167,8 @@ export function getAllPosts(includeUnlisted = false): BlogPost[] {
     );
 }
 
-export function getPostSummaries(): PostSummary[] {
-  return getAllPosts().map(
+export function getPostSummaries(locale: Locale = "zh"): PostSummary[] {
+  return getAllPosts(false, locale).map(
     ({
       content: _content,
       headings: _headings,
@@ -140,8 +180,8 @@ export function getPostSummaries(): PostSummary[] {
 }
 
 /** A future-dated post does not become the latest RSS date. */
-export function getPublishedPosts(): BlogPost[] {
-  return getAllPosts()
+export function getPublishedPosts(locale: Locale = "zh"): BlogPost[] {
+  return getAllPosts(false, locale)
     .filter((post) => post.timestamp <= Date.now())
     .sort((a, b) => b.timestamp - a.timestamp);
 }

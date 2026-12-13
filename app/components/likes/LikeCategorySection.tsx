@@ -6,6 +6,8 @@ import { LikeCategory, Like } from "../../data";
 import { useHorizontalWheelScroll } from "../../hooks/useHorizontalWheelScroll";
 import { useVtuberLiveStatus } from "../../hooks/useVtuberLiveStatus";
 import { sortLikesByRating } from "../../lib/sortLikes";
+import { localizePath } from "../../lib/i18n";
+import { useLocale } from "../../lib/useLocale";
 import LikeCard from "./LikeCard";
 import LikeModalShell from "./LikeModalShell";
 
@@ -20,6 +22,7 @@ export default function LikeCategorySection({
   cat: LikeCategory;
   priorityImages?: boolean;
 }) {
+  const locale = useLocale();
   const trackRef = useRef<HTMLDivElement>(null);
   const sentinelRef = useRef<HTMLDivElement>(null);
   useHorizontalWheelScroll(trackRef);
@@ -99,8 +102,11 @@ export default function LikeCategorySection({
           <span className="like-cat-en">{cat.en}</span>
           <h2 className="like-cat-title">{cat.label}</h2>
         </div>
-        <Link className="like-expand-btn" href={`/likes/${cat.key}`}>
-          查看更多 →
+        <Link
+          className="like-expand-btn"
+          href={localizePath(`/likes/${cat.key}`, locale)}
+        >
+          {locale === "en" ? "See more →" : "查看更多 →"}
         </Link>
       </div>
       <div className="likes-track" ref={trackRef} data-lenis-prevent-wheel>

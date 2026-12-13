@@ -1,18 +1,45 @@
 import { EXPERIENCE, EXPERIENCE_SECTIONS } from "../../data/experience";
 import { experienceImageThumb } from "../../lib/imageThumb";
+import type { Locale } from "../../lib/i18n";
+import {
+  experienceSectionTitle,
+  localizeExperience,
+} from "../../lib/localizedData";
 
-export default function ExperienceList() {
+const TEXT = {
+  zh: {
+    photos: "活動圖片",
+    alt: (title: string, n: number) => `${title} 圖片 ${n}`,
+  },
+  en: {
+    photos: "Photos",
+    alt: (title: string, n: number) => `${title} photo ${n}`,
+  },
+};
+
+export default function ExperienceList({ locale = "zh" }: { locale?: Locale }) {
+  const t = TEXT[locale];
   return (
     <div>
       {EXPERIENCE_SECTIONS.map(({ id, title }) => {
-        const items = EXPERIENCE.filter((item) => item.category === title).sort(
-          (a, b) => Number(b.period.slice(0, 4)) - Number(a.period.slice(0, 4))
-        );
+        const items = EXPERIENCE.filter((item) => item.category === title)
+          .sort(
+            (a, b) =>
+              Number(Boolean(b.pinned)) - Number(Boolean(a.pinned)) ||
+              Number(b.period.slice(0, 4)) - Number(a.period.slice(0, 4))
+          )
+          .map((item) => ({
+            ...localizeExperience(item, locale),
+            period:
+              locale === "en"
+                ? item.period.replace("現在", "Present")
+                : item.period,
+          }));
         if (!items.length) return null;
 
         return (
           <section key={id} className="exp-group" aria-labelledby={id}>
-            <h2 id={id}>{title}</h2>
+            <h2 id={id}>{experienceSectionTitle(title, locale)}</h2>
             <ul className="exp-entries" role="list">
               {items.map((item) => {
                 const images = [
@@ -53,7 +80,7 @@ export default function ExperienceList() {
                     {item.desc && <p className="exp-entry-desc">{item.desc}</p>}
                     {images.length > 0 && (
                       <details className="exp-entry-images">
-                        <summary>活動圖片</summary>
+                        <summary>{t.photos}</summary>
                         <div className="exp-detail-gallery">
                           {images.map((src, index) => (
                             <a
@@ -65,7 +92,7 @@ export default function ExperienceList() {
                             >
                               <img
                                 src={experienceImageThumb(src)}
-                                alt={`${item.title} 圖片 ${index + 1}`}
+                                alt={t.alt(item.title, index + 1)}
                                 loading="lazy"
                                 decoding="async"
                               />

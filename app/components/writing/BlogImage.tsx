@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { useLocale } from "../../lib/useLocale";
 
 interface Props {
   src: string;
@@ -13,6 +14,21 @@ interface Props {
   height?: number;
   srcSet?: string;
 }
+const TEXT = {
+  zh: {
+    image: "文章圖片",
+    enlarge: "放大圖片：",
+    close: "關閉圖片",
+    original: "開啟原圖 ↗",
+  },
+  en: {
+    image: "Article image",
+    enlarge: "Enlarge image: ",
+    close: "Close image",
+    original: "Open original ↗",
+  },
+};
+
 export default function BlogImage({
   src,
   original,
@@ -23,6 +39,7 @@ export default function BlogImage({
   height,
   srcSet,
 }: Props) {
+  const t = TEXT[useLocale()];
   const [open, setOpen] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -41,7 +58,7 @@ export default function BlogImage({
       <button
         type="button"
         className="blog-image-open"
-        aria-label={`放大圖片：${alt || "文章圖片"}`}
+        aria-label={`${t.enlarge}${alt || t.image}`}
         aria-haspopup="dialog"
         onClick={() => setOpen(true)}
       >
@@ -62,7 +79,7 @@ export default function BlogImage({
           <dialog
             ref={dialog}
             className="blog-image-dialog"
-            aria-label={alt || "文章圖片"}
+            aria-label={alt || t.image}
             onClose={() => setOpen(false)}
             onClick={(event) => {
               if (event.target === event.currentTarget) setOpen(false);
@@ -73,7 +90,7 @@ export default function BlogImage({
               <span>{alt}</span>
               <button
                 type="button"
-                aria-label="關閉圖片"
+                aria-label={t.close}
                 onClick={() => setOpen(false)}
               >
                 ✕
@@ -81,7 +98,7 @@ export default function BlogImage({
             </div>
             <img src={fullSrc ?? original} alt={alt} />
             <a href={original} target="_blank" rel="noopener noreferrer">
-              開啟原圖 ↗
+              {t.original}
             </a>
           </dialog>,
           document.body

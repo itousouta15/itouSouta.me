@@ -186,6 +186,12 @@ svg {
   --btn: #94a6cc;
   --btntx: #24272c;
   --shadow: rgba(0, 0, 0, 0.45);
+  --control-accent: #8f9dc9;
+  --control-accent-ink: #21252b;
+  --modal-scrim: rgba(0, 0, 0, 0.55);
+  --viewer-bg: #111318;
+  --viewer-ink: #e8ebf2;
+  --viewer-scrim: rgba(0, 0, 0, 0.9);
 
   background: var(--bg);
 }
@@ -221,6 +227,12 @@ svg {
   --btn: #a54a31;
   --btntx: #fff9f3;
   --shadow: rgba(65, 45, 26, 0.16);
+  --control-accent: var(--btn);
+  --control-accent-ink: var(--btntx);
+  --modal-scrim: rgba(49, 40, 28, 0.22);
+  --viewer-bg: var(--bg);
+  --viewer-ink: var(--tx);
+  --viewer-scrim: var(--modal-scrim);
 }
 
 /* ---- Fonts shorthand ---- */
@@ -895,7 +907,7 @@ body.site-revealed .header {
 }
 .cmdk-close:hover {
   transform: rotate(90deg);
-  border-color: #8f9dc9;
+  border-color: var(--control-accent);
 }
 /* 手機版對齊 header 那排按鈕的上緣（header-inner padding-top 13px）*/
 @media (max-width: 960px) {
@@ -1046,7 +1058,7 @@ body.site-revealed .header {
   align-items: center;
   justify-content: center;
   padding: clamp(16px, 4vh, 48px) 16px;
-  background-color: rgba(0, 0, 0, 0.55);
+  background-color: var(--modal-scrim);
   backdrop-filter: blur(6px);
   animation: modal-overlay-fade 0.18s ease both;
 }
@@ -1066,7 +1078,7 @@ body.site-revealed .header {
   max-height: 100%;
   overflow-y: auto;
   background: var(--panel);
-  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 30px 60px var(--shadow);
   padding: 0 32px;
   scrollbar-width: none;
   will-change: transform, opacity;
@@ -1133,7 +1145,7 @@ body.site-revealed .header {
 }
 .proj-modal-close:hover {
   transform: rotate(90deg);
-  border-color: #8f9dc9;
+  border-color: var(--control-accent);
 }
 /* 「下面還有」提示：modal 藏了捲軸（見 .proj-modal 的 scrollbar-width: none），
    內容一頁塞不下時畫面上沒有任何線索。捲到底由 JS 拿掉 .is-visible 淡出
@@ -1248,15 +1260,12 @@ body.site-revealed .header {
   align-items: center;
   justify-content: center;
   padding: clamp(16px, 4vh, 48px) 16px;
-  background-color: rgba(0, 0, 0, 0.55);
+  background-color: var(--modal-scrim);
   backdrop-filter: blur(6px);
   animation: modal-overlay-fade 0.18s ease both;
 }
 .like-modal-overlay.is-closing {
   animation: modal-overlay-fade-out 0.16s ease both;
-}
-:root[data-theme="light"] .like-modal-overlay {
-  background-color: rgba(20, 24, 34, 0.22);
 }
 .like-modal {
   position: relative;
@@ -1266,7 +1275,7 @@ body.site-revealed .header {
   overflow-y: auto;
   overflow-x: hidden;
   background: var(--panel);
-  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 30px 60px var(--shadow);
   padding-bottom: 44px;
   scrollbar-width: none;
   will-change: transform, opacity;
@@ -1302,7 +1311,15 @@ body.site-revealed .header {
 }
 .like-modal-close:hover {
   transform: rotate(90deg);
-  border-color: #8f9dc9;
+  border-color: var(--control-accent);
+}
+:root[data-theme="light"] .like-modal-close {
+  background: var(--panel2);
+  border-color: var(--bd2);
+  color: var(--tx);
+}
+:root[data-theme="light"] .like-modal-close:hover {
+  border-color: var(--control-accent);
 }
 .like-modal-hero {
   position: relative;
@@ -1593,6 +1610,9 @@ body.site-revealed .header {
     rgba(141, 181, 200, 0.18) 0%,
     #20232a 100%
   );
+}
+:root[data-theme="light"] .profile-banner {
+  background: linear-gradient(135deg, var(--inset), var(--bg));
 }
 .profile-banner img {
   width: 100%;
@@ -2103,10 +2123,7 @@ body.site-revealed .header {
 }
 .btn-ghost:hover {
   background: var(--inset);
-  border-color: #8f9dc9;
-}
-:root[data-theme="light"] .btn-ghost:hover {
-  border-color: var(--blue);
+  border-color: var(--control-accent);
 }
 .btn-arrow {
   width: 30px;
@@ -2123,13 +2140,13 @@ body.site-revealed .header {
 }
 .btn-primary:hover .btn-arrow {
   transform: rotate(-45deg);
-  background: #21252b;
-  color: #8f9dc9;
+  background: var(--control-accent-ink);
+  color: var(--control-accent);
 }
 .btn-ghost:hover .btn-arrow {
   transform: rotate(-45deg);
-  background: #8f9dc9;
-  color: #21252b;
+  background: var(--control-accent);
+  color: var(--control-accent-ink);
 }
 .btn-arrow.dark {
   background: rgba(0, 0, 0, 0.12);
@@ -2740,6 +2757,12 @@ body.site-revealed .header {
   border-color: var(--blue);
   background: rgba(0, 0, 0, 0.34);
   transform: rotate(0deg);
+}
+:root[data-theme="light"] .card-arrow-lg {
+  background: var(--panel2);
+}
+:root[data-theme="light"] .card-likes:hover .card-arrow-lg {
+  background: var(--inset);
 }
 
 /* ---- Projects (full-width bottom) ---- */
@@ -4495,6 +4518,30 @@ body.site-revealed .header {
     10px "JetBrains Mono",
     monospace;
 }
+:root[data-theme="light"]
+  :is(
+    .project-gallery-arrow,
+    .project-gallery-expand,
+    .project-gallery-close,
+    .project-gallery-count,
+    .project-gallery-thumb span
+  ) {
+  border-color: var(--bd2);
+  background: var(--panel2);
+  color: var(--tx);
+}
+:root[data-theme="light"]
+  :is(
+    .project-gallery-arrow,
+    .project-gallery-expand,
+    .project-gallery-close
+  ):hover {
+  border-color: var(--control-accent);
+  background: var(--inset);
+}
+:root[data-theme="light"] .project-gallery-arrow:focus-visible {
+  outline-color: var(--control-accent);
+}
 .project-gallery-unavailable {
   display: flex;
   flex-direction: column;
@@ -4521,8 +4568,8 @@ body.site-revealed .header {
   margin: 0;
   padding: clamp(12px, 3vw, 32px);
   border: 0;
-  background: #111318;
-  color: #e8ebf2;
+  background: var(--viewer-bg);
+  color: var(--viewer-ink);
 }
 .project-gallery-lightbox[open] {
   display: flex;
@@ -4530,7 +4577,7 @@ body.site-revealed .header {
   gap: 16px;
 }
 .project-gallery-lightbox::backdrop {
-  background: rgba(0, 0, 0, 0.9);
+  background: var(--viewer-scrim);
 }
 .project-gallery-lightbox-toolbar {
   display: flex;
@@ -6134,4 +6181,58 @@ a.guestbook-nick:hover {
     transition: none !important;
     transform: none !important;
   }
+}
+
+/* Language switch (Header): text button reusing .theme-btn */
+.lang-switch {
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* 窄版（經歷頁）的導覽列：英文標籤較長，縮小間距並禁止換行。 */
+.nav {
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
+.header--compact .nav {
+  gap: 2px;
+}
+.header--compact .nav-link {
+  padding-inline: 12px;
+}
+.header--compact .nav-link::after {
+  left: 12px;
+  right: 12px;
+}
+
+@media (min-width: 961px) and (max-width: 1100px) {
+  .nav {
+    gap: 0;
+  }
+  .nav-link {
+    padding-inline: 8px;
+  }
+  .nav-link::after {
+    left: 8px;
+    right: 8px;
+  }
+}
+
+@media (min-width: 961px) and (max-width: 1100px) {
+  .header--compact .nav-link {
+    padding-inline: 8px;
+  }
+  .header--compact .nav-link::after {
+    left: 8px;
+    right: 8px;
+  }
+}
+
+/* 首頁卡片寬度不固定（電腦版約 110–330px），標題依卡片寬度縮放，英文 Experience 才不會被裁切。 */
+.nav-card {
+  container-type: inline-size;
+}
+.nav-card-title {
+  font-size: clamp(10px, calc(100cqw / 5.9), 26px);
 }

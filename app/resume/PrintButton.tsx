@@ -1,9 +1,9 @@
 "use client";
 
-export default function PrintButton() {
+export default function PrintButton({ label }: { label: string }) {
   return (
     <button type="button" onClick={() => window.print()}>
-      列印
+      {label}
     </button>
   );
 }

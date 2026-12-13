@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { localizePath, OG_LOCALE, stripLocale, type Locale } from "./i18n";
 
 export const SITE_URL = "https://itousouta.me";
 export const SITE_TITLE = "itouSouta.me";
@@ -17,7 +18,12 @@ export const SHARE_IMAGE = {
 export const SITE_DESCRIPTION =
   "itouSouta / 伊藤蒼太 / 郭家睿的個人網站。SCAICT 中部高中電資社團聯合會議第五屆會長，喜歡 VOCALOID、寫扣和寫程式。這裡放著我的專案、經歷、文章與喜歡的東西 ε(*´･∀･｀)зﾞ";
 
+export const SITE_DESCRIPTION_EN =
+  "Personal website of itouSouta (Jia-Ruei Kuo). Fifth-term president of SCAICT, the central Taiwan high school computing clubs association; into VOCALOID, coding and illustration. Projects, experience, writing and favorites live here ε(*´･∀･｀)зﾞ";
+
 interface PageMetaInput {
+  /** 頁面語言，預設中文；英文頁的 path 要帶 /en 前綴。 */
+  locale?: Locale;
   /** 分頁標題，會套 layout 的 `%s | itouSouta.me` 模板 */
   title: string;
   description: string;
@@ -37,16 +43,25 @@ export function pageMetadata({
   description,
   path,
   absolute,
+  locale = "zh",
 }: PageMetaInput): Metadata {
+  const zhPath = stripLocale(path);
   const shareTitle = absolute ? title : `${title} | ${SITE_TITLE}`;
 
   return {
     title: absolute ? { absolute: title } : title,
     description,
-    alternates: { canonical: path },
+    alternates: {
+      canonical: path,
+      languages: {
+        "zh-TW": zhPath,
+        en: localizePath(zhPath, "en"),
+        "x-default": zhPath,
+      },
+    },
     openGraph: {
       type: "website",
-      locale: "zh_TW",
+      locale: OG_LOCALE[locale],
       siteName: SITE_TITLE,
       url: path,
       title: shareTitle,

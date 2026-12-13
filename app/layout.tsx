@@ -19,6 +19,8 @@ import NoiseOverlay from "./components/chrome/NoiseOverlay";
 import ServiceWorkerRegistration from "./components/chrome/ServiceWorkerRegistration";
 import GuestbookSection from "./components/guestbook/GuestbookSection";
 import ChapterNavigation from "./components/chrome/ChapterNavigation";
+import LocaleHtml from "./components/chrome/LocaleHtml";
+import SkipLink from "./components/chrome/SkipLink";
 import { SITE_URL, SITE_TITLE, SITE_DESCRIPTION, SHARE_IMAGE } from "./lib/seo";
 
 export const metadata: Metadata = {
@@ -109,6 +111,12 @@ export default function RootLayout({
           type="application/rss+xml"
           title="itouBLoGa 文章"
           href="/writing/feed.xml"
+        />
+        <link
+          rel="alternate"
+          type="application/rss+xml"
+          title="itouBLoGa articles (English)"
+          href="/en/writing/feed.xml"
         />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link
@@ -207,9 +215,8 @@ export default function RootLayout({
         />
         <ThemeProvider>
           <NowPlayingProvider>
-            <a className="skip-link" href="#main">
-              跳到主要內容
-            </a>
+            <LocaleHtml />
+            <SkipLink />
             <SiteLoader />
             <Header />
             <main className="main" id="main" tabIndex={-1}>

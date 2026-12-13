@@ -4,6 +4,42 @@ import { useEffect, useId, useRef, useState } from "react";
 import type { KeyboardEvent, PointerEvent } from "react";
 import type { ProjectScreenshot } from "../../data/projects";
 import { projectCoverThumb } from "../../lib/imageThumb";
+import { useLocale } from "../../lib/useLocale";
+
+const TEXT = {
+  zh: {
+    unavailable: "圖片暫時無法載入",
+    openOriginal: "開啟原圖 ↗",
+    prev: "上一張圖片",
+    next: "下一張圖片",
+    gallery: (title: string) => `${title} 圖片展示`,
+    carousel: "圖片輪播",
+    image: "圖片",
+    slide: (n: number, total: number) => `第 ${n} 張，共 ${total} 張`,
+    enlarge: (alt: string) => `放大圖片：${alt}`,
+    expand: "放大檢視圖片",
+    choose: "選擇專案圖片",
+    thumb: (n: number, alt: string) => `第 ${n} 張：${alt}`,
+    viewer: (title: string) => `${title} 圖片檢視器`,
+    closeViewer: "關閉圖片檢視器",
+  },
+  en: {
+    unavailable: "Image unavailable for now",
+    openOriginal: "Open original ↗",
+    prev: "Previous image",
+    next: "Next image",
+    gallery: (title: string) => `${title} gallery`,
+    carousel: "Image carousel",
+    image: "Image",
+    slide: (n: number, total: number) => `Image ${n} of ${total}`,
+    enlarge: (alt: string) => `Enlarge image: ${alt}`,
+    expand: "View image larger",
+    choose: "Choose a project image",
+    thumb: (n: number, alt: string) => `Image ${n}: ${alt}`,
+    viewer: (title: string) => `${title} image viewer`,
+    closeViewer: "Close image viewer",
+  },
+};
 
 function GalleryArrow({ next = false }: { next?: boolean }) {
   return (
@@ -30,6 +66,8 @@ export default function ProjectGallery({
   title: string;
   images: ProjectScreenshot[];
 }) {
+  const locale = useLocale();
+  const t = TEXT[locale];
   const id = useId();
   const [index, setIndex] = useState(0);
   const [previousIndex, setPreviousIndex] = useState<number | null>(null);
@@ -139,9 +177,9 @@ export default function ProjectGallery({
   const renderImage = (large = false) =>
     failed.has(image.src) ? (
       <div className="project-gallery-unavailable" role="status">
-        <p>圖片暫時無法載入</p>
+        <p>{t.unavailable}</p>
         <a href={image.src} target="_blank" rel="noopener noreferrer">
-          開啟原圖 ↗
+          {t.openOriginal}
         </a>
       </div>
     ) : (
@@ -179,7 +217,7 @@ export default function ProjectGallery({
         <button
           type="button"
           className={`project-gallery-arrow project-gallery-prev${large ? " is-large" : ""}`}
-          aria-label="上一張圖片"
+          aria-label={t.prev}
           onClick={() => select(index - 1)}
         >
           <GalleryArrow />
@@ -187,7 +225,7 @@ export default function ProjectGallery({
         <button
           type="button"
           className={`project-gallery-arrow project-gallery-next${large ? " is-large" : ""}`}
-          aria-label="下一張圖片"
+          aria-label={t.next}
           onClick={() => select(index + 1)}
         >
           <GalleryArrow next />
@@ -199,8 +237,8 @@ export default function ProjectGallery({
   return (
     <section
       className="project-gallery"
-      aria-label={`${title} 圖片展示`}
-      aria-roledescription="圖片輪播"
+      aria-label={t.gallery(title)}
+      aria-roledescription={t.carousel}
       data-image-state={imageState}
       data-direction={direction}
       onKeyDown={onKeyDown}
@@ -214,8 +252,8 @@ export default function ProjectGallery({
         <div
           className="project-gallery-slide"
           role="group"
-          aria-roledescription="圖片"
-          aria-label={`第 ${index + 1} 張，共 ${images.length} 張`}
+          aria-roledescription={t.image}
+          aria-label={t.slide(index + 1, images.length)}
           onPointerDown={onPointerDown}
           onPointerUp={onPointerUp}
           onPointerCancel={() => {
@@ -228,7 +266,7 @@ export default function ProjectGallery({
             <button
               className="project-gallery-open"
               type="button"
-              aria-label={`放大圖片：${image.alt}`}
+              aria-label={t.enlarge(image.alt)}
               aria-haspopup="dialog"
               onClick={() => {
                 if (!swiped.current) setExpanded(true);
@@ -247,7 +285,7 @@ export default function ProjectGallery({
           onPointerUp={(event) => {
             if (event.pointerType === "touch") setExpanded(true);
           }}
-          aria-label="放大檢視圖片"
+          aria-label={t.expand}
           aria-haspopup="dialog"
         >
           <span aria-hidden="true">⛶</span>
@@ -265,7 +303,8 @@ export default function ProjectGallery({
         aria-atomic="true"
       >
         <span className="sr-only">
-          {index + 1} / {images.length}：
+          {index + 1} / {images.length}
+          {locale === "en" ? ": " : "："}
         </span>
         {image.caption || image.alt}
       </div>
@@ -273,7 +312,7 @@ export default function ProjectGallery({
         <div
           className="project-gallery-thumbs"
           role="tablist"
-          aria-label="選擇專案圖片"
+          aria-label={t.choose}
           data-lenis-prevent-wheel
         >
           {images.map((item, i) => (
@@ -287,7 +326,7 @@ export default function ProjectGallery({
               type="button"
               role="tab"
               aria-selected={i === index}
-              aria-label={`第 ${i + 1} 張：${item.alt}`}
+              aria-label={t.thumb(i + 1, item.alt)}
               aria-controls={`${id}-preview`}
               tabIndex={i === index ? 0 : -1}
               onClick={() => select(i)}
@@ -310,7 +349,7 @@ export default function ProjectGallery({
       <dialog
         ref={dialog}
         className="project-gallery-lightbox"
-        aria-label={`${title} 圖片檢視器`}
+        aria-label={t.viewer(title)}
         onClose={() => setExpanded(false)}
         onKeyDown={(event) => {
           event.stopPropagation();
@@ -328,7 +367,7 @@ export default function ProjectGallery({
           <button
             type="button"
             className="project-gallery-close"
-            aria-label="關閉圖片檢視器"
+            aria-label={t.closeViewer}
             onClick={() => setExpanded(false)}
             onPointerUp={(event) => {
               if (event.pointerType === "touch") setExpanded(false);

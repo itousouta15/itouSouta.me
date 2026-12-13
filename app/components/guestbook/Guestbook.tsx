@@ -4,6 +4,8 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import dynamic from "next/dynamic";
 import GithubGlyph from "../GithubGlyph";
+import { localizePath, type Locale } from "../../lib/i18n";
+import { useLocale } from "../../lib/useLocale";
 const LegacyCommentBody = dynamic(() => import("./LegacyCommentBody"));
 
 /* 留言板：KV 自建（/api/guestbook）。原本連部落格共用的 waline 伺服器——那台
@@ -53,20 +55,90 @@ interface ReplyTarget {
 
 const TEXT_MAX = 500;
 
-function fmtDate(ts: string) {
-  return new Date(ts).toLocaleDateString("zh-TW", {
+function fmtDate(ts: string, locale: Locale) {
+  return new Date(ts).toLocaleDateString(locale === "en" ? "en-US" : "zh-TW", {
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
   });
 }
 
-const GH_ERROR_MSG: Record<string, string> = {
-  not_configured: "GitHub 登入還沒設定好",
-  state: "GitHub 登入逾時，請再試一次",
-  token: "GitHub 授權失敗，請再試一次",
-  profile: "讀取 GitHub 個人資料失敗",
-  network: "連線 GitHub 失敗，請再試一次",
+const TEXT = {
+  zh: {
+    ghErrors: {
+      not_configured: "GitHub 登入還沒設定好",
+      state: "GitHub 登入逾時，請再試一次",
+      token: "GitHub 授權失敗，請再試一次",
+      profile: "讀取 GitHub 個人資料失敗",
+      network: "連線 GitHub 失敗，請再試一次",
+    } as Record<string, string>,
+    ghTimeout: "GitHub 登入逾時，請再試一次",
+    ghFailed: "GitHub 登入失敗",
+    sendFailed: "送出失敗",
+    reply: "回覆",
+    replyTo: (nick: string) => `回覆 @${nick}`,
+    replyToPlaceholder: (nick: string) => `回覆 @${nick}…`,
+    nick: "暱稱",
+    email: "郵箱(可選)",
+    emailTitle: "有新的回覆時會寄信通知你",
+    website: "網址(可選)",
+    chars: (n: number, max: number) => `${n}/${max} 字`,
+    cancel: "取消",
+    sending: "送出中…",
+    sendReply: "送出回覆",
+    send: "送出",
+    legacy: "舊站",
+    replyCount: (n: number) => `${n} 回覆`,
+    title: "說些什麼吧！",
+    readOnly: "目前顯示已保存的歷史留言，留言服務恢復後即可新增與回覆。",
+    signedInPre: "以 ",
+    signedInPost: " 的身分留言",
+    signedInNote: "（有回覆會通知你的 GitHub 郵箱）",
+    placeholder: "歡迎留言",
+    signIn: "登入",
+    total: (n: number) => `${n} 留言`,
+    newest: "最新",
+    oldest: "最早",
+    empty: "來發留言吧~",
+  },
+  en: {
+    ghErrors: {
+      not_configured: "GitHub sign-in isn't set up yet",
+      state: "GitHub sign-in timed out. Please try again.",
+      token: "GitHub authorization failed. Please try again.",
+      profile: "Couldn't read your GitHub profile",
+      network: "Couldn't reach GitHub. Please try again.",
+    } as Record<string, string>,
+    ghTimeout: "GitHub sign-in timed out. Please try again.",
+    ghFailed: "GitHub sign-in failed",
+    sendFailed: "Failed to send",
+    reply: "Reply",
+    replyTo: (nick: string) => `Replying to @${nick}`,
+    replyToPlaceholder: (nick: string) => `Reply to @${nick}…`,
+    nick: "Name",
+    email: "Email (optional)",
+    emailTitle: "You'll get an email when someone replies",
+    website: "Website (optional)",
+    chars: (n: number, max: number) => `${n}/${max}`,
+    cancel: "Cancel",
+    sending: "Sending…",
+    sendReply: "Send reply",
+    send: "Send",
+    legacy: "Old site",
+    replyCount: (n: number) => `${n} ${n === 1 ? "reply" : "replies"}`,
+    title: "Say something!",
+    readOnly:
+      "Showing archived comments. You can comment and reply again once the service is back.",
+    signedInPre: "Commenting as ",
+    signedInPost: "",
+    signedInNote: " (you'll be notified at your GitHub email on replies)",
+    placeholder: "Leave a comment",
+    signIn: "Sign in",
+    total: (n: number) => `${n} ${n === 1 ? "comment" : "comments"}`,
+    newest: "Newest",
+    oldest: "Oldest",
+    empty: "Be the first to comment!",
+  },
 };
 
 /* token 是 base64url(payload).簽章，payload 本身沒加密——這裡只是解出來顯示
@@ -111,6 +183,8 @@ function ItemAvatar({
 
 export default function Guestbook({ path }: { path: string }) {
   const router = useRouter();
+  const locale = useLocale();
+  const t = TEXT[locale];
   const [entries, setEntries] = useState<Entry[] | null>(null);
   const [readOnly, setReadOnly] = useState(false);
   const [nick, setNick] = useState("");
@@ -164,15 +238,16 @@ export default function Guestbook({ path }: { path: string }) {
         setGithubToken(token);
         setGithubProfile(profile);
       } else {
-        setError("GitHub 登入逾時，請再試一次");
+        setError(t.ghTimeout);
       }
     }
-    if (ghError) setError(GH_ERROR_MSG[ghError] ?? "GitHub 登入失敗");
+    if (ghError) setError(t.ghErrors[ghError] ?? t.ghFailed);
 
     params.delete("gh_token");
     params.delete("gh_error");
     const query = params.toString();
-    router.replace(query ? `${path}?${query}` : path, { scroll: false });
+    const here = localizePath(path, locale);
+    router.replace(query ? `${here}?${query}` : here, { scroll: false });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -183,7 +258,7 @@ export default function Guestbook({ path }: { path: string }) {
   }, [entries, sort]);
 
   const signInWithGithub = () => {
-    window.location.href = `/api/auth/github?path=${encodeURIComponent(path)}`;
+    window.location.href = `/api/auth/github?path=${encodeURIComponent(localizePath(path, locale))}`;
   };
 
   const onSubmit = async (e: React.FormEvent) => {
@@ -203,13 +278,13 @@ export default function Guestbook({ path }: { path: string }) {
       });
       const j = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setError(j.error ?? "送出失敗");
+        setError(j.error ?? t.sendFailed);
         return;
       }
       setText("");
       load();
     } catch {
-      setError("送出失敗");
+      setError(t.sendFailed);
     } finally {
       setSending(false);
     }
@@ -264,14 +339,14 @@ export default function Guestbook({ path }: { path: string }) {
       });
       const j = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setError(j.error ?? "送出失敗");
+        setError(j.error ?? t.sendFailed);
         return;
       }
       setReplyTarget(null);
       setReplyForm({ nick: "", email: "", text: "", hp: "" });
       load();
     } catch {
-      setError("送出失敗");
+      setError(t.sendFailed);
     } finally {
       setSendingReply(false);
     }
@@ -283,12 +358,13 @@ export default function Guestbook({ path }: { path: string }) {
     return (
       <form className="guestbook-reply-form" onSubmit={submitReply}>
         <p className="guestbook-reply-form-title">
-          回覆 <strong>@{replyTarget.replyToNick}</strong>
+          {locale === "en" ? "Replying to " : "回覆 "}
+          <strong>@{replyTarget.replyToNick}</strong>
         </p>
         {!githubProfile && (
           <div className="guestbook-fields">
             <div className="guestbook-field">
-              <label htmlFor="gb-r-nick">暱稱</label>
+              <label htmlFor="gb-r-nick">{t.nick}</label>
               <input
                 id="gb-r-nick"
                 value={replyForm.nick}
@@ -300,8 +376,8 @@ export default function Guestbook({ path }: { path: string }) {
               />
             </div>
             <div className="guestbook-field">
-              <label htmlFor="gb-r-mail" title="有新的回覆時會寄信通知你">
-                郵箱(可選)
+              <label htmlFor="gb-r-mail" title={t.emailTitle}>
+                {t.email}
               </label>
               <input
                 id="gb-r-mail"
@@ -317,7 +393,7 @@ export default function Guestbook({ path }: { path: string }) {
         )}
         <textarea
           className="guestbook-editor"
-          placeholder={`回覆 @${replyTarget.replyToNick}…`}
+          placeholder={t.replyToPlaceholder(replyTarget.replyToNick)}
           value={replyForm.text}
           onChange={(e) =>
             setReplyForm((f) => ({ ...f, text: e.target.value }))
@@ -336,17 +412,17 @@ export default function Guestbook({ path }: { path: string }) {
         />
         <div className="guestbook-actions">
           <span className="guestbook-counter">
-            {replyForm.text.length}/{TEXT_MAX} 字
+            {t.chars(replyForm.text.length, TEXT_MAX)}
           </span>
           <button type="button" className="guestbook-btn" onClick={cancelReply}>
-            取消
+            {t.cancel}
           </button>
           <button
             type="submit"
             className="guestbook-btn guestbook-btn--primary"
             disabled={sendingReply || readOnly}
           >
-            {sendingReply ? "送出中…" : "送出回覆"}
+            {sendingReply ? t.sending : t.sendReply}
           </button>
         </div>
         {error && <p className="guestbook-error">{error}</p>}
@@ -388,21 +464,23 @@ export default function Guestbook({ path }: { path: string }) {
                 <GithubGlyph className="guestbook-gh-badge" />
               )}
               {reply.source === "waline" && (
-                <span className="guestbook-history-badge">舊站</span>
+                <span className="guestbook-history-badge">{t.legacy}</span>
               )}
-              <span className="guestbook-date">{fmtDate(reply.timestamp)}</span>
+              <span className="guestbook-date">
+                {fmtDate(reply.timestamp, locale)}
+              </span>
               <button
                 type="button"
                 className="guestbook-reply-btn"
                 disabled={readOnly}
                 onClick={() => openReply(commentId, reply.id, reply.nick)}
               >
-                回覆
+                {t.reply}
               </button>
             </div>
             <div className="guestbook-text">
               <span className="guestbook-reply-to">
-                回覆 @{reply.replyToNick}
+                {t.replyTo(reply.replyToNick)}
               </span>{" "}
               {reply.source === "waline" ? (
                 <LegacyCommentBody text={reply.text} />
@@ -451,12 +529,14 @@ export default function Guestbook({ path }: { path: string }) {
               <GithubGlyph className="guestbook-gh-badge" />
             )}
             {en.source === "waline" && (
-              <span className="guestbook-history-badge">舊站</span>
+              <span className="guestbook-history-badge">{t.legacy}</span>
             )}
-            <span className="guestbook-date">{fmtDate(en.timestamp)}</span>
+            <span className="guestbook-date">
+              {fmtDate(en.timestamp, locale)}
+            </span>
             {rootReplies.length > 0 && (
               <span className="guestbook-reply-count">
-                {rootReplies.length} 回覆
+                {t.replyCount(rootReplies.length)}
               </span>
             )}
             <button
@@ -465,7 +545,7 @@ export default function Guestbook({ path }: { path: string }) {
               disabled={readOnly}
               onClick={() => openReply(en.id, en.id, en.nick)}
             >
-              回覆
+              {t.reply}
             </button>
           </div>
           {en.source === "waline" ? (
@@ -486,10 +566,10 @@ export default function Guestbook({ path }: { path: string }) {
 
   return (
     <div className="guestbook">
-      <h2 className="guestbook-title">說些什麼吧！</h2>
+      <h2 className="guestbook-title">{t.title}</h2>
       {readOnly && (
         <p className="guestbook-readonly-note" role="status">
-          目前顯示已保存的歷史留言，留言服務恢復後即可新增與回覆。
+          {t.readOnly}
         </p>
       )}
 
@@ -498,11 +578,11 @@ export default function Guestbook({ path }: { path: string }) {
           <div className="guestbook-signed-in">
             <img src={githubProfile.avatarUrl} alt="" />
             <span>
-              以 <strong>{githubProfile.login}</strong> 的身分留言
+              {t.signedInPre}
+              <strong>{githubProfile.login}</strong>
+              {t.signedInPost}
               {githubProfile.email && (
-                <em className="guestbook-signed-in-note">
-                  （有回覆會通知你的 GitHub 郵箱）
-                </em>
+                <em className="guestbook-signed-in-note">{t.signedInNote}</em>
               )}
             </span>
             <button
@@ -513,13 +593,13 @@ export default function Guestbook({ path }: { path: string }) {
                 setGithubProfile(null);
               }}
             >
-              取消
+              {t.cancel}
             </button>
           </div>
         ) : (
           <div className="guestbook-fields">
             <div className="guestbook-field">
-              <label htmlFor="gb-nick">暱稱</label>
+              <label htmlFor="gb-nick">{t.nick}</label>
               <input
                 id="gb-nick"
                 value={nick}
@@ -529,8 +609,8 @@ export default function Guestbook({ path }: { path: string }) {
               />
             </div>
             <div className="guestbook-field">
-              <label htmlFor="gb-mail" title="有新的回覆時會寄信通知你">
-                郵箱(可選)
+              <label htmlFor="gb-mail" title={t.emailTitle}>
+                {t.email}
               </label>
               <input
                 id="gb-mail"
@@ -541,7 +621,7 @@ export default function Guestbook({ path }: { path: string }) {
               />
             </div>
             <div className="guestbook-field">
-              <label htmlFor="gb-link">網址(可選)</label>
+              <label htmlFor="gb-link">{t.website}</label>
               <input
                 id="gb-link"
                 type="url"
@@ -555,7 +635,7 @@ export default function Guestbook({ path }: { path: string }) {
 
         <textarea
           className="guestbook-editor"
-          placeholder="歡迎留言"
+          placeholder={t.placeholder}
           value={text}
           onChange={(e) => setText(e.target.value)}
           maxLength={TEXT_MAX}
@@ -574,7 +654,7 @@ export default function Guestbook({ path }: { path: string }) {
 
         <div className="guestbook-actions">
           <span className="guestbook-counter">
-            {text.length}/{TEXT_MAX} 字
+            {t.chars(text.length, TEXT_MAX)}
           </span>
           {!githubProfile && (
             <button
@@ -583,7 +663,7 @@ export default function Guestbook({ path }: { path: string }) {
               onClick={signInWithGithub}
             >
               <GithubGlyph />
-              登入
+              {t.signIn}
             </button>
           )}
           <button
@@ -591,28 +671,28 @@ export default function Guestbook({ path }: { path: string }) {
             className="guestbook-btn guestbook-btn--primary"
             disabled={sending || readOnly}
           >
-            {sending ? "送出中…" : "送出"}
+            {sending ? t.sending : t.send}
           </button>
         </div>
         {error && !replyTarget && <p className="guestbook-error">{error}</p>}
       </form>
 
       <div className="guestbook-meta-head">
-        <div className="guestbook-total">{entries?.length ?? 0} 留言</div>
+        <div className="guestbook-total">{t.total(entries?.length ?? 0)}</div>
         <div className="guestbook-sort">
           <button
             type="button"
             className={sort === "new" ? "is-active" : ""}
             onClick={() => setSort("new")}
           >
-            最新
+            {t.newest}
           </button>
           <button
             type="button"
             className={sort === "old" ? "is-active" : ""}
             onClick={() => setSort("old")}
           >
-            最早
+            {t.oldest}
           </button>
         </div>
       </div>
@@ -620,7 +700,7 @@ export default function Guestbook({ path }: { path: string }) {
       {sorted && sorted.length > 0 ? (
         <ul className="guestbook-list">{sorted.map(renderComment)}</ul>
       ) : sorted ? (
-        <p className="guestbook-empty">來發留言吧~</p>
+        <p className="guestbook-empty">{t.empty}</p>
       ) : null}
     </div>
   );

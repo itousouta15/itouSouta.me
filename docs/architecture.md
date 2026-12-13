@@ -31,17 +31,31 @@ For an auxiliary PowerShell session, set `$env:NEXT_DEV_DIST_DIR = ".next-dev-ch
 | `/projects/[slug]`  | Standalone project story, cover, technologies, and source/demo links                                                                                        |
 | `/links`            | Friend/community links                                                                                                                                      |
 | `/experience`       | Résumé-style lists for education, competitions, teaching, and community roles                                                                               |
-| `/resume`           | Curated Chinese résumé with a print layout and a downloadable PDF                                                                                           |
+| `/resume`           | Chinese résumé with a print layout and a downloadable PDF                                                                                                   |
+| `/resume/en`        | English résumé using the same layout and selected experience                                                                                                |
+| `/en/...`           | English version of every page above (see English Site)                                                                                                      |
 | `/feed.xml`         | Permanent redirect to `/writing/feed.xml`                                                                                                                   |
+
+## English Site
+
+Traditional Chinese keeps its original URLs; the English site lives under `/en` (`/en/about`, `/en/projects/{slug}`, `/en/writing/{slug}`, …) and the English résumé stays at `/resume/en`. Pages are rendered by shared views in `app/views/`, which each Chinese `page.tsx` and its `app/en/**/page.tsx` counterpart call with a `locale`.
+
+- `app/lib/i18n.ts` maps paths between languages (`localizePath`, `stripLocale`, `counterpartPath`); client components read the language with `useLocale()` (`app/lib/useLocale.ts`) and keep their strings in a small local `TEXT` dictionary.
+- `<html lang>` is set on the client by `LocaleHtml`, because the root layout is shared by both languages and stays static. The header link switches to the same page in the other language and keeps the query string and hash.
+- English copy for authored content lives next to the Chinese data: `app/data/en/projects-a.ts`, `projects-b.ts` (keyed by slug), `likes.ts` (keyed by category and original title) and `misc.ts` (links by `href`, experience by `title|org`). `app/lib/localizedData.ts` applies them; anything missing falls back to the Chinese text.
+- English articles are Markdown files in `content/blog/en/<same filename>.md` with only `title`, optional `description`, `categories` and `tags` in the front matter (same tag count as the original); everything else is inherited from the Chinese file. An article without an English file still opens at `/en/writing/{slug}` with a notice, a link to the original, `noindex`, and a canonical URL pointing to the Chinese page. `/en/writing/feed.xml` lists translated articles only.
+- The guestbook uses the Chinese path as its thread key, so both languages share one thread.
+- `npm run test:i18n` checks path mapping and that every project, favorite, link, experience entry and article has English text.
 
 ## Content
 
-The résumé combines entries marked `resume: true` in `app/data/experience.ts`
-with the profile and project selections in `app/data/resume.ts`. After editing
-it, open `/resume` in Chromium and use its print button to save an A4 PDF to
-`public/resume-zh-TW.pdf` with headers and footers turned off. Use the production
-site for the export or rewrite local project links to `https://itousouta.me` so
-they still work in the downloaded PDF.
+Both résumé versions combine entries marked `resume: true` in
+`app/data/experience.ts` (with `resumeEnglish` for their translations) and the
+copy in `app/data/resume.ts`. After editing, open `/resume` and `/resume/en` in
+Chromium and use their print buttons to save A4 PDFs to `public/resume-zh-TW.pdf`
+and `public/resume-en.pdf`, with headers and footers turned off. Export from the
+production site or rewrite local project links to `https://itousouta.me` so
+they still work in the downloaded PDFs.
 
 Most static content is declared in `app/data/`, including roles, liked items, projects, friend links, and fallback thoughts.
 

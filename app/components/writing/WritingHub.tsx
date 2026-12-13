@@ -6,8 +6,59 @@ import { useSearchParams } from "next/navigation";
 import { useLenis } from "lenis/react";
 import type { PostSummary } from "../../lib/postTypes";
 import BlogPreviewImage from "./BlogPreviewImage";
+import { localizePath } from "../../lib/i18n";
+import { useLocale } from "../../lib/useLocale";
+
+const TEXT = {
+  zh: {
+    filters: "文章篩選",
+    search: "搜尋文章",
+    placeholder: "標題、內文、標籤…",
+    timeline: "時間軸",
+    swipe: "左右滑動",
+    tags: "標籤",
+    clear: "清除篩選",
+    pinned: "置頂",
+    empty: "沒有符合條件的文章，試試其他關鍵字或清除篩選。",
+    monthLabel: (year: string, month: number, count: number) =>
+      `${year} 年 ${month} 月，${count} 篇文章`,
+    monthShort: (month: number) => `${month} 月`,
+    result: (shown: number, total: number, active: boolean) =>
+      `${shown} 篇文章${active ? `／共 ${total} 篇` : ""}`,
+    words: (n: number) => `${n.toLocaleString("zh-TW")} 字`,
+    minutes: (n: number) => `${n} 分鐘`,
+  },
+  en: {
+    filters: "Post filters",
+    search: "Search posts",
+    placeholder: "Title, content, tags…",
+    timeline: "Timeline",
+    swipe: "Swipe sideways",
+    tags: "Tags",
+    clear: "Clear filters",
+    pinned: "Pinned",
+    empty: "No posts match. Try other keywords or clear the filters.",
+    monthLabel: (year: string, month: number, count: number) =>
+      `${monthName(Number(year), month, "long")} ${year}, ${count} ${count === 1 ? "post" : "posts"}`,
+    monthShort: (month: number) => monthName(2000, month, "short"),
+    result: (shown: number, total: number, active: boolean) =>
+      `${shown} ${shown === 1 ? "article" : "articles"}${active ? ` of ${total}` : ""}`,
+    words: (n: number) =>
+      `${n.toLocaleString("en-US")} ${n === 1 ? "word" : "words"}`,
+    minutes: (n: number) => `${n} min read`,
+  },
+};
+
+function monthName(year: number, month: number, style: "long" | "short") {
+  return new Intl.DateTimeFormat("en", {
+    month: style,
+    timeZone: "UTC",
+  }).format(new Date(Date.UTC(year, month - 1, 1)));
+}
 
 export default function WritingHub({ posts }: { posts: PostSummary[] }) {
+  const locale = useLocale();
+  const t = TEXT[locale];
   const params = new URLSearchParams(useSearchParams());
   params.delete("view");
   const query = params.get("q") ?? "";
@@ -107,7 +158,7 @@ export default function WritingHub({ posts }: { posts: PostSummary[] }) {
     window.history.replaceState(
       null,
       "",
-      "/writing" + (next.size ? `?${next}` : "")
+      localizePath("/writing", locale) + (next.size ? `?${next}` : "")
     );
   };
   const active = Boolean(query || tag || month);
@@ -115,22 +166,22 @@ export default function WritingHub({ posts }: { posts: PostSummary[] }) {
     <div className="writing-layout">
       <aside
         className="writing-filters"
-        aria-label="文章篩選"
+        aria-label={t.filters}
         data-lenis-prevent
       >
-        <label htmlFor="post-search">搜尋文章</label>
+        <label htmlFor="post-search">{t.search}</label>
         <input
           id="post-search"
           type="search"
           className="likes-search"
-          placeholder="標題、內文、標籤…"
+          placeholder={t.placeholder}
           value={query}
           onChange={(event) => change("q", event.target.value)}
         />
         <div className="writing-filter-label" id="writing-timeline-label">
-          時間軸
+          {t.timeline}
           <span className="writing-timeline-hint" aria-hidden="true">
-            左右滑動
+            {t.swipe}
           </span>
         </div>
         <nav
@@ -154,12 +205,16 @@ export default function WritingHub({ posts }: { posts: PostSummary[] }) {
                           className="writing-month-button"
                           data-month={value}
                           aria-pressed={month === value}
-                          aria-label={`${year} 年 ${Number(value.slice(5))} 月，${count} 篇文章`}
+                          aria-label={t.monthLabel(
+                            year,
+                            Number(value.slice(5)),
+                            count
+                          )}
                           onClick={() =>
                             change("month", month === value ? "" : value)
                           }
                         >
-                          <span>{Number(value.slice(5))} 月</span>
+                          <span>{t.monthShort(Number(value.slice(5)))}</span>
                           <span aria-hidden="true">{count}</span>
                         </button>
                       </li>
@@ -169,7 +224,7 @@ export default function WritingHub({ posts }: { posts: PostSummary[] }) {
             </div>
           ))}
         </nav>
-        <div className="writing-filter-label">標籤</div>
+        <div className="writing-filter-label">{t.tags}</div>
         <div className="writing-tag-list">
           {tags.map((item) => (
             <button
@@ -193,17 +248,17 @@ export default function WritingHub({ posts }: { posts: PostSummary[] }) {
               window.history.replaceState(
                 null,
                 "",
-                "/writing" + (next.size ? `?${next}` : "")
+                localizePath("/writing", locale) + (next.size ? `?${next}` : "")
               );
             }}
           >
-            清除篩選
+            {t.clear}
           </button>
         )}
       </aside>
       <div className="writing-posts" ref={postsRef}>
         <p className="writing-result" role="status">
-          {filtered.length} 篇文章{active ? `／共 ${posts.length} 篇` : ""}
+          {t.result(filtered.length, posts.length, active)}
         </p>
         {filtered.length ? (
           <div className="writing-post-list">
@@ -211,7 +266,10 @@ export default function WritingHub({ posts }: { posts: PostSummary[] }) {
               <Link
                 key={post.slug}
                 className={`writing-post-card${post.cover ? "" : " writing-post-card--plain"}`}
-                href={post.path + (params.size ? `?${params}` : "")}
+                href={
+                  localizePath(post.path, locale) +
+                  (params.size ? `?${params}` : "")
+                }
                 prefetch={post.prefetch}
               >
                 {post.cover && (
@@ -229,9 +287,9 @@ export default function WritingHub({ posts }: { posts: PostSummary[] }) {
                 <div className="writing-post-card-body">
                   <div className="writing-post-meta">
                     <time dateTime={post.dateISO}>{post.date}</time>
-                    {post.pinned && <span>置頂</span>}
-                    <span>{post.wordCount.toLocaleString("zh-TW")} 字</span>
-                    <span>{post.readingMinutes} 分鐘</span>
+                    {post.pinned && <span>{t.pinned}</span>}
+                    <span>{t.words(post.wordCount)}</span>
+                    <span>{t.minutes(post.readingMinutes)}</span>
                   </div>
                   <h2>
                     {post.title}
@@ -251,9 +309,7 @@ export default function WritingHub({ posts }: { posts: PostSummary[] }) {
             ))}
           </div>
         ) : (
-          <p className="likes-empty">
-            沒有符合條件的文章，試試其他關鍵字或清除篩選。
-          </p>
+          <p className="likes-empty">{t.empty}</p>
         )}
       </div>
     </div>

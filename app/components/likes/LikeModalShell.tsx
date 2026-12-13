@@ -4,8 +4,19 @@ import { useCallback, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { Like } from "../../data";
 import { StarRating } from "../../lib/ratingStars";
+import { useLocale } from "../../lib/useLocale";
 
 const CLOSE_MS = 160; // 需與 CSS .is-closing 動畫時長一致
+
+const TEXT = {
+  zh: { close: "關閉", rating: "評分", details: "查看詳情", note: "心得" },
+  en: {
+    close: "Close",
+    rating: "Rating",
+    details: "View details",
+    note: "Notes",
+  },
+};
 
 export default function LikeModalShell({
   like,
@@ -14,6 +25,7 @@ export default function LikeModalShell({
   like: Like;
   onClose: () => void;
 }) {
+  const t = TEXT[useLocale()];
   const [closing, setClosing] = useState(false);
 
   // 先播放關閉動畫，動畫結束後才真的通知外層卸載，避免「關掉沒動畫」
@@ -56,7 +68,7 @@ export default function LikeModalShell({
           type="button"
           className="like-modal-close"
           onClick={requestClose}
-          aria-label="關閉"
+          aria-label={t.close}
         >
           ✕
         </button>
@@ -102,7 +114,7 @@ export default function LikeModalShell({
             {like.personRating != null && (
               <div className="like-modal-stats">
                 <div className="like-modal-stat">
-                  <span className="like-modal-stat-label">評分</span>
+                  <span className="like-modal-stat-label">{t.rating}</span>
                   <StarRating rating={like.personRating} />
                 </div>
               </div>
@@ -117,13 +129,13 @@ export default function LikeModalShell({
             rel="noopener noreferrer"
             className="btn-primary like-modal-action"
           >
-            查看詳情 <span className="btn-arrow">→</span>
+            {t.details} <span className="btn-arrow">→</span>
           </a>
         )}
 
         {like.note && (
           <div className="like-modal-note">
-            <h3 className="like-modal-note-title">心得</h3>
+            <h3 className="like-modal-note-title">{t.note}</h3>
             <div className="like-modal-note-text">{like.note}</div>
           </div>
         )}

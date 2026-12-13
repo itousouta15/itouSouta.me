@@ -16,7 +16,7 @@ The source for [itousouta.me](https://itousouta.me), the personal website of ito
 - `/links` and `/experience` — Friends, communities, and a timeline.
 - `/api` — Public feeds, search index, status badges, and other endpoints.
 
-The site also has a light/dark theme, Cmd/Ctrl+K search, a guestbook on supported pages, and an offline fallback. The article RSS feed is at `/writing/feed.xml`.
+The site also has a light/dark theme, Cmd/Ctrl+K search, a guestbook on supported pages, and an offline fallback. Every page is also available in English under `/en` (the Chinese pages keep their URLs). The article RSS feeds are `/writing/feed.xml` and `/en/writing/feed.xml`.
 
 ## How it works
 

@@ -6,11 +6,28 @@ import {
   readContributionDays,
   type ContributionDay,
 } from "../../lib/contributions";
+import { useLocale } from "../../lib/useLocale";
 import ContributionCalendar from "./ContributionCalendar";
+
+const TEXT = {
+  zh: {
+    label: "GitHub 貢獻",
+    error: "暫時無法取得 GitHub 貢獻資料",
+    retry: "重新載入 ↻",
+    loading: "載入 GitHub 貢獻資料中…",
+  },
+  en: {
+    label: "GitHub contributions",
+    error: "GitHub contributions are unavailable right now",
+    retry: "Reload ↻",
+    loading: "Loading GitHub contributions…",
+  },
+};
 
 let cached: { days: ContributionDay[]; expires: number } | null = null;
 
 export default function GithubContributionCard() {
+  const t = TEXT[useLocale()];
   const cardRef = useRef<HTMLElement>(null);
   const [nearby, setNearby] = useState(false);
   const [running, setRunning] = useState(false);
@@ -85,7 +102,7 @@ export default function GithubContributionCard() {
       ref={cardRef}
       className="card card-github"
       data-running={running}
-      aria-label="GitHub 貢獻"
+      aria-label={t.label}
       aria-busy={!days && !error}
     >
       <a
@@ -103,7 +120,7 @@ export default function GithubContributionCard() {
         <div className="github-calendar-state" role="status">
           {error ? (
             <>
-              暫時無法取得 GitHub 貢獻資料
+              {t.error}
               <button
                 type="button"
                 className="btn-ghost"
@@ -112,11 +129,11 @@ export default function GithubContributionCard() {
                   setAttempt((n) => n + 1);
                 }}
               >
-                重新載入 ↻
+                {t.retry}
               </button>
             </>
           ) : (
-            "載入 GitHub 貢獻資料中…"
+            t.loading
           )}
         </div>
       )}

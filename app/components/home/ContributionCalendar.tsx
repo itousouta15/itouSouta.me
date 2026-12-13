@@ -3,16 +3,40 @@
 import { useId, useMemo, useRef, useState } from "react";
 import {
   contributionCells,
-  contributionLabel,
+  contributionLabel as zhContributionLabel,
   type ContributionDay,
 } from "../../lib/contributions";
 import { createContributionRoute } from "../../lib/contributionSnake";
+import { useLocale } from "../../lib/useLocale";
+
+const TEXT = {
+  zh: {
+    summary: (total: number) =>
+      `最近一年 ${total.toLocaleString("zh-TW")} 次貢獻`,
+    help: "以左右方向鍵移動一週，上下方向鍵移動一天；Home、End 跳到第一天或最後一天。",
+    to: "至",
+    legend: "顏色由淺至深表示貢獻次數由少至多",
+    less: "少",
+    more: "多",
+  },
+  en: {
+    summary: (total: number) =>
+      `${total.toLocaleString("en-US")} contributions in the last year`,
+    help: "Use the left and right arrow keys to move by a week, up and down to move by a day; Home and End jump to the first or last day.",
+    to: "to",
+    legend: "Darker colors mean more contributions",
+    less: "Less",
+    more: "More",
+  },
+};
 
 export default function ContributionCalendar({
   days,
 }: {
   days: ContributionDay[];
 }) {
+  const locale = useLocale();
+  const t = TEXT[locale];
   const id = `contribution-${useId().replace(/[^a-z0-9]/gi, "")}`;
   const cells = useMemo(() => contributionCells(days), [days]);
   const [selected, setSelected] = useState<ContributionDay | null>(null);
@@ -43,12 +67,15 @@ export default function ContributionCalendar({
     css += `@keyframes ${id}-collect{0%{transform:scaleX(0)}${bar}100%{transform:scaleX(${collected / total})}}`;
     return { css, visits, duration: steps * 0.1, start: points[0] };
   }, [cells, id, total]);
-  const summary = `最近一年 ${total.toLocaleString("zh-TW")} 次貢獻`;
+  const summary = t.summary(total);
+  const contributionLabel = (day: ContributionDay) =>
+    locale === "en"
+      ? `${day.date} · ${day.count.toLocaleString("en-US")} ${day.count === 1 ? "contribution" : "contributions"}`
+      : zhContributionLabel(day);
   return (
     <>
       <p className="sr-only" id={`${id}-help`}>
-        以左右方向鍵移動一週，上下方向鍵移動一天；Home、End
-        跳到第一天或最後一天。
+        {t.help}
       </p>
       <div
         className="github-calendar-scroll"
@@ -59,7 +86,7 @@ export default function ContributionCalendar({
           className="github-calendar"
           viewBox={`-24 -32 ${width + 48} 202`}
           role="group"
-          aria-label={`${summary}，${days[0].date} 至 ${days[days.length - 1].date}`}
+          aria-label={`${summary}${locale === "en" ? ", " : "，"}${days[0].date} ${t.to} ${days[days.length - 1].date}`}
           aria-describedby={`${id}-help`}
         >
           {motion && <style>{motion.css}</style>}
@@ -183,15 +210,12 @@ export default function ContributionCalendar({
         <span role="status" aria-live="polite">
           {selected ? contributionLabel(selected) : summary}
         </span>
-        <span
-          className="github-legend"
-          aria-label="顏色由淺至深表示貢獻次數由少至多"
-        >
-          少
+        <span className="github-legend" aria-label={t.legend}>
+          {t.less}
           {[0, 1, 2, 3, 4].map((level) => (
             <i key={level} className={`github-level-${level}`} />
           ))}
-          多
+          {t.more}
         </span>
       </div>
     </>

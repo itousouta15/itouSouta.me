@@ -14,7 +14,8 @@
     "blog:sync-history": "node scripts/sync-blog-history.mjs",
     "lint": "next lint",
     "format": "prettier . --write",
-    "format:check": "prettier . --check"
+    "format:check": "prettier . --check",
+    "test:i18n": "node --test tests/i18n.test.cjs"
   },
   "dependencies": {
     "@vercel/analytics": "^2.0.1",

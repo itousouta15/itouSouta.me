@@ -2,9 +2,29 @@
 
 import { useMemo, useState } from "react";
 import type { MusicTrack } from "../../lib/music";
+import { useLocale } from "../../lib/useLocale";
 import MusicCard from "./MusicCard";
 
+const TEXT = {
+  zh: {
+    label: "搜尋歌曲或歌手",
+    placeholder: "搜尋歌曲或歌手…",
+    source: "Spotify 常聽排行",
+    none: "沒有符合條件的歌曲",
+    unavailable: "目前無法取得常聽歌曲",
+  },
+  en: {
+    label: "Search songs or artists",
+    placeholder: "Search songs or artists…",
+    source: "Spotify top tracks",
+    none: "No matching songs",
+    unavailable: "Top tracks are unavailable right now",
+  },
+};
+
 export default function MusicGrid({ tracks }: { tracks: MusicTrack[] }) {
+  const locale = useLocale();
+  const t = TEXT[locale];
   const [query, setQuery] = useState("");
   const filtered = useMemo(() => {
     const text = query.trim().toLocaleLowerCase();
@@ -20,28 +40,31 @@ export default function MusicGrid({ tracks }: { tracks: MusicTrack[] }) {
     <>
       <div className="likes-toolbar music-toolbar">
         <label className="sr-only" htmlFor="music-search">
-          搜尋歌曲或歌手
+          {t.label}
         </label>
         <input
           id="music-search"
           className="likes-search"
           type="search"
-          placeholder="搜尋歌曲或歌手…"
+          placeholder={t.placeholder}
           value={query}
           onChange={(event) => setQuery(event.target.value)}
         />
-        <span className="music-source">Spotify 常聽排行</span>
+        <span className="music-source">{t.source}</span>
       </div>
       {filtered.length ? (
         <div className="likes-grid music-grid">
           {filtered.map((track, index) => (
-            <MusicCard key={track.id} track={track} priority={index < 2} />
+            <MusicCard
+              key={track.id}
+              track={track}
+              priority={index < 2}
+              locale={locale}
+            />
           ))}
         </div>
       ) : (
-        <p className="likes-empty">
-          {tracks.length ? "沒有符合條件的歌曲" : "目前無法取得常聽歌曲"}
-        </p>
+        <p className="likes-empty">{tracks.length ? t.none : t.unavailable}</p>
       )}
     </>
   );

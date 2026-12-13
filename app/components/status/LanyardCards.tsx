@@ -9,6 +9,8 @@ import {
 } from "react";
 import { DISCORD_USER_ID } from "../../siteConfig";
 import { discordArtThumb } from "../../lib/imageThumb";
+import type { Locale } from "../../lib/i18n";
+import { useLocale } from "../../lib/useLocale";
 import CrossfadeImage from "./CrossfadeImage";
 import SpotifyProgress from "./SpotifyProgress";
 
@@ -197,28 +199,65 @@ export function useNowPlayingState(): NowPlayingState {
 
 const STATUS_META: Record<
   LanyardData["discord_status"],
-  { label: string; cls: string }
+  { label: Record<Locale, string>; cls: string }
 > = {
-  online: { label: "上線中", cls: "online" },
-  idle: { label: "閒置", cls: "idle" },
-  dnd: { label: "請勿打擾", cls: "dnd" },
-  offline: { label: "離線", cls: "offline" },
+  online: { label: { zh: "上線中", en: "Online" }, cls: "online" },
+  idle: { label: { zh: "閒置", en: "Idle" }, cls: "idle" },
+  dnd: { label: { zh: "請勿打擾", en: "Do not disturb" }, cls: "dnd" },
+  offline: { label: { zh: "離線", en: "Offline" }, cls: "offline" },
 };
 
-function placeholderText(state: State, readyFallback: string): string {
-  if (state.kind === "unconfigured") return "尚未連結 Lanyard";
-  if (state.kind === "loading") return "讀取中…";
-  if (state.kind === "error") return "暫時無法取得狀態";
+const STATUS_TEXT = {
+  zh: {
+    unconfigured: "尚未連結 Lanyard",
+    loading: "讀取中…",
+    error: "暫時無法取得狀態",
+    offline: "離線",
+    fallbackVerb: "狀態",
+    listening: "正在聽 Spotify",
+    idleTitle: "這個人不知道跑哪去了。",
+    idleSub: "大概是在睡覺吧Zzzz",
+  },
+  en: {
+    unconfigured: "Lanyard not connected",
+    loading: "Loading…",
+    error: "Status unavailable right now",
+    offline: "Offline",
+    fallbackVerb: "Status",
+    listening: "Listening to Spotify",
+    idleTitle: "Not sure where this person went.",
+    idleSub: "Probably asleep. Zzzz",
+  },
+};
+
+function placeholderText(
+  state: State,
+  readyFallback: string,
+  locale: Locale
+): string {
+  const t = STATUS_TEXT[locale];
+  if (state.kind === "unconfigured") return t.unconfigured;
+  if (state.kind === "loading") return t.loading;
+  if (state.kind === "error") return t.error;
   return readyFallback;
 }
 
 // Discord activity types → verb. (0 玩 / 1 直播 / 2 聽 / 3 看 / 5 參加)
-const ACT_VERB: Record<number, string> = {
-  0: "正在玩",
-  1: "正在直播",
-  2: "正在聽",
-  3: "正在看",
-  5: "正在參加",
+const ACT_VERB: Record<Locale, Record<number, string>> = {
+  zh: {
+    0: "正在玩",
+    1: "正在直播",
+    2: "正在聽",
+    3: "正在看",
+    5: "正在參加",
+  },
+  en: {
+    0: "Playing",
+    1: "Streaming",
+    2: "Listening to",
+    3: "Watching",
+    5: "Competing in",
+  },
 };
 
 /** Resolves a Discord activity asset reference to an <img> URL. */
@@ -238,14 +277,15 @@ function activityImage(act: LanyardActivity): string | null {
    --------------------------------------------------------------------------- */
 export function ProfileStatusDot() {
   const state = useLanyardState();
+  const locale = useLocale();
   const cls =
     state.kind === "ready"
       ? STATUS_META[state.data.discord_status].cls
       : "offline";
   const label =
     state.kind === "ready"
-      ? STATUS_META[state.data.discord_status].label
-      : placeholderText(state, "離線");
+      ? STATUS_META[state.data.discord_status].label[locale]
+      : placeholderText(state, STATUS_TEXT[locale].offline, locale);
   return (
     <span
       className={`status-dot ${cls}`}
@@ -265,6 +305,8 @@ export function ProfileStatusDot() {
 export function ProfileStatus() {
   const state = useLanyardState();
   const npState = useNowPlayingState();
+  const locale = useLocale();
+  const t = STATUS_TEXT[locale];
   const [expanded, setExpanded] = useState(false);
 
   const ready = state.kind === "ready" ? state.data : null;
@@ -281,7 +323,7 @@ export function ProfileStatus() {
   // app name moves into the kicker; otherwise the name is the main line.
   function activityCard(activity: LanyardActivity) {
     const actImg = activityImage(activity);
-    const verb = ACT_VERB[activity.type] ?? "狀態";
+    const verb = ACT_VERB[locale][activity.type] ?? t.fallbackVerb;
     return (
       <div className="dc-act" key={activity.name}>
         {actImg && (
@@ -318,7 +360,7 @@ export function ProfileStatus() {
       <div className="dc-act-meta">
         <div className="dc-act-kicker">
           <SpotifyGlyph />
-          正在聽 Spotify
+          {t.listening}
         </div>
         <div className="dc-act-title" title={spotify.song}>
           {spotify.song}
@@ -377,8 +419,8 @@ export function ProfileStatus() {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img className="dc-act-art" src="/assets/brand/cat.webp" alt="" />
           <div className="dc-act-meta">
-            <div className="dc-act-title">這個人不知道跑哪去了。</div>
-            <div className="dc-act-sub">大概是在睡覺吧Zzzz</div>
+            <div className="dc-act-title">{t.idleTitle}</div>
+            <div className="dc-act-sub">{t.idleSub}</div>
           </div>
         </div>
       )}
