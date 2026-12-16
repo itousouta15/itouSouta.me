@@ -273,7 +273,7 @@ html:has(.resume-page) {
     width: 210mm;
     min-height: 297mm;
     /* The inset mirrors the margins on the printed page. */
-    padding: 9mm 12mm;
+    padding: 8mm 12mm;
     border: 0;
     zoom: var(--resume-preview-scale);
     -webkit-text-size-adjust: none;
@@ -299,11 +299,11 @@ html:has(.resume-page) {
   }
 
   .resume-section {
-    margin-top: 8pt;
+    margin-top: 7pt;
   }
 
   :where(.resume-page[lang="en"]) .resume-section {
-    margin-top: 7pt;
+    margin-top: 6pt;
   }
 
   .resume-section h2 {
@@ -318,7 +318,7 @@ html:has(.resume-page) {
 @media print {
   @page resume {
     size: A4;
-    margin: 9mm 12mm;
+    margin: 8mm 12mm;
   }
 
   body:has(.resume-sheet) .root > :not(.main),

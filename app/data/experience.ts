@@ -297,6 +297,8 @@ export const EXPERIENCE: ExperienceItem[] = [
     title: "SITCON 2027",
     org: "設計組組員",
     category: "社群",
+    resume: true,
+    resumeEnglish: { title: "SITCON 2027", org: "Design Team Member" },
   },
   {
     period: "2027",

@@ -25,6 +25,12 @@ export const RESUME_SKILLS = [
     english: "Python, TypeScript, full-stack development, Discord bots",
   },
   {
+    label: "Design",
+    text: "平面設計、活動主視覺、網頁視覺設計、UI/UX 設計",
+    english:
+      "Graphic design, event key visuals, web visual design, UI/UX design",
+  },
+  {
     label: "Community",
     text: "社群經營、課程規劃、營隊與年會籌辦",
     english: "Community management, curriculum planning, event organizing",
