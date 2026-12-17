@@ -52,6 +52,9 @@ export function discordArtThumb(src: string) {
 
 // 專案卡片封面，顯示寬度隨卡片流動、高度固定 150px
 export function projectCoverThumb(src: string) {
+  // 本地專案圖有預先產生的 640px 縮圖（npm run images:thumbs）。
+  const local = /^\/assets\/projects\/([^/]+\.webp)$/.exec(src);
+  if (local) return `/assets/projects/thumbs/${local[1]}`;
   return wsrvThumb(src, 640, 300);
 }
 

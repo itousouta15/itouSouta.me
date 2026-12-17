@@ -4,6 +4,8 @@
       "url": [
         "http://localhost:3000/",
         "http://localhost:3000/writing",
+        "http://localhost:3000/writing/DLSH",
+        "http://localhost:3000/projects",
         "http://localhost:3000/likes"
       ],
       "startServerCommand": "npm run start",

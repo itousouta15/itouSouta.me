@@ -68,12 +68,27 @@ export function hasEnglishTranslation(slug: string): boolean {
   );
 }
 
+/* 建置／正式環境的內容不會變動：快取檔案清單與解析結果，
+   避免每篇文章渲染時都重新解析全部文章（O(N²)）。開發環境不快取，才能即時看到修改。 */
+const CACHE = process.env.NODE_ENV === "production";
+let fileCache: string[] | undefined;
+const postCache = new Map<string, BlogPost | undefined>();
+const listFiles = () =>
+  CACHE ? (fileCache ??= readdirSync(directory)) : readdirSync(directory);
+
 export function getPostBySlug(
   slug: string,
   locale: Locale = "zh"
 ): BlogPost | undefined {
+  if (!CACHE) return loadPost(slug, locale);
+  const key = `${locale}:${slug.toLowerCase()}`;
+  if (!postCache.has(key)) postCache.set(key, loadPost(slug, locale));
+  return postCache.get(key);
+}
+
+function loadPost(slug: string, locale: Locale): BlogPost | undefined {
   if (!SLUG.test(slug)) return undefined;
-  const filename = readdirSync(directory).find(
+  const filename = listFiles().find(
     (file) =>
       file.endsWith(".md") &&
       file.slice(0, -3).toLowerCase() === slug.toLowerCase()
@@ -153,7 +168,7 @@ export function getAllPosts(
   includeUnlisted = false,
   locale: Locale = "zh"
 ): BlogPost[] {
-  return readdirSync(directory)
+  return listFiles()
     .filter((file) => file.endsWith(".md"))
     .flatMap((file) => {
       const post = getPostBySlug(file.slice(0, -3), locale);

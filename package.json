@@ -11,6 +11,7 @@
     "typecheck": "tsc --noEmit",
     "test:features": "node --test tests/site-features.test.cjs",
     "test:blog": "node --test tests/blog.test.cjs",
+    "images:thumbs": "node scripts/project-thumbs.mjs",
     "blog:sync-history": "node scripts/sync-blog-history.mjs",
     "lint": "next lint",
     "format": "prettier . --write",

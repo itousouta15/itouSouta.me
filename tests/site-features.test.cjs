@@ -322,3 +322,21 @@ test("compact impression clouds stay in bounds, keep the latest word, and do not
   assert.deepEqual(layoutImpressionCloud(items, 0, 180, 1, measure, null), []);
   assert.deepEqual(layoutImpressionCloud([], 712, 180, 1, measure, null), []);
 });
+
+test("every local project image has a pregenerated 640px thumbnail", () => {
+  const { existsSync } = require("node:fs");
+  const { projectCoverThumb } = fromApp("lib/imageThumb.ts");
+  const sources = PROJECTS.flatMap((project) => [
+    project.cover,
+    ...getProjectScreenshots(project).map((item) => item.src),
+  ]).filter((src) => /^\/assets\/projects\/[^/]+\.webp$/.test(src));
+  assert.ok(sources.length > 0);
+  for (const src of sources) {
+    const thumb = projectCoverThumb(src);
+    assert.match(thumb, /^\/assets\/projects\/thumbs\//);
+    assert.ok(
+      existsSync(path.join(__dirname, "..", "public", thumb)),
+      `${src} is missing ${thumb}; run npm run images:thumbs`
+    );
+  }
+});

@@ -41,7 +41,8 @@ html.lenis body {
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url("/assets/fonts/LINESeedTW_OTF_Rg.woff2") format("woff2");
+  /* 常用字子集（scripts/subset-fonts.py 產生）；字集外的罕見字退回 Noto Sans TC。 */
+  src: url("/assets/fonts/LINESeedTW_OTF_Rg.common.woff2") format("woff2");
 }
 
 @font-face {
@@ -49,7 +50,7 @@ html.lenis body {
   font-style: normal;
   font-weight: 700;
   font-display: swap;
-  src: url("/assets/fonts/LINESeedTW_OTF_Bd.woff2") format("woff2");
+  src: url("/assets/fonts/LINESeedTW_OTF_Bd.common.woff2") format("woff2");
 }
 
 *,
