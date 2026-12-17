@@ -265,18 +265,6 @@ export default function Header() {
                 {l.label}
               </Link>
             ))}
-            <Link
-              href={switchHref}
-              onClick={switchLanguage}
-              hrefLang={t.switchLang}
-              lang={t.switchLang}
-              aria-label={t.switchLabel}
-              className="nav-overlay-link lang-switch-overlay"
-              style={{ "--i": links.length } as React.CSSProperties}
-            >
-              <span className="nav-overlay-index">{t.switchText}</span>
-              {locale === "en" ? "中文" : "English"}
-            </Link>
           </nav>
         </div>
       )}

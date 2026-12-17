@@ -295,20 +295,12 @@ export const EXPERIENCE: ExperienceItem[] = [
   {
     period: "2027",
     title: "SITCON 2027",
-    org: "設計組組員",
-    category: "社群",
-    resume: true,
-    resumeEnglish: { title: "SITCON 2027", org: "Design Team Member" },
-  },
-  {
-    period: "2027",
-    title: "SITCON 2027",
-    org: "場務組副組長、餐飲股長",
+    org: "設計組組員、場務組副組長、餐飲股長",
     category: "社群",
     resume: true,
     resumeEnglish: {
       title: "SITCON 2027",
-      org: "Deputy Venue Operations Lead and Catering Lead",
+      org: "Design Team Member, Deputy Venue Operations Lead and Catering Lead",
     },
   },
   {

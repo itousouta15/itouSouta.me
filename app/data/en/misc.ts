@@ -184,10 +184,9 @@ export const EXPERIENCE_EN: Record<
     title: "AIS3 2026",
     org: "Community Night speaker, representing SCAICT",
   },
-  "SITCON 2027|設計組組員": { title: "SITCON 2027", org: "Design Team Member" },
-  "SITCON 2027|場務組副組長、餐飲股長": {
+  "SITCON 2027|設計組組員、場務組副組長、餐飲股長": {
     title: "SITCON 2027",
-    org: "Deputy Venue Operations Lead and Catering Lead",
+    org: "Design Team Member, Deputy Venue Operations Lead and Catering Lead",
   },
   "第四屆 THJCC 臺灣高中聯合資安競賽|設計組組長": {
     title: "4th THJCC Cybersecurity Competition",
