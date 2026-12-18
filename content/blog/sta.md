@@ -9,8 +9,10 @@ tags:
 cover: /assets/blog/originals/sta/sta.webp
 pinned: true
 ---
+溺水了咕嚕咕嚕
 
-# 錄取結果總覽
+
+## 錄取結果總覽
 | 學校 | 一階 | 結果 | 成績(書審/面試) |
 | --- | --- | --- | --- |
 | 中興應數 (資安) | 進面試 | TBA | TBA |
