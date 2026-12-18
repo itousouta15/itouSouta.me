@@ -42,22 +42,28 @@ used as a sitemap's future `lastModified`.
 ## Authoring from a phone with itouMD
 
 The [itouMD](https://md.itousouta.me) app can edit this directory directly
-through the GitHub Contents API (sign in with GitHub in the app first):
+through the GitHub Contents API. The tooling below is a personal feature: it
+only appears when the app is signed in to the `itousouta15` GitHub account.
+It works on Markdown files in any repo; this site's `content/blog` just gets
+extra conventions.
 
-- **雲端 → GitHub → itouSouta.me 部落格 → 管理文章** lists `content/blog/*.md`
-  with title, date and 草稿 / 置頂 / 不列出 badges.
-- **新增文章** asks for a filename (ASCII slug) and title, then commits a
-  `draft: true` skeleton, so nothing goes live until `draft` is switched off.
+- **雲端 → GitHub → Markdown 文章編輯** opens `content/blog/*.md` with title,
+  date and 草稿 / 置頂 / 不列出 badges. Folders can be entered and the repo
+  switched, so any repo's Markdown files are browsable and editable.
+- **新增文章** asks for a filename and title. In `content/blog` the filename must
+  be an ASCII slug and a `draft: true` skeleton is committed, so nothing goes live
+  until `draft` is switched off; elsewhere a plain `# title` file is created.
 - **更多 → 文章資訊** edits frontmatter (title, date, description, categories,
-  tags, cover, draft, pinned, unlisted) through a form. Only changed fields are
-  rewritten; other keys, comments and nested maps such as `translations:` are
-  kept byte for byte.
-- The editor toolbar's image button uploads a picture (max 10 MB) to
-  `public/assets/blog/<name>-<timestamp>.<ext>` and inserts
-  `![](/assets/blog/<name>…)`. Uploads are not converted, so prefer WebP/optimised
-  images; no `images.json` entry or responsive variants are generated.
-- **寫回 GitHub** commits straight to the default branch. Before committing,
-  the app refuses a non-draft article without `title`, with an unparsable `date`,
+  tags, cover, draft, pinned, unlisted) through a form, for any Markdown file.
+  Only changed fields are rewritten; other keys, comments and nested maps such as
+  `translations:` are kept byte for byte.
+- The editor toolbar's image button uploads a picture (max 10 MB). For this site
+  it goes to `public/assets/blog/<name>-<timestamp>.<ext>` and inserts
+  `![](/assets/blog/<name>…)`; in other repos it goes to an `images/` folder next
+  to the document and is linked relatively. Uploads are not converted, so prefer
+  WebP/optimised images; no `images.json` entry or responsive variants are made.
+- **寫回 GitHub** commits straight to the default branch. For `content/blog`, the
+  app first refuses a non-draft article without `title`, with an unparsable `date`,
   or with a non-ASCII filename — each of which would fail the site build.
   The usual SHA conflict detection, three-way merge and one-tap undo apply.
 
