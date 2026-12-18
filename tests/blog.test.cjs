@@ -157,6 +157,81 @@ test("all referenced local article images and their responsive variants exist", 
   }
 });
 
+test("every article file is safe to publish (phone/itouMD commits cannot break the build)", () => {
+  const { readdirSync } = require("node:fs");
+  const matter = require("gray-matter");
+  const { unified } = require("unified");
+  const parse = require("remark-parse").default;
+  const { visit } = require("unist-util-visit");
+  const directory = path.join(process.cwd(), "content/blog");
+  const publicFile = (url) =>
+    existsSync(path.join(process.cwd(), "public", decodeURI(url)));
+
+  const files = readdirSync(directory).filter((file) => file.endsWith(".md"));
+  assert.ok(files.length > 0);
+  const slugs = new Set();
+  for (const file of files) {
+    const slug = file.slice(0, -3);
+    assert.match(slug, /^[A-Za-z0-9_-]+$/, `${file}: filename must be ASCII`);
+    assert.ok(!slugs.has(slug.toLowerCase()), `${file}: duplicate slug`);
+    slugs.add(slug.toLowerCase());
+
+    const { data, content } = matter(
+      readFileSync(path.join(directory, file), "utf8")
+    );
+    if (data.draft === true) continue; // drafts are never built or published
+    assert.ok(
+      typeof data.title === "string" && data.title.trim(),
+      `${file}: missing title`
+    );
+    const rawDate =
+      data.date instanceof Date
+        ? data.date.toISOString()
+        : String(data.date ?? "");
+    assert.ok(
+      Number.isFinite(
+        Date.parse(
+          /^\d{4}-\d\d-\d\d$/.test(rawDate)
+            ? `${rawDate}T00:00:00+08:00`
+            : rawDate
+        )
+      ),
+      `${file}: invalid date "${rawDate}"`
+    );
+    if (typeof data.cover === "string" && data.cover.startsWith("/"))
+      assert.ok(
+        publicFile(data.cover),
+        `${file}: cover ${data.cover} is not in public/`
+      );
+    visit(unified().use(parse).parse(content), "image", (node) => {
+      if (node.url.startsWith("/assets/"))
+        assert.ok(
+          publicFile(node.url),
+          `${file}: image ${node.url} is not in public/`
+        );
+    });
+  }
+
+  // English translations must pair with a Chinese article and carry a title.
+  const translations = path.join(directory, "en");
+  if (existsSync(translations))
+    for (const file of readdirSync(translations).filter((f) =>
+      f.endsWith(".md")
+    )) {
+      assert.ok(
+        slugs.has(file.slice(0, -3).toLowerCase()),
+        `en/${file}: no matching article`
+      );
+      const { data } = matter(
+        readFileSync(path.join(translations, file), "utf8")
+      );
+      assert.ok(
+        typeof data.title === "string" && data.title.trim(),
+        `en/${file}: missing title`
+      );
+    }
+});
+
 test("migration normalizer rewrites image links but leaves code and payload paths intact", async () => {
   const { normalizeBody } = await import("../scripts/import-blog.mjs");
   const source =
