@@ -3,6 +3,7 @@ import { Analytics } from "@vercel/analytics/react";
 import "./globals.css";
 import "katex/dist/katex.min.css";
 import "./components/writing/writing.css";
+import "./components/chrome/interactive-effects.css";
 import ThemeProvider from "./components/ThemeProvider";
 import Header from "./components/chrome/Header";
 import Footer from "./components/chrome/Footer";
@@ -200,6 +201,7 @@ export default function RootDocument({
             <NoiseOverlay />
             <DeferredMount name="konami" />
             <DeferredMount name="confetti" />
+            <DeferredMount name="scrollReveal" />
             <NowPlayingBar />
             <ServiceWorkerRegistration />
           </NowPlayingProvider>

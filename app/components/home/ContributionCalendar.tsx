@@ -79,7 +79,6 @@ export default function ContributionCalendar({
       </p>
       <div
         className="github-calendar-scroll"
-        data-lenis-prevent-wheel
         onPointerLeave={() => setSelected(null)}
       >
         <svg

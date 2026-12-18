@@ -13,6 +13,7 @@ const loaders = {
   backToTop: () => import("./BackToTopButton"),
   konami: () => import("../easter-eggs/KonamiEasterEgg"),
   confetti: () => import("../easter-eggs/ConfettiBurst"),
+  scrollReveal: () => import("./ScrollReveal"),
 } as const;
 
 export default function DeferredMount({

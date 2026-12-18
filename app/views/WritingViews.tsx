@@ -23,7 +23,7 @@ const TEXT = {
   zh: {
     title: "文章",
     description: "itouSouta 的技術文章、CTF 題解與生活紀錄。",
-    lead: "寫下學到的，也留住生活裡的片段。",
+    lead: "",
     pinned: "置頂",
     words: (n: number) => `${n.toLocaleString("zh-TW")} 字`,
     minutes: (n: number) => `${n} 分鐘`,

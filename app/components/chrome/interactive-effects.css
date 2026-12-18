@@ -1,0 +1,57 @@
+/* ===========================================================================
+   卡片 hover：底色變淺
+   深色主題原本 --panel 與 --panel2 同色，.nav-card:hover 看不出變化，
+   這裡統一給可點擊的卡片一個明確但輕的變淺。本檔在 globals.css 之後載入，
+   同 specificity 下會蓋過原本的 hover 底色。
+   =========================================================================== */
+@media (hover: hover) {
+  .nav-card,
+  .card-likes,
+  .card-projects,
+  .proj-card,
+  .like-card:not(.like-card--circle) {
+    transition: background-color 0.2s ease;
+  }
+  .nav-card:hover,
+  .card-likes:hover,
+  .card-projects:hover,
+  .proj-card:hover,
+  .like-card:not(.like-card--circle):hover {
+    background: color-mix(in srgb, #fff 6%, var(--panel));
+  }
+  :root[data-theme="light"] .nav-card:hover,
+  :root[data-theme="light"] .card-likes:hover,
+  :root[data-theme="light"] .card-projects:hover,
+  :root[data-theme="light"] .proj-card:hover,
+  :root[data-theme="light"] .like-card:not(.like-card--circle):hover {
+    background: color-mix(in srgb, #fff 55%, var(--panel));
+  }
+}
+
+/* ===========================================================================
+   卡片漸入：捲動進場動畫（對應元件：ScrollReveal.tsx）
+   只在沒開 reduced-motion 時生效。
+   =========================================================================== */
+
+/* 用個別的 translate 屬性而不是 transform，不會跟元素本身的 transform 互蓋。 */
+@keyframes itReveal {
+  from {
+    opacity: 0;
+    translate: 0 28px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .reveal-pending {
+    opacity: 0;
+    translate: 0 28px;
+  }
+  /* backwards：等待 delay 時停在 from，播完就交還給元素本來的樣式。 */
+  .reveal-in {
+    animation: itReveal 0.7s cubic-bezier(0.22, 1, 0.36, 1)
+      var(--reveal-delay, 0ms) backwards;
+  }
+}

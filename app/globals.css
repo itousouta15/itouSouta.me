@@ -3285,28 +3285,29 @@ body.site-revealed .header {
   width: 42px;
   height: 42px;
   border-radius: 50%;
-  border: 1px solid var(--bd2);
-  background: var(--inset);
+  border: none;
+  background: color-mix(in srgb, var(--tx) 7%, transparent);
   color: var(--tx);
   font-size: 18px;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: transform 0.2s;
+  transition: background-color 0.2s ease;
 }
 .back-btn:hover {
-  transform: translateX(-3px);
-}
-.back-btn:active {
-  transform: translateX(-3px) scale(0.85);
+  background: color-mix(in srgb, var(--tx) 16%, transparent);
 }
 .page-title {
   font-family: "Shippori Mincho", "Noto Serif TC", serif;
   font-size: 34px;
   font-weight: 700;
   color: var(--tx);
-  margin: 2px 0 0;
+  margin: 0;
+  line-height: 1.2;
+  /* 中文字形在行框內偏低，往上補 1px 讓視覺中心對到按鈕。 */
+  position: relative;
+  top: -1px;
 }
 .page-head-desc {
   margin: 0 0 0 auto;
