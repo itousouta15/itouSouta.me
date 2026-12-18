@@ -4787,9 +4787,11 @@ body.site-revealed .header {
   max-width: 100%;
   overflow-x: auto;
   margin: 24px 0;
+  -webkit-overflow-scrolling: touch;
 }
 .project-markdown table {
-  width: 100%;
+  width: max-content;
+  min-width: 100%;
   border-collapse: collapse;
   font-size: 14px;
 }

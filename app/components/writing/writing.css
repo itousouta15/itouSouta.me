@@ -607,9 +607,11 @@
   overflow-x: auto;
   max-width: 100%;
   margin: 24px 0;
+  -webkit-overflow-scrolling: touch;
 }
 .blog-prose table {
   border-collapse: collapse;
+  width: max-content;
   min-width: 100%;
   font-size: 14px;
 }
