@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useTheme } from "../ThemeProvider";
 import { navLinks } from "../../lib/navigation";
 import {
   counterpartPath,
@@ -38,8 +37,6 @@ const TEXT = {
 /* 桌機版導覽列的寬度已經很滿了（961px 斷點 + html 的 zoom: 1.15，實際可用寬度
    比想像中窄，.nav 靠 flex-wrap 兜著）。 */
 export default function Header() {
-  const { theme, toggle } = useTheme();
-  const isDark = theme === "dark";
   const pathname = usePathname();
   const router = useRouter();
   const locale = localeFromPath(pathname);
@@ -182,35 +179,6 @@ export default function Header() {
             >
               {t.switchText}
             </Link>
-            <button
-              className="theme-btn theme-btn--pop-in"
-              onClick={toggle}
-              aria-label="theme"
-            >
-              {isDark ? (
-                <svg
-                  width="20"
-                  height="20"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                >
-                  <circle cx="12" cy="12" r="4.2" />
-                  <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5 5l1.4 1.4M17.6 17.6L19 19M19 5l-1.4 1.4M6.4 17.6L5 19" />
-                </svg>
-              ) : (
-                <svg
-                  width="20"
-                  height="20"
-                  viewBox="0 0 24 24"
-                  fill="currentColor"
-                >
-                  <path d="M21 13.2A8.4 8.4 0 1 1 10.8 3a6.6 6.6 0 0 0 10.2 10.2z" />
-                </svg>
-              )}
-            </button>
             <button
               className={`nav-toggle${open ? " is-open" : ""}`}
               onClick={() => setOpen((o) => !o)}

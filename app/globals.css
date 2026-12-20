@@ -207,36 +207,7 @@ svg {
   transition:
     background 0.35s ease,
     color 0.35s ease;
-}
-
-:root[data-theme="light"] {
-  --bg: #ddd6c7;
-  --bg-glow: rgba(193, 95, 60, 0.07);
-  --panel: #f4f1e8;
-  --panel2: #f5f3ec;
-  --panel2-a: rgba(245, 243, 236, 0.9);
-  --frost: rgba(240, 238, 230, 0.58);
-  --inset: #e8e5da;
-  --bd: rgba(49, 40, 28, 0.11);
-  --bd2: rgba(49, 40, 28, 0.23);
-  --dc-act-back: rgba(62, 46, 32, 0.14);
-  --tx: #24211d;
-  --dim: #514b41;
-  --mute: #5e564a;
-  --blue: #903d27;
-  --purple: #8d412e;
-  --btn: #a54a31;
-  --btntx: #fff9f3;
-  --shadow: rgba(65, 45, 26, 0.16);
-  --control-accent: var(--btn);
-  --control-accent-ink: var(--btntx);
-  --modal-scrim: rgba(49, 40, 28, 0.22);
-  --viewer-bg: var(--bg);
-  --viewer-ink: var(--tx);
-  --viewer-scrim: var(--modal-scrim);
-}
-
-/* ---- Fonts shorthand ---- */
+}/* ---- Fonts shorthand ---- */
 .serif {
   font-family: "Shippori Mincho", "Noto Serif TC", serif;
 }
@@ -455,11 +426,7 @@ body.site-revealed .site-loader {
     display: none;
   }
 }
-/* 相同的紋理，淺色主題降低黑色顆粒、提高白色顆粒的 alpha。 */
-:root[data-theme="light"] .noise-overlay {
-  background-image: url("/assets/brand/noise-light.svg");
-}
-/* ===========================================================================
+/* 相同的紋理，淺色主題降低黑色顆粒、提高白色顆粒的 alpha。 *//* ===========================================================================
    Header
    =========================================================================== */
 @keyframes itHeaderDrop {
@@ -1313,16 +1280,7 @@ body.site-revealed .header {
 .like-modal-close:hover {
   transform: rotate(90deg);
   border-color: var(--control-accent);
-}
-:root[data-theme="light"] .like-modal-close {
-  background: var(--panel2);
-  border-color: var(--bd2);
-  color: var(--tx);
-}
-:root[data-theme="light"] .like-modal-close:hover {
-  border-color: var(--control-accent);
-}
-.like-modal-hero {
+}.like-modal-hero {
   position: relative;
   height: clamp(120px, 24vw, 190px);
   overflow: hidden;
@@ -1611,11 +1569,7 @@ body.site-revealed .header {
     rgba(141, 181, 200, 0.18) 0%,
     #20232a 100%
   );
-}
-:root[data-theme="light"] .profile-banner {
-  background: linear-gradient(135deg, var(--inset), var(--bg));
-}
-.profile-banner img {
+}.profile-banner img {
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -2511,11 +2465,7 @@ body.site-revealed .header {
 }
 .impressions-message--error {
   color: #ee8d8d;
-}
-:root[data-theme="light"] .impressions-message--error {
-  color: #a12e3c;
-}
-@media (max-width: 760px) {
+}@media (max-width: 760px) {
   .impressions-card {
     padding: 20px 18px 16px;
   }
@@ -2562,15 +2512,7 @@ body.site-revealed .header {
   --gh-4: #d4daf5;
   padding: 28px 30px;
   min-width: 0;
-}
-:root[data-theme="light"] .card-github {
-  --gh-0: #e2ded2;
-  --gh-1: #e5c2ae;
-  --gh-2: #d29779;
-  --gh-3: #b96b4f;
-  --gh-4: #8e3d28;
-}
-.github-calendar-heading {
+}.github-calendar-heading {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -2758,15 +2700,7 @@ body.site-revealed .header {
   border-color: var(--blue);
   background: rgba(0, 0, 0, 0.34);
   transform: rotate(0deg);
-}
-:root[data-theme="light"] .card-arrow-lg {
-  background: var(--panel2);
-}
-:root[data-theme="light"] .card-likes:hover .card-arrow-lg {
-  background: var(--inset);
-}
-
-/* ---- Projects (full-width bottom) ---- */
+}/* ---- Projects (full-width bottom) ---- */
 .card-projects {
   min-height: 120px;
   background: var(--panel);
@@ -2913,26 +2847,7 @@ body.site-revealed .header {
 }
 
 /* Light mode: a hovered card gets a subtle dark overlay (dark mode brightens
-   instead, so this is scoped to the light theme only). */
-:root[data-theme="light"] .card-likes::after,
-:root[data-theme="light"] .card-projects::after,
-:root[data-theme="light"] .nav-card::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: #000;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.35s ease;
-  z-index: 3;
-}
-:root[data-theme="light"] .card-likes:hover::after,
-:root[data-theme="light"] .card-projects:hover::after,
-:root[data-theme="light"] .nav-card:hover::after {
-  opacity: 0.08;
-}
-
-/* ---- Discord-style activity card (embedded in the profile sidebar) ---- */
+   instead, so this is scoped to the light theme only). *//* ---- Discord-style activity card (embedded in the profile sidebar) ---- */
 .dc-status {
   margin-top: 14px;
 }
@@ -3603,16 +3518,7 @@ body.site-revealed .header {
 
 /* Light mode: neko.webp/nacho.webp are pale pastel art, so a normal blend at
    low opacity washes out against the light panel. Multiply keeps the
-   artwork's darker tones visible instead of fading to near-white. */
-:root[data-theme="light"] .mini-interest-bg {
-  opacity: 0.4;
-  mix-blend-mode: multiply;
-}
-:root[data-theme="light"] .mini-card:hover .mini-interest-bg {
-  opacity: 0.7;
-}
-
-/* Likes */
+   artwork's darker tones visible instead of fading to near-white. *//* Likes */
 .like-category {
   margin-top: 34px;
 }
@@ -4519,30 +4425,6 @@ body.site-revealed .header {
   font:
     10px "JetBrains Mono",
     monospace;
-}
-:root[data-theme="light"]
-  :is(
-    .project-gallery-arrow,
-    .project-gallery-expand,
-    .project-gallery-close,
-    .project-gallery-count,
-    .project-gallery-thumb span
-  ) {
-  border-color: var(--bd2);
-  background: var(--panel2);
-  color: var(--tx);
-}
-:root[data-theme="light"]
-  :is(
-    .project-gallery-arrow,
-    .project-gallery-expand,
-    .project-gallery-close
-  ):hover {
-  border-color: var(--control-accent);
-  background: var(--inset);
-}
-:root[data-theme="light"] .project-gallery-arrow:focus-visible {
-  outline-color: var(--control-accent);
 }
 .project-gallery-unavailable {
   display: flex;

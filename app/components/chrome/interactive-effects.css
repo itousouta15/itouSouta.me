@@ -19,14 +19,8 @@
   .like-card:not(.like-card--circle):hover {
     background: color-mix(in srgb, #fff 6%, var(--panel));
   }
-  :root[data-theme="light"] .nav-card:hover,
-  :root[data-theme="light"] .card-likes:hover,
-  :root[data-theme="light"] .card-projects:hover,
-  :root[data-theme="light"] .proj-card:hover,
-  :root[data-theme="light"] .like-card:not(.like-card--circle):hover {
-    background: color-mix(in srgb, #fff 55%, var(--panel));
-  }
 }
+
 
 /* ===========================================================================
    卡片漸入：捲動進場動畫（對應元件：ScrollReveal.tsx）

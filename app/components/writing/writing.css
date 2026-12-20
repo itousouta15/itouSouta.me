@@ -565,36 +565,12 @@
 }
 .blog-prose--deferred-highlight .cpp-directive {
   color: #ffa657;
-}
-:root[data-theme="light"] .blog-prose--deferred-highlight .cpp-comment {
-  color: #6e7781;
-}
-:root[data-theme="light"] .blog-prose--deferred-highlight .cpp-string {
-  color: #0a3069;
-}
-:root[data-theme="light"] .blog-prose--deferred-highlight .cpp-number,
-:root[data-theme="light"] .blog-prose--deferred-highlight .cpp-type {
-  color: #0550ae;
-}
-:root[data-theme="light"] .blog-prose--deferred-highlight .cpp-keyword {
-  color: #cf222e;
-}
-:root[data-theme="light"] .blog-prose--deferred-highlight .cpp-function {
-  color: #8250df;
-}
-:root[data-theme="light"] .blog-prose--deferred-highlight .cpp-directive {
-  color: #953800;
-}
-.blog-prose [data-line] {
+}.blog-prose [data-line] {
   padding: 0 2px;
 }
 .blog-prose code[data-theme] span {
   color: var(--shiki-dark);
-}
-:root[data-theme="light"] .blog-prose code[data-theme] span {
-  color: var(--shiki-light);
-}
-.blog-prose .katex {
+}.blog-prose .katex {
   font-size: 1.08em;
 }
 .blog-prose .katex-display {
@@ -708,17 +684,7 @@
   color: #fff;
   background: #ffffff12;
   cursor: pointer;
-}
-:root[data-theme="light"] .blog-image-dialog-head button {
-  border-color: var(--bd2);
-  color: var(--tx);
-  background: var(--panel2);
-}
-:root[data-theme="light"] .blog-image-dialog-head button:hover {
-  border-color: var(--control-accent);
-  background: var(--inset);
-}
-.blog-image-dialog > img {
+}.blog-image-dialog > img {
   flex: 1;
   min-height: 0;
   width: 100%;

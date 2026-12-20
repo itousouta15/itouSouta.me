@@ -41,16 +41,6 @@ export default function RootDocument({
   return (
     <html lang={HTML_LANG[locale]} suppressHydrationWarning>
       <head>
-        {/* Apply the saved theme before first paint to avoid a dark→light flash. */}
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `(function(){try{
-  var t=localStorage.getItem('theme');
-  if(t!=='light'&&t!=='dark')t='dark';
-  document.documentElement.setAttribute('data-theme',t);
-}catch(e){}})();`,
-          }}
-        />
         {/* Reveal the splash once the document is parsed. The loader only
             covers FOUC and the theme is already applied above, so there is no
             reason to wait for React hydration: the slide runs in parallel with

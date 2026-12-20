@@ -77,6 +77,24 @@ export default function ScrollReveal() {
       });
     };
 
+    // 一次跳過頭（錨點、快速捲動）的卡片從沒跟視窗相交過，IntersectionObserver
+    // 不會回報，會一直停在隱藏。已經在視窗上方的直接顯示、不播動畫。
+    let scrollFrame = 0;
+    const flushAbove = () => {
+      scrollFrame = 0;
+      pending.forEach((el) => {
+        if (el.getBoundingClientRect().bottom > 0) return;
+        io.unobserve(el);
+        pending.delete(el);
+        el.classList.remove("reveal-pending");
+      });
+    };
+    const onScroll = () => {
+      if (!scrollFrame && pending.size)
+        scrollFrame = window.requestAnimationFrame(flushAbove);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+
     // 換頁後新內容、篩選結果、延後載入的區塊都會是新節點，debounce 後補掃。
     let timer = 0;
     const schedule = () => {
@@ -91,6 +109,8 @@ export default function ScrollReveal() {
     return () => {
       window.cancelAnimationFrame(frame);
       window.clearTimeout(timer);
+      window.removeEventListener("scroll", onScroll);
+      if (scrollFrame) window.cancelAnimationFrame(scrollFrame);
       mo.disconnect();
       io.disconnect();
       // 還沒進場的要還原，否則 StrictMode 重跑 effect 或換頁時會卡在隱藏狀態。
