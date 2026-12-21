@@ -101,13 +101,6 @@ const projectSummaries = [
     english:
       "Contributed to a Python Discord bot with daily rewards, mini-games, and a Flask/MySQL rewards store.",
   },
-  {
-    slug: "scaict-uwu",
-    summary:
-      "參與開發中電會的 Python Discord 機器人，透過 Flask 商店和 MySQL 串接每日點數、社群小遊戲和商品兌換。",
-    english:
-      "Contributed to a Python Discord bot with daily rewards, mini-games, and a Flask/MySQL rewards store.",
-  },
 ];
 
 export const RESUME_PROJECTS = projectSummaries.flatMap(({ slug, ...copy }) => {

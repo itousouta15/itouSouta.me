@@ -63,7 +63,7 @@ export const EXPERIENCE: ExperienceItem[] = [
   },
   {
     period: "2025",
-    title: "2025 臺北秋季程式設計節通微服務大黑客松"：城市,
+    title: "2025 臺北秋季程式設計節：城市通微服務大黑客松",
     org: "入圍決賽",
     category: "比賽",
   },
