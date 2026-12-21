@@ -58,6 +58,13 @@ export const RESUME_CREDENTIALS = [
 
 const projectSummaries = [
   {
+    slug: "yetanotherbusapp",
+    summary:
+      "以 Flutter 和 Dart 開發開源跨平台公車查詢 App，串接 TDX 交通資料，提供路線與站牌搜尋、公車即時位置及到站預估，並支援 Web、手機與桌面。",
+    english:
+      "Built an open-source, cross-platform bus tracking app with Flutter and Dart, using TDX data for route and stop search, live vehicle locations, and arrival estimates.",
+  },
+  {
     slug: "itouoj",
     summary:
       "用 Next.js 和 TypeScript 開發可自行架設的線上評測平台，整合程式實作、識讀題、課程與競賽。提交由佇列送入 Linux 沙箱評測，也支援斷網比賽後補傳。",
@@ -86,6 +93,13 @@ const projectSummaries = [
       "以 Flutter 開發 Markdown 閱讀與編輯 App，整合 HackMD 和 GitHub，支援離線閱讀。雲端文件版本有衝突時，可先三方合併再逐項確認。",
     english:
       "Built a Flutter Markdown editor with HackMD and GitHub sync, offline reading, and three-way merges.",
+  },
+  {
+    slug: "scaict-uwu",
+    summary:
+      "參與開發中電會的 Python Discord 機器人，透過 Flask 商店和 MySQL 串接每日點數、社群小遊戲和商品兌換。",
+    english:
+      "Contributed to a Python Discord bot with daily rewards, mini-games, and a Flask/MySQL rewards store.",
   },
   {
     slug: "scaict-uwu",
