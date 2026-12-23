@@ -58,6 +58,13 @@ export const RESUME_CREDENTIALS = [
 
 const projectSummaries = [
   {
+    slug: "yetanotherbusapp",
+    summary:
+      "以 Flutter 和 Dart 開發開源跨平台公車查詢 App，串接 TDX 交通資料，提供路線與站牌搜尋、公車即時位置及到站預估，並支援 Web、手機與桌面。",
+    english:
+      "Built an open-source, cross-platform bus tracking app with Flutter and Dart, using TDX data for route and stop search, live vehicle locations, and arrival estimates.",
+  },
+  {
     slug: "itouoj",
     summary:
       "用 Next.js 和 TypeScript 開發可自行架設的線上評測平台，整合程式實作、識讀題、課程與競賽。提交由佇列送入 Linux 沙箱評測，也支援斷網比賽後補傳。",
