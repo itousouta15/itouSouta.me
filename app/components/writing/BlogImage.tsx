@@ -29,6 +29,29 @@ const TEXT = {
   },
 };
 
+/**
+ * Caption shown under an article image: the Markdown title (`![alt](src
+ * "caption")`) if given, otherwise the alt text when it reads like a sentence.
+ * Most imported alts are file names ("image", "AIS3 3", "{GUID}",
+ * "截圖 2026-01-05 00.25.06"), which would be noise as captions, so those
+ * and ASCII alts of one or two words are skipped.
+ */
+export function imageCaption(alt: string, title?: string) {
+  if (title?.trim()) return title.trim();
+  const text = alt.trim();
+  if (!text) return "";
+  if (
+    /^(截圖|螢幕擷取畫面|螢幕快照|screenshot|image|img)[\s_-]*[\d\s._:-]*$/i.test(
+      text
+    )
+  )
+    return "";
+  if (/[^\x00-\x7f]/.test(text)) return text;
+  return text.split(/\s+/).length >= 3 && !/^\{[\w-]+\}$/.test(text)
+    ? text
+    : "";
+}
+
 export default function BlogImage({
   src,
   original,
@@ -41,6 +64,7 @@ export default function BlogImage({
 }: Props) {
   const t = TEXT[useLocale()];
   const [open, setOpen] = useState(false);
+  const caption = imageCaption(alt, title);
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     if (!open || !dialog.current) return;
@@ -74,6 +98,7 @@ export default function BlogImage({
           decoding="async"
         />
       </button>
+      {caption && <span className="blog-image-caption">{caption}</span>}
       {open &&
         createPortal(
           <dialog

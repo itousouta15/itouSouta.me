@@ -5,7 +5,7 @@ import rehypeKatex from "rehype-katex";
 import rehypePrettyCode from "rehype-pretty-code";
 import { toString } from "hast-util-to-string";
 import { visit } from "unist-util-visit";
-import type { Root as HastRoot } from "hast";
+import type { Element, Root as HastRoot } from "hast";
 import type { PluggableList } from "unified";
 import { remarkArticleHeadings } from "../../lib/blogMarkdown";
 import { blogImage, blogImagePreview } from "../../lib/posts";
@@ -18,6 +18,22 @@ declare module "hast" {
     /** Source text before syntax highlighting adds empty-line placeholders. */
     blogRawCode?: string;
   }
+}
+
+/** rehype-pretty-code sets data-language on <pre>; plain blocks only carry a
+ * `language-*` class on the inner <code>. */
+function codeLanguage(pre: Element): string {
+  const fromPretty = pre.properties?.dataLanguage;
+  if (typeof fromPretty === "string") return fromPretty;
+  const code = pre.children.find(
+    (child): child is Element =>
+      child.type === "element" && child.tagName === "code"
+  );
+  const classes = code?.properties?.className;
+  const match = (Array.isArray(classes) ? classes : [])
+    .map(String)
+    .find((name) => name.startsWith("language-"));
+  return match?.slice("language-".length) ?? "";
 }
 
 const externalImage = (src: string, width?: number) =>
@@ -130,24 +146,26 @@ export default async function BlogMarkdown({
               />
             );
           },
-          pre: ({ children, node, ...props }) => (
-            <CodeBlock
-              code={
-                deferredHighlight
-                  ? undefined
-                  : typeof node?.data?.blogRawCode === "string"
-                    ? node.data.blogRawCode
-                    : node
-                      ? toString(node)
-                      : ""
-              }
-              deferredHighlight={deferredHighlight}
-            >
-              <pre {...props} tabIndex={0}>
-                {children}
-              </pre>
-            </CodeBlock>
-          ),
+          pre: ({ children, node, ...props }) => {
+            const raw =
+              typeof node?.data?.blogRawCode === "string"
+                ? node.data.blogRawCode
+                : node
+                  ? toString(node)
+                  : "";
+            return (
+              <CodeBlock
+                code={deferredHighlight ? undefined : raw}
+                deferredHighlight={deferredHighlight}
+                language={node ? codeLanguage(node) : ""}
+                lines={raw.replace(/\n$/, "").split("\n").length}
+              >
+                <pre {...props} tabIndex={0}>
+                  {children}
+                </pre>
+              </CodeBlock>
+            );
+          },
           table: ({ children }) => (
             <div
               className="blog-table-scroll"

@@ -64,6 +64,17 @@ const TEXT = {
   },
 } as const;
 
+const META_ICON = {
+  width: 16,
+  height: 16,
+  viewBox: "0 0 24 24",
+  fill: "none",
+  stroke: "currentColor",
+  strokeWidth: 1.8,
+  strokeLinecap: "round",
+  strokeLinejoin: "round",
+} as const;
+
 export function writingMetadata(locale: Locale): Metadata {
   return pageMetadata({
     title: TEXT[locale].title,
@@ -237,8 +248,57 @@ export function PostView({ slug, locale }: { slug: string; locale: Locale }) {
         <WritingBackLink />
       </Suspense>
       <header className="blog-article-header">
-        <h1>{post.title}</h1>
+        <div className="writing-card-tags blog-article-tags">
+          {post.categories.map((item) => (
+            <span key={item}>{item}</span>
+          ))}
+          {post.tags.map((item) => (
+            <Link
+              href={`${localizePath("/writing", locale)}?tag=${encodeURIComponent(item)}`}
+              key={item}
+            >
+              #{item}
+            </Link>
+          ))}
+        </div>
+        <div className="blog-article-title">
+          <h1>{post.title}</h1>
+        </div>
         <p>{post.description}</p>
+        <ul className="blog-article-info" aria-label={t.info}>
+          <li>
+            <svg {...META_ICON} role="img" aria-label={t.published}>
+              <rect x="3" y="5" width="18" height="16" rx="2" />
+              <path d="M16 3v4M8 3v4M3 10h18" />
+            </svg>
+            <time dateTime={post.dateISO}>{post.date}</time>
+            {post.pinned && <span className="blog-pinned">{t.pinned}</span>}
+          </li>
+          <li>
+            <svg {...META_ICON} aria-hidden="true">
+              <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
+              <path d="M14 3v5h5M9 13h6M9 17h6" />
+            </svg>
+            {t.words(post.wordCount)}
+          </li>
+          <li>
+            <svg {...META_ICON} role="img" aria-label={t.reading}>
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 7v5l3 2" />
+            </svg>
+            {t.minutes(post.readingMinutes)}
+          </li>
+          {languageLinks.length > 0 && (
+            <li className="blog-translations">
+              <span>{t.otherLanguages}</span>
+              {languageLinks.map((link) => (
+                <a href={link.href} hrefLang={link.code} key={link.code}>
+                  {link.label} {link.href.startsWith("/") ? "→" : "↗"}
+                </a>
+              ))}
+            </li>
+          )}
+        </ul>
         {post.untranslated && (
           <p className="blog-untranslated" lang="en" role="note">
             {t.untranslated}{" "}
@@ -267,54 +327,6 @@ export function PostView({ slug, locale }: { slug: string; locale: Locale }) {
         )}
       </header>
       <div className="blog-article-layout">
-        <aside
-          className="blog-article-sidebar"
-          aria-label={t.info}
-          data-lenis-prevent
-        >
-          <dl className="blog-article-meta">
-            <div>
-              <dt>{t.published}</dt>
-              <dd>
-                <time dateTime={post.dateISO}>{post.date}</time>
-                {post.pinned && <span className="blog-pinned">{t.pinned}</span>}
-              </dd>
-            </div>
-            <div>
-              <dt>{t.reading}</dt>
-              <dd>
-                {t.words(post.wordCount)} · {t.minutes(post.readingMinutes)}
-              </dd>
-            </div>
-            <div>
-              <dt>{t.taxonomy}</dt>
-              <dd className="writing-card-tags">
-                {post.categories.map((item) => (
-                  <span key={item}>{item}</span>
-                ))}
-                {post.tags.map((item) => (
-                  <Link
-                    href={`${localizePath("/writing", locale)}?tag=${encodeURIComponent(item)}`}
-                    key={item}
-                  >
-                    #{item}
-                  </Link>
-                ))}
-              </dd>
-            </div>
-          </dl>
-          {languageLinks.length > 0 && (
-            <nav className="blog-translations" aria-label={t.otherLanguages}>
-              <span>{t.otherLanguages}</span>
-              {languageLinks.map((link) => (
-                <a href={link.href} hrefLang={link.code} key={link.code}>
-                  {link.label} {link.href.startsWith("/") ? "→" : "↗"}
-                </a>
-              ))}
-            </nav>
-          )}
-          <ArticleToc headings={post.headings} />
-        </aside>
         <div className="blog-article-content">
           <BlogMarkdown
             content={post.content}
@@ -338,6 +350,13 @@ export function PostView({ slug, locale }: { slug: string; locale: Locale }) {
             )}
           </nav>
         </div>
+        <aside className="blog-article-sidebar" data-lenis-prevent>
+          <ArticleToc
+            headings={post.headings}
+            title={post.title}
+            backHref={localizePath("/writing", locale)}
+          />
+        </aside>
       </div>
       <GuestbookSection pagePath={post.path} />
     </article>

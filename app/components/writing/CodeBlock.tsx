@@ -30,14 +30,44 @@ function whenVisible(element: Element, callback: () => void) {
   };
 }
 
+/** Blocks longer than this start collapsed to COLLAPSED_LINES. */
+const COLLAPSE_AFTER = 20;
+const COLLAPSED_LINES = 12;
+
+const LANGUAGE_NAMES: Record<string, string> = {
+  cpp: "C++",
+  c: "C",
+  js: "JavaScript",
+  javascript: "JavaScript",
+  ts: "TypeScript",
+  typescript: "TypeScript",
+  py: "Python",
+  python: "Python",
+  sh: "Shell",
+  bash: "Bash",
+  powershell: "PowerShell",
+  php: "PHP",
+  yaml: "YAML",
+  json: "JSON",
+  html: "HTML",
+  css: "CSS",
+  // Unlabelled fences fall back to "text"; a label would just be noise.
+  text: "",
+  plaintext: "",
+};
+
 const TEXT = {
   zh: {
+    expand: (n: number) => `展開全部 ${n} 行`,
+    collapse: "收合程式碼",
     copyCode: "複製程式碼",
     copied: "已複製",
     failed: "複製失敗，請選取程式碼",
     copy: "複製",
   },
   en: {
+    expand: (n: number) => `Show all ${n} lines`,
+    collapse: "Collapse code",
     copyCode: "Copy code",
     copied: "Copied",
     failed: "Copy failed. Select the code instead.",
@@ -48,13 +78,20 @@ const TEXT = {
 export default function CodeBlock({
   code,
   deferredHighlight = false,
+  language = "",
+  lines = 1,
   children,
 }: {
   code?: string;
   deferredHighlight?: boolean;
+  language?: string;
+  lines?: number;
   children: ReactNode;
 }) {
   const t = TEXT[useLocale()];
+  const collapsible = lines > COLLAPSE_AFTER;
+  const [expanded, setExpanded] = useState(!collapsible);
+  const label = LANGUAGE_NAMES[language.toLowerCase()] ?? (language || "Text");
   const [status, setStatus] = useState("");
   const block = useRef<HTMLDivElement>(null);
   const rawCode = useRef<string | null>(null);
@@ -92,31 +129,71 @@ export default function CodeBlock({
     };
   }, [deferredHighlight]);
   return (
-    <div className="blog-code-block" ref={block}>
-      <button
-        type="button"
-        className="blog-code-copy"
-        aria-label={t.copyCode}
-        onClick={async () => {
-          try {
-            const element = block.current?.querySelector("pre code");
-            const source = code ?? rawCode.current;
-            const text = source ?? element?.textContent ?? "";
-            await navigator.clipboard.writeText(text.replace(/\n$/, ""));
-            setStatus(t.copied);
-          } catch {
-            setStatus(t.failed);
-          }
-          clearTimeout(timer.current);
-          timer.current = setTimeout(() => setStatus(""), 2200);
-        }}
-      >
-        {status || t.copy}
-      </button>
+    <div
+      className={`blog-code-block${collapsible && !expanded ? " is-collapsed" : ""}`}
+      ref={block}
+      style={
+        collapsible
+          ? ({
+              "--code-collapsed-lines": COLLAPSED_LINES,
+              "--code-lines": lines,
+            } as React.CSSProperties)
+          : undefined
+      }
+      data-collapsible={collapsible || undefined}
+    >
+      <div className="blog-code-head">
+        <span className="blog-code-lang">{label}</span>
+        <button
+          type="button"
+          className="blog-code-copy"
+          aria-label={t.copyCode}
+          onClick={async () => {
+            try {
+              const element = block.current?.querySelector("pre code");
+              const source = code ?? rawCode.current;
+              const text = source ?? element?.textContent ?? "";
+              await navigator.clipboard.writeText(text.replace(/\n$/, ""));
+              setStatus(t.copied);
+            } catch {
+              setStatus(t.failed);
+            }
+            clearTimeout(timer.current);
+            timer.current = setTimeout(() => setStatus(""), 2200);
+          }}
+        >
+          {status || t.copy}
+        </button>
+      </div>
       <span className="sr-only" role="status">
         {status}
       </span>
-      {children}
+      <div className="blog-code-body">
+        <span className="blog-code-lines" aria-hidden="true">
+          {Array.from({ length: lines }, (_, index) => index + 1).join("\n")}
+        </span>
+        {children}
+      </div>
+      {collapsible && (
+        <button
+          type="button"
+          className="blog-code-expand"
+          aria-expanded={expanded}
+          onClick={() => {
+            setExpanded((value) => !value);
+            if (!expanded) return;
+            // Collapsing a long block would leave the reader far below it.
+            const top = block.current?.getBoundingClientRect().top ?? 0;
+            if (top < 0)
+              block.current?.scrollIntoView({
+                block: "start",
+                behavior: "instant",
+              });
+          }}
+        >
+          {expanded ? t.collapse : t.expand(lines)}
+        </button>
+      )}
     </div>
   );
 }

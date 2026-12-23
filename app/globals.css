@@ -365,6 +365,163 @@ body.shake-67 {
   animation: itFade 0.45s ease both;
 }
 
+/* ---- Page slide, after emtech (see PageTransition.tsx) ----
+   Link clicks: a View Transition animates both pages. The header keeps its
+   own snapshot name so it stays put while the page underneath moves. */
+.header {
+  view-transition-name: site-header;
+}
+::view-transition-group(site-header),
+::view-transition-old(site-header),
+::view-transition-new(site-header) {
+  animation: none;
+}
+::view-transition-old(site-header) {
+  display: none;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.5s;
+  animation-timing-function: ease-in-out;
+  animation-fill-mode: both;
+  mix-blend-mode: normal;
+}
+html[data-vt="lateral"]::view-transition-old(root),
+html[data-vt="lateral"]::view-transition-new(root) {
+  animation-duration: 0.3s;
+}
+/* Up a level: the current page slides off to the right, revealing the parent
+   sliding in from the left out of black. */
+html[data-vt="back"]::view-transition-old(root) {
+  z-index: 2;
+  animation-name: vt-out-right;
+  box-shadow: -24px 0 48px rgba(0, 0, 0, 0.45);
+}
+html[data-vt="back"]::view-transition-new(root) {
+  z-index: 1;
+  animation-name: vt-in-from-left;
+}
+/* Down a level: the mirror image. */
+html[data-vt="forward"]::view-transition-old(root) {
+  z-index: 1;
+  animation-name: vt-out-left;
+}
+html[data-vt="forward"]::view-transition-new(root) {
+  z-index: 2;
+  animation-name: vt-in-from-right;
+  box-shadow: 24px 0 48px rgba(0, 0, 0, 0.45);
+}
+@keyframes vt-out-right {
+  to {
+    transform: translateX(100vw);
+  }
+}
+@keyframes vt-in-from-left {
+  from {
+    filter: brightness(0);
+    transform: translateX(-20vw);
+  }
+}
+@keyframes vt-in-from-right {
+  from {
+    transform: translateX(100vw);
+  }
+}
+@keyframes vt-out-left {
+  to {
+    filter: brightness(0);
+    transform: translateX(-20vw);
+  }
+}
+/* Back/forward buttons and browsers without View Transitions: only the new
+   page can move. */
+.page-transition--still {
+  animation: none;
+}
+/* Cover flight (article opened from its card cover, see PageTransition.tsx).
+   "out": the page and footer fade away while the cover glides to the centre;
+   "landing": the article fades in as the cover flies into place. Its own
+   cover stays hidden under the flight, and its entrance animations wait. */
+.cover-flight {
+  position: fixed;
+  z-index: 59;
+  background-color: var(--panel);
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  box-shadow: 0 18px 48px var(--shadow);
+  pointer-events: none;
+}
+html[data-cover-flight] .page-transition,
+html[data-cover-flight] .footer {
+  transition: opacity 0.35s ease;
+}
+/* !important: .page-transition's itFade (fill-mode both) would otherwise keep
+   pinning opacity to 1; transitions still run over important values. */
+html[data-cover-flight="out"] .page-transition,
+html[data-cover-flight="out"] .footer {
+  opacity: 0 !important;
+}
+html[data-cover-flight="landing"] .page-transition,
+html[data-cover-flight="landing"] .footer {
+  transition-delay: 0.2s;
+}
+html[data-cover-flight] .blog-article-cover-frame {
+  visibility: hidden;
+}
+html[data-cover-flight="out"] .blog-article-title h1,
+html[data-cover-flight="out"] .blog-article-tags,
+html[data-cover-flight="out"] .blog-article-header > p,
+html[data-cover-flight="out"] .blog-article-info {
+  animation-play-state: paused;
+}
+.page-transition--cover {
+  animation: none;
+}
+/* The flight already delivered the cover; no blur-in on top of it. */
+.page-transition--cover .blog-article-cover {
+  animation: none !important;
+  opacity: 1 !important;
+}
+/* Sliding pages must not open a horizontal scrollbar. `clip` (unlike hidden)
+   makes no scroll container, so sticky elements keep working. */
+body {
+  overflow-x: clip;
+}
+.page-transition--back {
+  animation: itSlideBack 0.5s ease-in-out both;
+}
+.page-transition--forward {
+  animation: itSlideForward 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes itSlideBack {
+  from {
+    filter: brightness(0);
+    transform: translateX(-20vw);
+  }
+  to {
+    filter: none;
+    transform: none;
+  }
+}
+@keyframes itSlideForward {
+  from {
+    opacity: 0;
+    transform: translateX(48px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
 /* ===========================================================================
    Site loader — full-page splash covering FOUC until DOMContentLoaded
    =========================================================================== */
