@@ -89,15 +89,20 @@ export function WritingView({ locale }: { locale: Locale }) {
   const posts = getPostSummaries(locale);
   return (
     <section>
-      <PageHead title={t.title} desc={t.lead} locale={locale} />
-      <div className="writing-feed">
-        <a
-          className="writing-feed-link"
-          href={localizePath("/writing", locale) + "/feed.xml"}
-        >
-          RSS ↗
-        </a>
-      </div>
+      <PageHead
+        title={t.title}
+        desc={t.lead}
+        locale={locale}
+        action={
+          <a
+            className="writing-feed-link"
+            href={localizePath("/writing", locale) + "/feed.xml"}
+          >
+            RSS ↗
+          </a>
+        }
+      />
+      <div className="writing-feed" aria-hidden="true" />
       <Suspense
         fallback={
           <div className="writing-post-list">

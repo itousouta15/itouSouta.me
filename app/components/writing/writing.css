@@ -1,9 +1,7 @@
+/* 標題列下方的分隔線（RSS 連結已移到 PageHead 的 action）。 */
 .writing-feed {
-  display: flex;
-  justify-content: flex-end;
-  margin: 0 0 28px;
+  margin: -12px 0 28px;
   border-bottom: 2px solid var(--bd2);
-  padding-bottom: 14px;
 }
 .writing-feed-link {
   color: var(--dim);
@@ -23,9 +21,9 @@
   padding: 22px;
   background: var(--panel);
   position: sticky;
-  top: 100px;
+  top: var(--sticky-top);
   min-width: 0;
-  max-height: calc(100dvh / 1.15 - 124px);
+  max-height: calc(100dvh / var(--site-zoom) - 124px);
   overflow-y: auto;
   scrollbar-width: thin;
   scrollbar-color: var(--bd2) transparent;
@@ -324,7 +322,7 @@
 }
 .blog-article-sidebar {
   position: sticky;
-  top: 100px;
+  top: var(--sticky-top);
   min-width: 0;
 }
 .blog-pinned {
@@ -362,7 +360,7 @@
   color: var(--mute);
 }
 .blog-toc-list {
-  max-height: calc(100dvh / 1.15 - 170px);
+  max-height: calc(100dvh / var(--site-zoom) - 170px);
   overflow-y: auto;
   scrollbar-width: thin;
   scrollbar-color: var(--bd2) transparent;

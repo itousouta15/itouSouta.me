@@ -60,7 +60,7 @@ html.lenis body {
 }
 
 html {
-  zoom: 1.15;
+  zoom: var(--site-zoom);
   -webkit-tap-highlight-color: transparent;
   /* 隱藏全站捲軸：電腦版用 Lenis，手機版用瀏覽器原生捲動。 */
   scrollbar-width: none; /* Firefox */
@@ -73,6 +73,43 @@ html::-webkit-scrollbar {
 @media (max-width: 760px) {
   html {
     zoom: 1;
+  }
+}
+/* Desktop scale. Wide screens scale the whole site up in proportion instead
+   of stretching the layout wider: cards keep their shape, and the margins
+   either side stay about the same (roughly a 1300px-wide canvas) rather than
+   growing with the screen. */
+:root {
+  --site-zoom: 1.15;
+}
+@media (max-width: 760px) {
+  :root {
+    --site-zoom: 1;
+  }
+}
+@media (min-width: 1500px) {
+  :root {
+    --site-zoom: 1.2;
+  }
+}
+@media (min-width: 1700px) {
+  :root {
+    --site-zoom: 1.3;
+  }
+}
+@media (min-width: 1900px) {
+  :root {
+    --site-zoom: 1.45;
+  }
+}
+@media (min-width: 2200px) {
+  :root {
+    --site-zoom: 1.65;
+  }
+}
+@media (min-width: 2500px) {
+  :root {
+    --site-zoom: 1.9;
   }
 }
 
@@ -173,12 +210,24 @@ svg {
   /* Corner scale, after emtech's 1.875rem cards. Nested surfaces follow the
      concentric rule — inner radius = outer radius − the padding between them —
      floored at --r-sm so small paddings never produce sharp corners. */
-  --r-xl: 30px;
-  --r-lg: 20px;
+  --r-xl: 50px; /* outer corners (thjcc.org's large card radius) */
+  --r-lg: 28px;
   --r-md: 14px;
   --r-sm: 10px;
   --r-xs: 6px;
   --r-pill: 999px;
+  /* Where two tiles of one composition face each other across a gutter. */
+  --r-join: 14px;
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  /* Floating capsule header: its gap from the top edge and its height
+     (10px padding + 42px controls + 10px). Sticky columns park this far
+     down so their gap to the header matches the page's own top padding. */
+  --header-float: 20px;
+  --header-h: 62px;
+  --main-pad-top: 26px;
+  --sticky-top: calc(
+    var(--header-float) + var(--header-h) + var(--main-pad-top)
+  );
   --layout-gutter: 20px;
   --layout-max-width: 1180px;
   --layout-compact-max-width: calc(54rem + 2 * var(--layout-gutter));
@@ -392,62 +441,26 @@ body.shake-67 {
 ::view-transition-old(site-header) {
   display: none;
 }
+/* Every page change looks the same: the old page fades out underneath while
+   the new one plays .page-transition's own entrance (itFade), so a link click
+   and a back/forward or programmatic navigation are indistinguishable. */
 ::view-transition-old(root),
 ::view-transition-new(root) {
-  animation-duration: 0.5s;
-  animation-timing-function: ease-in-out;
-  animation-fill-mode: both;
   mix-blend-mode: normal;
 }
-html[data-vt="lateral"]::view-transition-old(root),
-html[data-vt="lateral"]::view-transition-new(root) {
-  animation-duration: 0.3s;
+::view-transition-old(root) {
+  animation: vt-fade-out 0.2s ease both;
 }
-/* Up a level: the current page slides off to the right, revealing the parent
-   sliding in from the left out of black. */
-html[data-vt="back"]::view-transition-old(root) {
-  z-index: 2;
-  animation-name: vt-out-right;
-  box-shadow: -24px 0 48px rgba(0, 0, 0, 0.45);
+::view-transition-new(root) {
+  animation: itFade 0.45s ease both;
 }
-html[data-vt="back"]::view-transition-new(root) {
-  z-index: 1;
-  animation-name: vt-in-from-left;
-}
-/* Down a level: the mirror image. */
-html[data-vt="forward"]::view-transition-old(root) {
-  z-index: 1;
-  animation-name: vt-out-left;
-}
-html[data-vt="forward"]::view-transition-new(root) {
-  z-index: 2;
-  animation-name: vt-in-from-right;
-  box-shadow: 24px 0 48px rgba(0, 0, 0, 0.45);
-}
-@keyframes vt-out-right {
+@keyframes vt-fade-out {
   to {
-    transform: translateX(100vw);
+    opacity: 0;
   }
 }
-@keyframes vt-in-from-left {
-  from {
-    filter: brightness(0);
-    transform: translateX(-20vw);
-  }
-}
-@keyframes vt-in-from-right {
-  from {
-    transform: translateX(100vw);
-  }
-}
-@keyframes vt-out-left {
-  to {
-    filter: brightness(0);
-    transform: translateX(-20vw);
-  }
-}
-/* Back/forward buttons and browsers without View Transitions: only the new
-   page can move. */
+/* A View Transition already animates the snapshot; the live page itself must
+   not play itFade a second time. */
 .page-transition--still {
   animation: none;
 }
@@ -501,32 +514,6 @@ html[data-cover-flight="out"] .blog-article-info {
    makes no scroll container, so sticky elements keep working. */
 body {
   overflow-x: clip;
-}
-.page-transition--back {
-  animation: itSlideBack 0.5s ease-in-out both;
-}
-.page-transition--forward {
-  animation: itSlideForward 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-@keyframes itSlideBack {
-  from {
-    filter: brightness(0);
-    transform: translateX(-20vw);
-  }
-  to {
-    filter: none;
-    transform: none;
-  }
-}
-@keyframes itSlideForward {
-  from {
-    opacity: 0;
-    transform: translateX(48px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*),
@@ -642,14 +629,12 @@ body.site-revealed .header {
   gap: 14px;
 }
 .header--compact .header-inner,
-.header--compact ~ .main,
-.header--compact ~ .footer .footer-inner {
+.header--compact ~ .main {
   max-width: var(--layout-compact-max-width);
 }
 @media (prefers-reduced-motion: no-preference) {
   .header-inner,
-  .main,
-  .footer-inner {
+  .main {
     transition: max-width 320ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 }
@@ -1703,7 +1688,7 @@ body.site-revealed .header {
 .main {
   max-width: var(--layout-max-width);
   margin: 0 auto;
-  padding: 26px var(--layout-gutter) 0;
+  padding: var(--main-pad-top) var(--layout-gutter) 0;
 }
 .home-grid {
   display: grid;
@@ -1713,7 +1698,6 @@ body.site-revealed .header {
 }
 .card {
   background: var(--panel);
-  border-radius: 0;
   box-shadow: none;
 }
 
@@ -1725,11 +1709,10 @@ body.site-revealed .header {
   min-width: 340px;
   max-width: 400px;
   position: sticky;
-  top: 84px;
+  top: var(--sticky-top);
 }
 .profile-card {
   background: var(--panel2);
-  border-radius: 0;
   overflow: hidden;
   box-shadow: none;
 }
@@ -2044,6 +2027,7 @@ body.site-revealed .header {
   font-family: var(--font-sans);
   font-size: 31px;
   font-weight: 700;
+  line-height: 1.2;
   color: var(--tx);
 }
 .alias {
@@ -2055,7 +2039,7 @@ body.site-revealed .header {
   font-family: "JetBrains Mono", monospace;
   font-size: 13px;
   color: var(--dim);
-  margin-top: 6px;
+  margin-top: 2px;
 }
 .divider {
   height: 2px;
@@ -2134,7 +2118,6 @@ body.site-revealed .header {
   gap: 20px;
 }
 .hero {
-  border-radius: 0;
   padding: 30px 32px;
   display: flex;
   justify-content: space-between;
@@ -2798,7 +2781,6 @@ body.site-revealed .header {
   min-height: 236px;
   height: 100%;
   background: var(--panel);
-  border-radius: 0;
   position: relative;
   overflow: hidden;
   cursor: pointer;
@@ -2875,7 +2857,6 @@ body.site-revealed .header {
 .card-projects {
   min-height: 120px;
   background: var(--panel);
-  border-radius: 0;
   position: relative;
   overflow: hidden;
   cursor: pointer;
@@ -3367,6 +3348,10 @@ body.site-revealed .header {
 .page-head-action {
   margin-inline-start: auto;
 }
+/* 有 desc 時 desc 已用 auto 推到右側，action 緊貼在它後面。 */
+.page-head-desc + .page-head-action {
+  margin-inline-start: 0;
+}
 .back-btn {
   width: 42px;
   height: 42px;
@@ -3457,7 +3442,6 @@ body.site-revealed .header {
   grid-row: 1 / 3;
   min-width: 0;
   background: var(--panel);
-  border-radius: 0;
   padding: 30px 32px;
   box-shadow: none;
 }
@@ -3518,7 +3502,6 @@ body.site-revealed .header {
   display: flex;
   flex-direction: column;
   background: var(--panel2);
-  border-radius: 0;
   overflow: hidden;
   box-shadow: none;
 }
@@ -3777,7 +3760,6 @@ body.site-revealed .header {
 .likes-tag-chip {
   background: var(--panel2);
   border: none;
-  border-radius: 0;
   padding: 9px 14px;
   min-height: 40px;
   display: inline-flex;
@@ -3856,7 +3838,6 @@ body.site-revealed .header {
 }
 .like-card {
   background: var(--panel);
-  border-radius: 0;
   overflow: hidden;
   box-shadow: none;
   display: block;
@@ -4200,7 +4181,6 @@ body.site-revealed .header {
 }
 .proj-card {
   background: var(--panel);
-  border-radius: 0;
   padding: 22px 24px;
   box-shadow: none;
   display: flex;
@@ -4933,7 +4913,6 @@ body.site-revealed .header {
 /* Blog */
 .blog-empty {
   background: var(--panel);
-  border-radius: 0;
   padding: 48px 32px;
   text-align: center;
   box-shadow: none;
@@ -4972,7 +4951,6 @@ body.site-revealed .header {
 }
 .link-card {
   background: var(--panel);
-  border-radius: 0;
   padding: 18px 20px;
   display: flex;
   flex-direction: column;
@@ -5114,7 +5092,6 @@ body.site-revealed .header {
   padding: 14px;
   background: var(--panel);
   border: none;
-  border-radius: 0;
   font-family: "JetBrains Mono", monospace;
   font-size: 12px;
   letter-spacing: 0.1em;
@@ -5713,131 +5690,72 @@ a.guestbook-nick:hover {
 }
 
 /* ===========================================================================
-   Footer / marquee
+   Footer — 一條細分隔線加一行資訊（版權、訪客數、社群圖示），沒有面板背景。
+   跟 header 膠囊、內容欄同寬；底部留白要讓開右下角固定的回到頂部按鈕。
    =========================================================================== */
 .footer {
-  margin-top: 44px;
-  border-top: 2px solid var(--bd);
-  background: var(--panel2);
-  overflow: hidden;
+  width: min(
+    calc(100% - 2 * var(--layout-gutter)),
+    calc(var(--layout-max-width) - 2 * var(--layout-gutter))
+  );
+  margin: 72px auto 88px;
+  border-top: 1px solid var(--bd2);
 }
-.marquee {
+.header--compact ~ .footer {
+  width: min(
+    calc(100% - 2 * var(--layout-gutter)),
+    calc(var(--layout-compact-max-width) - 2 * var(--layout-gutter))
+  );
+}
+
+/* 資訊列 */
+.footer-meta {
   display: flex;
-  width: max-content;
-  animation: itMarquee 28s linear infinite;
-  padding: 14px 0;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  padding: 16px 0;
+  color: var(--mute);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
 }
-.marquee-group {
-  display: flex;
-  gap: 36px;
-  padding-right: 36px;
-  font-family: var(--font-sans);
-  font-size: 20px;
-  color: var(--dim);
-  white-space: nowrap;
+.footer-copyright {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
 }
-.marquee-group .star {
+.footer-heart {
+  color: var(--purple);
+}
+.footer-visitors {
   color: var(--mute);
 }
-.footer-inner {
-  max-width: var(--layout-max-width);
-  margin: 0 auto;
-  padding: 36px var(--layout-gutter) 30px;
-}
-.footer-grid {
-  display: grid;
-  grid-template-columns: 1.4fr 1fr 1fr 1fr;
-  gap: 28px;
-}
-.footer-brand {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding-right: 20px;
-}
-.footer-logo {
-  font-family: "itouSouta Handwriting", "Dancing Script", cursive;
-  font-size: 32px;
+.icon-copyright::before {
+  content: "©";
+  font-family: var(--font-mono);
+  font-size: 13px;
   font-weight: 700;
-  color: var(--tx);
-}
-.footer-tagline {
-  margin: 0;
-  font-family: var(--font-sans);
-  font-size: 15px;
-  line-height: 1.7;
-  color: var(--dim);
-}
-.footer-col {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-.footer-section-label {
-  font-family: "JetBrains Mono", monospace;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--mute);
-}
-.footer-link-list {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.footer-link-list--two-col {
-  display: grid;
-  grid-template-columns: max-content max-content;
-  gap: 8px 35px;
-}
-.footer-link-list a {
-  width: fit-content;
-  color: var(--tx);
-  font-family: "JetBrains Mono", monospace;
-  font-size: 13.5px;
-  opacity: 0.78;
-  transition:
-    opacity 0.2s ease,
-    transform 0.2s ease;
-}
-.footer-link-list a:hover {
-  opacity: 1;
-  transform: translateX(3px);
-}
-.footer-divider {
-  height: 2px;
-  margin: 30px 0 22px;
-  background: var(--bd);
 }
 .footer-socials {
   display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
+  gap: 2px;
+  margin-inline-start: auto;
 }
 .footer-si {
-  width: 40px;
-  height: 40px;
-  border: 2px solid var(--bd2);
-  background: var(--inset);
-  color: var(--tx);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition:
-    background 0.2s ease,
-    transform 0.2s ease,
-    color 0.2s ease;
-}
-.footer-si:hover {
-  background: var(--panel);
-  transform: translateY(-3px);
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--dim);
 }
 .footer-si-icon {
-  width: 18px;
-  height: 18px;
-  background: currentColor;
   display: block;
+  width: 17px;
+  height: 17px;
+  background: currentColor;
   mask-position: center;
   mask-repeat: no-repeat;
   mask-size: contain;
@@ -5869,34 +5787,33 @@ a.guestbook-nick:hover {
   mask-image: url("/assets/icons/si-telegram.svg");
   -webkit-mask-image: url("/assets/icons/si-telegram.svg");
 }
-.icon-copyright::before {
-  font-family: "JetBrains Mono", monospace;
-  font-size: 13px;
-  font-weight: 700;
+
+@media (max-width: 760px) {
+  .footer {
+    width: calc(100% - 20px);
+    margin-top: 56px;
+    /* Clear the fixed back-to-top button (48px + 20px) at the page end. */
+    margin-bottom: 84px;
+  }
+  .footer-socials {
+    order: -1;
+    width: 100%;
+    margin-inline-start: -9px;
+  }
 }
-.footer-bottom {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  flex-wrap: wrap;
-  color: var(--mute);
-  font-family: "JetBrains Mono", monospace;
-  font-size: 12px;
+
+@media (prefers-reduced-motion: no-preference) {
+  .footer-si {
+    transition:
+      background 0.25s ease,
+      color 0.25s ease;
+  }
 }
-.footer-copyright {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-}
-.footer-heart {
-  color: var(--purple);
-}
-.footer-visitors {
-  color: var(--mute);
-}
-.icon-copyright::before {
-  content: "©";
+@media (hover: hover) and (pointer: fine) {
+  .footer-si:hover {
+    background: color-mix(in srgb, var(--tx) 8%, transparent);
+    color: var(--tx);
+  }
 }
 
 /* ===========================================================================
@@ -6005,14 +5922,6 @@ a.guestbook-nick:hover {
       "friends    experience"
       "projects   projects";
   }
-  .footer-grid {
-    grid-template-columns: 1fr 1fr;
-    gap: 30px 24px;
-  }
-  .footer-brand {
-    grid-column: 1 / -1;
-    padding-right: 0;
-  }
 }
 
 @media (max-width: 960px) {
@@ -6027,6 +5936,9 @@ a.guestbook-nick:hover {
 @media (max-width: 760px) {
   .page-head-desc {
     display: none;
+  }
+  .page-head-desc + .page-head-action {
+    margin-inline-start: auto;
   }
   .notfound {
     padding: 60px 20px 50px;
@@ -6121,53 +6033,6 @@ a.guestbook-nick:hover {
   .card-title-lg {
     font-size: 32px;
   }
-  .footer-grid {
-    grid-template-columns: 1fr;
-    gap: 26px;
-  }
-  .footer-inner {
-    /* 底部留出淨空，不然捲到頁尾時固定在右下角的回到頂端按鈕（48px + 20px offset）
-       會直接疊到造訪人數那行上 */
-    padding: 44px var(--layout-gutter) 88px;
-  }
-  .footer-logo {
-    font-size: 38px;
-  }
-  .footer-tagline {
-    font-size: 17px;
-  }
-  .footer-section-label {
-    font-size: 12.5px;
-  }
-  .footer-link-list {
-    gap: 12px;
-  }
-  .footer-link-list a {
-    font-size: 15.5px;
-  }
-  .footer-link-list--two-col {
-    gap: 12px 40px;
-  }
-  .footer-socials {
-    gap: 14px;
-  }
-  .footer-si {
-    width: 48px;
-    height: 48px;
-  }
-  .footer-si-icon {
-    width: 22px;
-    height: 22px;
-  }
-  .footer-divider {
-    margin: 36px 0 26px;
-  }
-  .footer-bottom {
-    font-size: 13.5px;
-  }
-  .marquee-group {
-    font-size: 22px;
-  }
   .card-github {
     padding: 20px 16px;
   }
@@ -6247,9 +6112,6 @@ a.guestbook-nick:hover {
   .site-loader,
   .header-inner,
   .main,
-  .footer-inner {
-    transition: none !important;
-  }
   .header {
     animation: none !important;
   }
@@ -6347,19 +6209,14 @@ a.guestbook-nick:hover {
 /* ---- Corner tokens ----
    --r-join is the small corner where two tiles of one composition face each
    other across a gutter; the big corners only appear on the outside. */
-/* Corner values after thjcc.org: a strong contrast between 50px outer
-   corners and 14px joins. Shapes carry no outlines. */
-:root {
-  --r-xl: 50px;
-  --r-lg: 28px;
-  --r-join: 14px;
-
-  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-}
+/* Corner, header and sticky tokens all live in the :root block at the top of
+   this file; only the small-screen values are adjusted here. */
 @media (max-width: 760px) {
   :root {
     --r-xl: 36px;
     --r-lg: 22px;
+    --header-float: 12px;
+    --header-h: 58px;
   }
 }
 
@@ -6385,6 +6242,71 @@ a.guestbook-nick:hover {
   overflow: hidden;
 }
 
+
+/* ---- Bento joins: the home page and the about grid read as one slab cut
+   into tiles. Every tile defaults to small join corners; only the corners on
+   the outside of the whole composition get the big radius. ---- */
+.home-grid .profile-card,
+.right-col > .card,
+.bento > *,
+.about-grid > * {
+  --c-tl: var(--r-join);
+  --c-tr: var(--r-join);
+  --c-br: var(--r-join);
+  --c-bl: var(--r-join);
+  border-radius: var(--c-tl) var(--c-tr) var(--c-br) var(--c-bl);
+}
+/* Home, two columns: profile on the left, the stack on the right. */
+.home-grid .profile-card {
+  --c-tl: var(--r-xl);
+  --c-bl: var(--r-xl);
+}
+.right-col > .hero {
+  --c-tr: var(--r-xl);
+}
+.right-col > .card-github {
+  --c-br: var(--r-xl);
+}
+@media (max-width: 1080px) {
+  .home-grid .profile-card {
+    --c-tr: var(--r-xl);
+    --c-bl: var(--r-join);
+  }
+  .right-col > .hero {
+    --c-tr: var(--r-join);
+  }
+  .right-col > .card-github {
+    --c-bl: var(--r-xl);
+  }
+}
+/* About: text top-left, motto top-right, anime bottom-left, music bottom-right. */
+.about-grid > .about-main {
+  --c-tl: var(--r-xl);
+}
+.about-grid > .about-side {
+  --c-tr: var(--r-xl);
+}
+.about-grid > .mini-interest {
+  --c-bl: var(--r-xl);
+}
+.about-grid > .mini-music {
+  --c-br: var(--r-xl);
+}
+@media (max-width: 760px) {
+  .about-grid > .about-main {
+    --c-tr: var(--r-xl);
+  }
+  .about-grid > .about-side {
+    --c-tr: var(--r-join);
+  }
+  .about-grid > .mini-interest {
+    --c-bl: var(--r-join);
+  }
+  .about-grid > .mini-music {
+    --c-bl: var(--r-xl);
+  }
+}
+
 /* Concentric insets: outer radius minus the padding around them. */
 .field,
 .roles,
@@ -6401,6 +6323,7 @@ a.guestbook-nick:hover {
 
 /* Media and nested blocks. */
 .project-gallery-stage,
+.quote-tech-panel,
 .like-modal-note,
 .thought-img,
 .project-markdown pre,
@@ -6417,15 +6340,16 @@ a.guestbook-nick:hover {
 .project-gallery-thumb,
 .exp-detail-gallery-item,
 .api-curl,
-.skip-link,
-.footer-si {
+.skip-link {
   border-radius: var(--r-sm);
 }
-.project-markdown :not(pre) > code {
+.project-markdown :not(pre) > code,
+.mini-interest-stack-img {
   border-radius: var(--r-xs);
 }
 
 /* Controls are pills. */
+.role-chip,
 .likes-search,
 .like-expand-btn,
 .likes-tag-chip,
@@ -6502,9 +6426,6 @@ a:hover .notch-arrow {
 .guestbook-reply-form,
 .api-endpoint {
   border: 0;
-}
-.footer {
-  border-top: 0;
 }
 /* Tags are small tickets (bevelled where corner-shape is supported). */
 .proj-tag,
@@ -6644,7 +6565,6 @@ a:hover .notch-arrow {
   .api-endpoint,
   .proj-modal,
   .like-modal,
-  .footer,
   .field,
   .roles,
   .badges,
@@ -6667,41 +6587,69 @@ a:hover .notch-arrow {
 /* ---- Floating capsule header (thjcc.org): the bar no longer spans the
    top edge; a frosted pill floats a little below it and the page scrolls
    underneath and around it. The sticky offset equals the top margin, so the
-   header sits at the same place before and after it sticks. ---- */
+   header sits at the same place before and after it sticks.
+
+   The glass lives on .header itself, not on .header-inner: .header carries a
+   view-transition-name, which makes it a backdrop root, so a backdrop-filter
+   on any descendant would only ever see the (empty) header and never blur the
+   page. A backdrop root's own backdrop-filter does see the page. ---- */
 .header {
-  --header-float: 12px;
   top: var(--header-float);
-  margin-top: var(--header-float);
-  padding-inline: var(--layout-gutter);
-  background: transparent;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-}
-.header-inner {
   /* Same width as the content column below it. */
-  max-width: calc(var(--layout-max-width) - 2 * var(--layout-gutter));
-  padding: 10px 12px 10px 28px;
+  width: min(
+    calc(100% - 2 * var(--layout-gutter)),
+    calc(var(--layout-max-width) - 2 * var(--layout-gutter))
+  );
+  margin: var(--header-float) auto 0;
   border-radius: var(--r-pill);
-  background: color-mix(in srgb, var(--panel2) 74%, transparent);
-  backdrop-filter: blur(16px) saturate(140%);
-  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  background: color-mix(in srgb, var(--panel2) 62%, transparent);
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
   box-shadow: 0 10px 28px rgb(0 0 0 / 28%);
 }
+.header--compact {
+  width: min(
+    calc(100% - 2 * var(--layout-gutter)),
+    calc(var(--layout-compact-max-width) - 2 * var(--layout-gutter))
+  );
+}
+.header-inner,
 .header--compact .header-inner {
-  max-width: calc(var(--layout-compact-max-width) - 2 * var(--layout-gutter));
+  max-width: none;
+  padding: 10px 12px 10px 28px;
+}
+/* 進出經歷頁（header--compact）時，導覽列跟 .main 一起用同樣的節奏縮放寬度。
+   頁尾不做：多欄 grid 加跑馬燈在寬度動畫中每幀重排，看起來很亂，直接跳到新寬度。 */
+@media (prefers-reduced-motion: no-preference) {
+  .header {
+    transition: width 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .nav {
+    transition: gap 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  /* 保留原本 hover 用的 background / color / transform 過渡。 */
+  .nav-link {
+    transition:
+      padding 320ms cubic-bezier(0.22, 1, 0.36, 1),
+      background 0.2s ease,
+      color 0.2s ease;
+  }
+  .nav-link::after {
+    transition:
+      left 320ms cubic-bezier(0.22, 1, 0.36, 1),
+      right 320ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.25s ease;
+  }
 }
 @media (max-width: 760px) {
   .header {
-    --header-float: 8px;
-    padding-inline: 10px;
-    background: transparent;
+    width: calc(100% - 20px);
+    background: color-mix(in srgb, var(--panel2) 70%, transparent);
+    backdrop-filter: blur(14px) saturate(150%);
+    -webkit-backdrop-filter: blur(14px) saturate(150%);
   }
   .header-inner {
     padding: 8px 8px 8px 20px;
-    /* Phones skip the blur (it costs scrolling frames), so stay opaque. */
-    background: var(--panel2);
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
   }
 }
 

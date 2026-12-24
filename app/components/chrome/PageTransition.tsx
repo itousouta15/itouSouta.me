@@ -10,31 +10,12 @@ import { ReactNode, useEffect, useLayoutEffect, useState } from "react";
  *   to the centre of the screen while the page fades away, then, once the
  *   article has rendered, flies into the article's own cover and the article
  *   fades in around it.
- * - Other internal links run inside a View Transition. Going up a level
- *   (post → list, anything → home) slides the old page out to the right while
- *   the new one slides in from the left, brightening from black; going down a
- *   level mirrors it; sideways moves crossfade.
+ * - Other internal links run inside a View Transition: the old page fades out
+ *   while the new one fades in and rises (itFade), whatever the direction.
  * - Back/forward buttons and browsers without View Transitions can't snapshot
- *   the old page, so only the incoming half plays, as a CSS animation.
+ *   the old page, so only the incoming half plays — the same itFade.
  */
 
-type Direction = "forward" | "back" | "lateral";
-
-const trim = (path: string) => path.replace(/\/+$/, "") || "/";
-
-function directionOf(from: string, to: string): Direction {
-  const a = trim(from);
-  const b = trim(to);
-  if (a === b) return "lateral";
-  const isAncestor = (parent: string, child: string) =>
-    parent === "/" || child.startsWith(`${parent}/`);
-  if (isAncestor(b, a)) return "back";
-  if (isAncestor(a, b)) return "forward";
-  return "lateral";
-}
-
-// Shared between the click handler and the page that mounts for the new URL.
-let lastPath: string | null = null;
 /** How the next page arrives; read once when it mounts. */
 let enterMode: "view-transition" | "cover" | null = null;
 let busy = false;
@@ -174,23 +155,13 @@ async function flyCover(
   finish();
 }
 
-function Page({
-  pathname,
-  children,
-}: {
-  pathname: string;
-  children: ReactNode;
-}) {
+function Page({ children }: { children: ReactNode }) {
   // Decided once, when this route's page mounts.
   const [className] = useState(() => {
     if (enterMode === "cover") return "page-transition page-transition--cover";
     if (enterMode === "view-transition")
       return "page-transition page-transition--still";
-    if (lastPath === null) return "page-transition";
-    const direction = directionOf(lastPath, pathname);
-    return direction === "lateral"
-      ? "page-transition"
-      : `page-transition page-transition--${direction}`;
+    return "page-transition";
   });
   return <div className={className}>{children}</div>;
 }
@@ -209,7 +180,6 @@ export default function PageTransition({ children }: { children: ReactNode }) {
 
   // The new route has committed: release whatever is waiting to animate it.
   useLayoutEffect(() => {
-    lastPath = pathname;
     const waiters = commitWaiters;
     commitWaiters = [];
     for (const waiter of waiters) waiter();
@@ -269,8 +239,6 @@ export default function PageTransition({ children }: { children: ReactNode }) {
       if (!("startViewTransition" in document)) return;
       event.preventDefault();
       busy = true;
-      const root = document.documentElement;
-      root.dataset.vt = directionOf(window.location.pathname, url.pathname);
       enterMode = "view-transition";
       const transition = document.startViewTransition(async () => {
         const committed = waitForCommit(VIEW_TRANSITION_WAIT);
@@ -278,7 +246,6 @@ export default function PageTransition({ children }: { children: ReactNode }) {
         await committed;
       });
       void transition.finished.finally(() => {
-        delete root.dataset.vt;
         enterMode = null;
         busy = false;
       });
@@ -288,7 +255,7 @@ export default function PageTransition({ children }: { children: ReactNode }) {
   }, [router]);
 
   return (
-    <Page key={pathname} pathname={pathname}>
+    <Page key={pathname}>
       {children}
     </Page>
   );
