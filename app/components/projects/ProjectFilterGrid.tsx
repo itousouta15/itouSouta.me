@@ -82,9 +82,6 @@ function ProjectCards({
             </div>
             <div className="project-card-heading">
               <h2 className="proj-title">{p.title}</h2>
-              <span className="proj-arrow" aria-hidden="true">
-                ↗
-              </span>
             </div>
             <p className="proj-desc">{p.desc}</p>
             {stars != null && stars > 0 && (
@@ -93,6 +90,12 @@ function ProjectCards({
                 {stars}
               </span>
             )}
+            <span
+              className="corner-notch corner-notch--compact"
+              aria-hidden="true"
+            >
+              <span className="notch-arrow">↗</span>
+            </span>
           </Link>
         );
       })}

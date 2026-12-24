@@ -291,10 +291,7 @@ export default function WritingHub({ posts }: { posts: PostSummary[] }) {
                     <span>{t.words(post.wordCount)}</span>
                     <span>{t.minutes(post.readingMinutes)}</span>
                   </div>
-                  <h2>
-                    {post.title}
-                    <span aria-hidden="true">↗</span>
-                  </h2>
+                  <h2>{post.title}</h2>
                   <p>{post.description}</p>
                   <div className="writing-card-tags">
                     {post.categories.map((item) => (
@@ -305,6 +302,12 @@ export default function WritingHub({ posts }: { posts: PostSummary[] }) {
                     ))}
                   </div>
                 </div>
+                <span
+                  className="corner-notch corner-notch--compact"
+                  aria-hidden="true"
+                >
+                  <span className="notch-arrow">↗</span>
+                </span>
               </Link>
             ))}
           </div>

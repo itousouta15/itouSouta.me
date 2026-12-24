@@ -2,7 +2,7 @@
   display: flex;
   justify-content: flex-end;
   margin: 0 0 28px;
-  border-bottom: 1px solid var(--bd2);
+  border-bottom: 2px solid var(--bd2);
   padding-bottom: 14px;
 }
 .writing-feed-link {
@@ -100,7 +100,7 @@
   list-style: none;
   padding: 0 0 0 10px;
   margin: 0 0 0 4px;
-  border-left: 1px solid var(--bd2);
+  border-left: 2px solid var(--bd2);
 }
 .writing-timeline-months > li {
   margin: 2px 0;
@@ -138,7 +138,7 @@
   font: inherit;
   font-size: 11px;
   padding: 5px 8px;
-  border: 1px solid var(--bd2);
+  border: 2px solid var(--bd2);
   background: var(--inset);
   color: var(--dim);
   cursor: pointer;
@@ -152,7 +152,7 @@
   padding: 8px;
   background: transparent;
   color: var(--blue);
-  border: 1px solid var(--bd2);
+  border: 2px solid var(--bd2);
   cursor: pointer;
   font: inherit;
   font-size: 12px;
@@ -182,7 +182,7 @@
   transition: box-shadow 0.2s ease;
 }
 .writing-post-card:hover {
-  box-shadow: 0 0 0 1px var(--bd2);
+  box-shadow: 0 0 0 2px var(--bd2);
 }
 .writing-post-card--plain {
   display: block;
@@ -215,7 +215,7 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 12px;
-  font-family: "Shippori Mincho", "Noto Serif TC", serif;
+  font-family: var(--font-sans);
   font-weight: 700;
   font-size: 24px;
   line-height: 1.4;
@@ -268,7 +268,7 @@
   color: var(--blue);
 }
 .blog-article-header h1 {
-  font-family: "Shippori Mincho", "Noto Serif TC", serif;
+  font-family: var(--font-sans);
   font-size: clamp(40px, 5vw, 50px);
   font-weight: 700;
   line-height: 1.4;
@@ -375,12 +375,12 @@
   padding: 0;
 }
 .blog-toc-list ol {
-  border-left: 1px solid var(--bd2);
+  border-left: 2px solid var(--bd2);
 }
 .blog-toc-list a {
   display: block;
-  margin-left: -1px;
-  border-left: 2px solid transparent;
+  margin-left: -2px;
+  border-left: 3px solid transparent;
   padding: 5px 4px 5px 14px;
   color: var(--dim);
   font-size: 14px;
@@ -466,9 +466,9 @@
   font-weight: 700;
 }
 .blog-prose h2 {
-  font-family: "Shippori Mincho", "Noto Serif TC", serif;
+  font-family: var(--font-sans);
   font-size: 40px;
-  border-bottom: 2px solid color-mix(in srgb, var(--blue) 55%, transparent);
+  border-bottom: 3px solid color-mix(in srgb, var(--blue) 55%, transparent);
   padding-bottom: 10px;
 }
 .blog-prose h2::before {
@@ -480,7 +480,7 @@
 }
 .blog-prose h3 {
   font-size: 28px;
-  border-bottom: 1px solid color-mix(in srgb, var(--blue) 55%, transparent);
+  border-bottom: 2px solid color-mix(in srgb, var(--blue) 55%, transparent);
   padding-bottom: 6px;
 }
 .blog-prose h4 {
@@ -549,7 +549,7 @@
 .blog-code-block {
   position: relative;
   max-width: 100%;
-  border: 1px solid var(--bd);
+  border: 2px solid var(--bd);
   background: var(--inset);
 }
 .blog-code-head {
@@ -559,7 +559,7 @@
   gap: 12px;
   min-height: 38px;
   padding-left: 16px;
-  border-bottom: 1px solid var(--bd);
+  border-bottom: 2px solid var(--bd);
   background: var(--panel);
 }
 .blog-code-lang {
@@ -572,7 +572,7 @@
 .blog-code-copy {
   align-self: stretch;
   border: 0;
-  border-left: 1px solid var(--bd);
+  border-left: 2px solid var(--bd);
   background: transparent;
   color: var(--dim);
   padding: 0 16px;
@@ -598,7 +598,7 @@
 .blog-code-lines {
   flex: none;
   padding: 16px 12px 16px 14px;
-  border-right: 1px solid var(--bd);
+  border-right: 2px solid var(--bd);
   color: var(--mute);
   font-family: "JetBrains Mono", monospace;
   font-size: 0.85em;
@@ -627,7 +627,7 @@
   width: 100%;
   padding: 10px;
   border: 0;
-  border-top: 1px solid var(--bd);
+  border-top: 2px solid var(--bd);
   background: var(--panel);
   color: var(--blue);
   cursor: pointer;
@@ -710,7 +710,7 @@
 .blog-prose th,
 .blog-prose td {
   padding: 10px 14px;
-  border: 1px solid var(--bd2);
+  border: 2px solid var(--bd2);
   text-align: left;
 }
 .blog-prose th {
@@ -719,7 +719,7 @@
 }
 .blog-prose hr {
   border: 0;
-  border-top: 1px solid var(--bd2);
+  border-top: 2px solid var(--bd2);
   margin: 32px 0;
 }
 .blog-prose .contains-task-list {
@@ -804,7 +804,7 @@
   flex: none;
   width: 44px;
   height: 44px;
-  border: 1px solid #ffffff40;
+  border: 2px solid #ffffff40;
   color: #fff;
   background: #ffffff12;
   cursor: pointer;
@@ -823,7 +823,7 @@
   display: flex;
   justify-content: space-between;
   gap: 24px;
-  border-top: 1px solid var(--bd2);
+  border-top: 2px solid var(--bd2);
   margin-top: 48px;
   padding-top: 24px;
 }
@@ -862,7 +862,7 @@
   color: var(--dim);
   font-size: 10px;
   padding: 1px 5px;
-  border: 1px solid var(--bd2);
+  border: 2px solid var(--bd2);
 }
 .guestbook-history-body {
   font-size: 14px;
@@ -918,15 +918,19 @@
     scroll-margin-top: 150px;
   }
 
+  /* Floats under the capsule header, in the same rounded style; hidden, it
+     tucks fully up behind the header. */
   .blog-bar {
     display: block;
     position: fixed;
-    left: 0;
-    right: 0;
+    left: 10px;
+    right: 10px;
     z-index: 48;
+    overflow: hidden;
+    border-radius: var(--r-lg);
     background: var(--panel2);
-    border-bottom: 1px solid var(--bd2);
-    transform: translateY(-100%);
+    box-shadow: 0 10px 28px rgb(0 0 0 / 28%);
+    transform: translateY(calc(-100% - 80px));
     visibility: hidden;
   }
   .blog-bar.is-visible {
@@ -947,7 +951,7 @@
     align-items: center;
     gap: 6px;
     padding: 0 16px;
-    border-right: 1px solid var(--bd2);
+    border-right: 2px solid var(--bd2);
     color: var(--blue);
     font-size: 13px;
     text-decoration: none;
@@ -1016,11 +1020,11 @@
     counter-reset: blog-toc;
   }
   .blog-bar.is-open .blog-bar-list {
-    border-top: 1px solid var(--bd2);
+    border-top: 2px solid var(--bd2);
   }
   .blog-bar-list a {
     padding: 12px 20px;
-    border-bottom: 1px solid var(--bd);
+    border-bottom: 2px solid var(--bd);
   }
   .blog-bar-list a::before {
     flex: none;
@@ -1060,7 +1064,7 @@
     z-index: 47;
     transform: translateY(-50%);
     max-width: calc(100vw - 48px);
-    border: 1px solid var(--bd2);
+    border: 2px solid var(--bd2);
     border-right: 0;
     border-radius: 10px 0 0 10px;
     background: color-mix(in srgb, var(--panel) 88%, transparent);
@@ -1220,7 +1224,7 @@
     left: 0;
     right: 0;
     top: 8px;
-    height: 1px;
+    height: 2px;
     background: var(--bd2);
   }
   .writing-timeline-months > li {
@@ -1458,7 +1462,7 @@
 .blog-untranslated {
   margin: 16px 0 0;
   padding: 12px 16px;
-  border: 1px solid var(--bd2);
+  border: 2px solid var(--bd2);
   background: var(--inset);
   color: var(--dim);
   font-size: 13px;
@@ -1466,4 +1470,202 @@
 }
 .blog-untranslated a {
   color: var(--blue);
+}
+
+/* ===========================================================================
+   Shape and motion for the writing pages (see the matching section at the end
+   of globals.css for the tokens and the reasoning).
+   =========================================================================== */
+.writing-filters,
+.writing-post-card {
+  border-radius: var(--r-xl);
+}
+.writing-post-card {
+  position: relative;
+}
+.writing-month-button {
+  border-radius: var(--r-sm);
+}
+.writing-card-tags > span,
+.writing-card-tags > a,
+.writing-tag-list button,
+.writing-clear {
+  border-radius: var(--r-pill);
+}
+.writing-card-tags > span,
+.writing-card-tags > a {
+  padding-inline: 9px;
+}
+/* Buttons carry no outline (see globals.css); the outline-only ones get a
+   fill, and the code-block copy button loses its divider. */
+.writing-tag-list button,
+.writing-clear,
+.blog-image-dialog-head button {
+  border: 0;
+}
+.writing-clear {
+  background: color-mix(in srgb, var(--tx) 8%, transparent);
+}
+.writing-tag-list button[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--blue) 22%, transparent);
+}
+.blog-code-copy {
+  border-left: 0;
+}
+.blog-bar-back {
+  border-right: 0;
+}
+/* No outlines around shapes either (see globals.css). */
+.blog-code-block,
+.blog-untranslated,
+.guestbook-history-badge,
+.blog-rail {
+  border: 0;
+}
+.blog-bar {
+  border-bottom: 0;
+}
+.guestbook-history-badge {
+  border-radius: var(--r-pill);
+  background: var(--inset);
+}
+/* Room for the arrow notch in the card's bottom-right corner. */
+.writing-post-card .writing-card-tags {
+  padding-right: 44px;
+}
+
+/* The date line rises into the cover as a tab, the way emtech's hero title
+   bites into its artwork: a rounded top-right corner, and concave joins where
+   it meets the cover's bottom edge and the card's left edge. */
+.writing-post-cover-frame + .writing-post-card-body .writing-post-meta {
+  --tab-r: var(--r-md);
+  position: relative;
+  width: fit-content;
+  max-width: calc(100% - 32px);
+  margin: -44px 0 0 -24px;
+  padding: 14px 20px 8px 24px;
+  background: var(--panel);
+  border-top-right-radius: var(--r-lg);
+}
+.writing-post-cover-frame + .writing-post-card-body .writing-post-meta::before,
+.writing-post-cover-frame + .writing-post-card-body .writing-post-meta::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  width: var(--tab-r);
+  height: var(--tab-r);
+  background: radial-gradient(
+    circle at 100% 0,
+    transparent calc(var(--tab-r) - 0.5px),
+    var(--panel) var(--tab-r)
+  );
+  pointer-events: none;
+}
+.writing-post-cover-frame + .writing-post-card-body .writing-post-meta::before {
+  left: 0;
+  bottom: 100%;
+}
+.writing-post-cover-frame + .writing-post-card-body .writing-post-meta::after {
+  left: 100%;
+}
+@media (max-width: 960px) {
+  .writing-post-cover-frame + .writing-post-card-body .writing-post-meta {
+    margin: -40px 0 0 -18px;
+    padding-left: 18px;
+  }
+}
+
+.blog-article-cover-frame,
+.blog-code-block {
+  border-radius: var(--r-lg);
+  overflow: hidden;
+}
+.blog-prose blockquote,
+.blog-table-scroll,
+.blog-image-open,
+.blog-linked-image:not(.blog-linked-avatar) img,
+.blog-untranslated {
+  border-radius: var(--r-md);
+}
+.blog-prose :not(pre) > code {
+  border-radius: var(--r-xs);
+}
+.guestbook-history-body pre {
+  border-radius: var(--r-sm);
+}
+@media (max-width: 960px) {
+  .blog-rail {
+    border-radius: var(--r-md) 0 0 var(--r-md);
+  }
+}
+@supports (corner-shape: squircle) {
+  .writing-filters,
+  .writing-post-card,
+  .blog-article-cover-frame,
+  .blog-code-block {
+    corner-shape: squircle;
+  }
+}
+
+/* Links draw their underline from the left on hover and retract to the right
+   on leave (emtech's post links); a faint rule keeps them recognisable. */
+.blog-prose :not(h2, h3, h4, h5, h6) > a:not(.blog-linked-image) {
+  text-decoration: none;
+  background:
+    linear-gradient(currentColor, currentColor) 100% 100% / 0 1px no-repeat,
+    linear-gradient(
+        color-mix(in srgb, currentColor 35%, transparent),
+        color-mix(in srgb, currentColor 35%, transparent)
+      )
+      0 100% / 100% 1px no-repeat;
+  padding-bottom: 2px;
+}
+.blog-prose :not(h2, h3, h4, h5, h6) > a:not(.blog-linked-image):hover {
+  background-position:
+    0 100%,
+    0 100%;
+  background-size:
+    100% 1px,
+    100% 1px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .blog-prose :not(h2, h3, h4, h5, h6) > a:not(.blog-linked-image) {
+    transition:
+      background-size 0.3s ease,
+      color 0.3s ease;
+  }
+  .writing-post-card {
+    transition:
+      border-radius 0.5s var(--spring),
+      scale 0.2s ease;
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  /* No outline ring: it would trace the full rectangle around the notch. */
+  .writing-post-card:hover {
+    border-radius: var(--r-xl) var(--r-sm) var(--r-xl) var(--r-sm);
+    box-shadow: none;
+  }
+  .writing-post-card:active {
+    scale: 0.98;
+  }
+  .writing-post-card h2 {
+    transition: color 0.3s ease;
+  }
+  .writing-post-card:hover h2 {
+    color: var(--blue);
+  }
+  .writing-card-tags > a,
+  .writing-tag-list button {
+    transition:
+      background 0.3s ease,
+      color 0.3s ease,
+      border-color 0.3s ease;
+  }
+  .writing-card-tags > a:hover,
+  .writing-tag-list button:not([aria-pressed="true"]):hover {
+    background: var(--blue);
+    border-color: var(--blue);
+    color: var(--bg);
+  }
 }

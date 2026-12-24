@@ -124,7 +124,7 @@ button {
   padding: 10px 16px;
   background: var(--panel2);
   color: var(--tx);
-  border: 1px solid var(--bd);
+  border: 2px solid var(--bd);
   font-family: "JetBrains Mono", monospace;
   font-size: 13px;
   transform: translateY(-120%);
@@ -166,6 +166,19 @@ svg {
    [data-theme] before first paint — no dark→light flash. The .root wrapper only
    consumes the inherited tokens for its background/sizing. */
 :root {
+  /* Type, after emtech: one sans family everywhere (headings in its bold),
+     a monospace for code and data. */
+  --font-sans: "LINE Seed TW", "Noto Sans TC", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+  /* Corner scale, after emtech's 1.875rem cards. Nested surfaces follow the
+     concentric rule — inner radius = outer radius − the padding between them —
+     floored at --r-sm so small paddings never produce sharp corners. */
+  --r-xl: 30px;
+  --r-lg: 20px;
+  --r-md: 14px;
+  --r-sm: 10px;
+  --r-xs: 6px;
+  --r-pill: 999px;
   --layout-gutter: 20px;
   --layout-max-width: 1180px;
   --layout-compact-max-width: calc(54rem + 2 * var(--layout-gutter));
@@ -209,7 +222,7 @@ svg {
     color 0.35s ease;
 }/* ---- Fonts shorthand ---- */
 .serif {
-  font-family: "Shippori Mincho", "Noto Serif TC", serif;
+  font-family: var(--font-sans);
 }
 .mono {
   font-family: "JetBrains Mono", monospace;
@@ -318,7 +331,7 @@ body.shake-67 {
   z-index: 10000;
   padding: 10px 20px;
   border-radius: 999px;
-  border: 1px solid var(--bd2);
+  border: 2px solid var(--bd2);
   background: var(--panel);
   color: var(--tx);
   font-family: "JetBrains Mono", monospace;
@@ -449,6 +462,7 @@ html[data-vt="forward"]::view-transition-new(root) {
   background-position: center;
   background-repeat: no-repeat;
   background-size: cover;
+  border-radius: var(--r-lg);
   box-shadow: 0 18px 48px var(--shadow);
   pointer-events: none;
 }
@@ -901,7 +915,7 @@ body.site-revealed .header {
   display: inline-flex;
   align-items: baseline;
   gap: 14px;
-  font-family: "Shippori Mincho", "Noto Serif TC", serif;
+  font-family: var(--font-sans);
   font-size: clamp(28px, 9vw, 44px);
   color: var(--tx);
   opacity: 0;
@@ -1018,7 +1032,7 @@ body.site-revealed .header {
   width: 42px;
   height: 42px;
   border-radius: 50%;
-  border: 1px solid var(--bd2);
+  border: 2px solid var(--bd2);
   background: var(--inset);
   color: var(--tx);
   font-size: 16px;
@@ -1043,9 +1057,9 @@ body.site-revealed .header {
 .cmdk-input {
   background: transparent;
   border: none;
-  border-bottom: 2px solid var(--bd2);
+  border-bottom: 3px solid var(--bd2);
   padding: 12px 4px 16px;
-  font-family: "Shippori Mincho", "Noto Serif TC", serif;
+  font-family: var(--font-sans);
   font-size: clamp(24px, 5vw, 34px);
   color: var(--tx);
   width: 100%;
@@ -1103,7 +1117,7 @@ body.site-revealed .header {
   padding: 10px 12px;
   background: transparent;
   border: none;
-  border-left: 2px solid transparent;
+  border-left: 3px solid transparent;
   color: var(--tx);
   cursor: pointer;
   font-family: "LINE Seed TW", "Noto Sans TC", sans-serif;
@@ -1117,7 +1131,7 @@ body.site-revealed .header {
   border-left-color: var(--purple);
 }
 .cmdk-item-title {
-  font-family: "Shippori Mincho", "Noto Serif TC", serif;
+  font-family: var(--font-sans);
   font-size: 17px;
   color: var(--tx);
   flex: none;
@@ -1234,7 +1248,7 @@ body.site-revealed .header {
   background: var(--panel);
 }
 .proj-modal-title {
-  font-family: "Shippori Mincho", "Noto Serif TC", serif;
+  font-family: var(--font-sans);
   font-size: 28px;
   color: var(--tx);
   margin-top: 4px;
@@ -1256,7 +1270,7 @@ body.site-revealed .header {
   width: 38px;
   height: 38px;
   border-radius: 50%;
-  border: 1px solid var(--bd2);
+  border: 2px solid var(--bd2);
   background: var(--inset);
   color: var(--tx);
   font-size: 14px;
@@ -1316,7 +1330,7 @@ body.site-revealed .header {
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  border: 1px solid var(--bd2);
+  border: 2px solid var(--bd2);
   background: var(--panel2);
   color: var(--dim);
   font-size: 16px;
@@ -1419,7 +1433,7 @@ body.site-revealed .header {
   width: 38px;
   height: 38px;
   border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  border: 2px solid rgba(255, 255, 255, 0.2);
   background: rgba(10, 11, 14, 0.55);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
@@ -1480,7 +1494,7 @@ body.site-revealed .header {
   width: 148px;
   aspect-ratio: 2 / 3;
   object-fit: cover;
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  border: 2px solid rgba(255, 255, 255, 0.18);
   box-shadow: 0 18px 32px rgba(0, 0, 0, 0.5);
   flex: none;
   background: var(--inset);
@@ -1491,7 +1505,7 @@ body.site-revealed .header {
   padding-bottom: 4px;
 }
 .like-modal-title {
-  font-family: "Shippori Mincho", "Noto Serif TC", serif;
+  font-family: var(--font-sans);
   font-size: 30px;
   color: var(--tx);
   margin: 0 0 10px;
@@ -1589,7 +1603,7 @@ body.site-revealed .header {
   border-radius: 2px;
 }
 .like-modal-note-title {
-  font-family: "Shippori Mincho", "Noto Serif TC", serif;
+  font-family: var(--font-sans);
   font-size: 14px;
   color: var(--dim);
   margin: 0 0 12px;
@@ -1646,7 +1660,7 @@ body.site-revealed .header {
   width: 54px;
   height: 54px;
   border-radius: 50%;
-  border: 1px solid var(--bd2);
+  border: 2px solid var(--bd2);
   background: var(--inset);
   color: var(--tx);
   display: flex;
@@ -2027,13 +2041,13 @@ body.site-revealed .header {
   flex-wrap: wrap;
 }
 .name {
-  font-family: "Shippori Mincho", "Noto Serif TC", serif;
+  font-family: var(--font-sans);
   font-size: 31px;
   font-weight: 700;
   color: var(--tx);
 }
 .alias {
-  font-family: "Shippori Mincho", "Noto Serif TC", serif;
+  font-family: var(--font-sans);
   font-size: 17px;
   color: var(--dim);
 }
@@ -2044,7 +2058,7 @@ body.site-revealed .header {
   margin-top: 6px;
 }
 .divider {
-  height: 1px;
+  height: 2px;
   background: var(--bd);
   margin: 18px 0;
 }
@@ -2231,7 +2245,7 @@ body.site-revealed .header {
 .btn-ghost {
   background: transparent;
   color: var(--tx);
-  border: 1px solid var(--bd2);
+  border: 2px solid var(--bd2);
 }
 .btn-ghost:hover {
   background: var(--inset);
@@ -2332,7 +2346,7 @@ body.site-revealed .header {
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  border: 1px solid var(--bd2);
+  border: 2px solid var(--bd2);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2367,7 +2381,7 @@ body.site-revealed .header {
   z-index: 1;
 }
 .quote-text {
-  font-family: "LXGWHeartSerif", "Shippori Mincho", "Noto Serif TC", serif;
+  font-family: "LXGWHeartSerif", var(--font-sans);
   font-size: 40px;
   line-height: 1.5;
   color: var(--tx);
@@ -2489,7 +2503,7 @@ body.site-revealed .header {
 }
 .impressions-heading h2 {
   margin: 0;
-  font-family: "Shippori Mincho", "Noto Serif TC", serif;
+  font-family: var(--font-sans);
   font-size: 27px;
   font-weight: 700;
 }
@@ -2530,7 +2544,7 @@ body.site-revealed .header {
   top: calc(100% + 4px);
   left: 50%;
   padding: 2px 6px;
-  border: 1px solid var(--bd2);
+  border: 2px solid var(--bd2);
   border-radius: 4px;
   background: var(--panel);
   color: var(--tx);
@@ -2574,7 +2588,7 @@ body.site-revealed .header {
   min-width: 0;
   width: 100%;
   padding: 11px 16px;
-  border: 1px solid var(--bd2);
+  border: 2px solid var(--bd2);
   border-radius: 999px;
   background: var(--inset);
   color: var(--tx);
@@ -2826,7 +2840,7 @@ body.site-revealed .header {
   color: var(--mute);
 }
 .card-title-lg {
-  font-family: "Shippori Mincho", "Noto Serif TC", serif;
+  font-family: var(--font-sans);
   font-size: 40px;
   font-weight: 700;
   line-height: 1.25;
@@ -2840,7 +2854,7 @@ body.site-revealed .header {
   width: 54px;
   height: 54px;
   border-radius: 50%;
-  border: 1px solid var(--bd2);
+  border: 2px solid var(--bd2);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2895,7 +2909,7 @@ body.site-revealed .header {
   padding: 22px 24px;
 }
 .card-title-md {
-  font-family: "Shippori Mincho", "Noto Serif TC", serif;
+  font-family: var(--font-sans);
   font-size: 30px;
   font-weight: 700;
   line-height: 1.25;
@@ -2956,7 +2970,7 @@ body.site-revealed .header {
 .nav-card-title {
   position: relative;
   display: inline-block;
-  font-family: "Shippori Mincho", "Noto Serif TC", serif;
+  font-family: var(--font-sans);
   font-size: 26px;
   font-weight: 700;
   color: var(--tx);
@@ -3170,7 +3184,7 @@ body.site-revealed .header {
   height: 12px;
 }
 .dc-act-title {
-  font-family: "Shippori Mincho", "Noto Serif TC", serif;
+  font-family: var(--font-sans);
   font-size: 14px;
   font-weight: 700;
   color: var(--tx);
@@ -3253,7 +3267,7 @@ body.site-revealed .header {
   max-width: min(430px, calc(100vw - 28px));
   padding: 8px 16px 8px 8px;
   background: var(--panel);
-  border: 1px solid var(--bd);
+  border: 2px solid var(--bd);
   border-radius: 999px;
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
   backdrop-filter: blur(14px);
@@ -3371,7 +3385,7 @@ body.site-revealed .header {
   background: color-mix(in srgb, var(--tx) 16%, transparent);
 }
 .page-title {
-  font-family: "Shippori Mincho", "Noto Serif TC", serif;
+  font-family: var(--font-sans);
   font-size: 34px;
   font-weight: 700;
   color: var(--tx);
@@ -3405,7 +3419,7 @@ body.site-revealed .header {
   color: var(--mute);
 }
 .notfound-code {
-  font-family: "Shippori Mincho", "Noto Serif TC", serif;
+  font-family: var(--font-sans);
   font-size: 128px;
   font-weight: 700;
   color: var(--tx);
@@ -3448,7 +3462,7 @@ body.site-revealed .header {
   box-shadow: none;
 }
 .about-lead {
-  font-family: "Shippori Mincho", "Noto Serif TC", serif;
+  font-family: var(--font-sans);
   font-size: 24px;
   color: var(--tx);
   font-weight: 600;
@@ -3482,7 +3496,7 @@ body.site-revealed .header {
   letter-spacing: 0.1em;
 }
 .stat-v {
-  font-family: "Shippori Mincho", "Noto Serif TC", serif;
+  font-family: var(--font-sans);
   font-size: 18px;
   color: var(--tx);
   margin-top: 5px;
@@ -3530,7 +3544,7 @@ body.site-revealed .header {
 }
 .about-side-quote {
   margin-top: 8px;
-  font-family: "Shippori Mincho", "Noto Serif TC", serif;
+  font-family: var(--font-sans);
   font-size: 19px;
   line-height: 1.7;
   color: var(--tx);
@@ -3558,7 +3572,7 @@ body.site-revealed .header {
   width: 42px;
   height: 42px;
   border-radius: 50%;
-  border: 1px solid var(--bd2);
+  border: 2px solid var(--bd2);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -3604,7 +3618,7 @@ body.site-revealed .header {
   position: relative;
   z-index: 1;
   margin-top: 6px;
-  font-family: "Shippori Mincho", "Noto Serif TC", serif;
+  font-family: var(--font-sans);
   font-size: 26px;
   font-weight: 700;
   color: var(--tx);
@@ -3689,7 +3703,7 @@ body.site-revealed .header {
   gap: 12px;
   margin-bottom: 16px;
   padding-bottom: 10px;
-  border-bottom: 1px solid var(--bd);
+  border-bottom: 2px solid var(--bd);
 }
 .like-cat-head-text {
   display: flex;
@@ -3702,7 +3716,7 @@ body.site-revealed .header {
   letter-spacing: 0.05em;
   color: var(--dim);
   background: var(--inset);
-  border: 1px solid var(--bd);
+  border: 2px solid var(--bd);
   padding: 6px 12px;
   cursor: pointer;
   flex: none;
@@ -3725,7 +3739,7 @@ body.site-revealed .header {
   color: var(--mute);
 }
 .like-cat-title {
-  font-family: "Shippori Mincho", "Noto Serif TC", serif;
+  font-family: var(--font-sans);
   font-size: 22px;
   font-weight: 700;
   color: var(--tx);
@@ -3908,7 +3922,7 @@ body.site-revealed .header {
   gap: 8px;
 }
 .like-title {
-  font-family: "Shippori Mincho", "Noto Serif TC", serif;
+  font-family: var(--font-sans);
   font-size: 19px;
   line-height: 1.35;
   color: var(--tx);
@@ -4100,7 +4114,7 @@ body.site-revealed .header {
 .chapter-navigation {
   margin-top: 48px;
   padding-top: 24px;
-  border-top: 1px solid var(--bd2);
+  border-top: 2px solid var(--bd2);
 }
 .chapter-links {
   display: flex;
@@ -4127,7 +4141,7 @@ body.site-revealed .header {
   color: var(--dim);
 }
 .chapter-link strong {
-  font-family: "Shippori Mincho", "Noto Serif TC", serif;
+  font-family: var(--font-sans);
   font-size: clamp(16px, 2vw, 21px);
   font-weight: 500;
 }
@@ -4155,7 +4169,7 @@ body.site-revealed .header {
   align-items: center;
   gap: 8px;
   margin: 0 0 28px;
-  border-bottom: 1px solid var(--bd2);
+  border-bottom: 2px solid var(--bd2);
   padding-bottom: 14px;
 }
 .project-tabs > button {
@@ -4231,7 +4245,7 @@ body.site-revealed .header {
   color: var(--dim);
 }
 .proj-title {
-  font-family: "Shippori Mincho", "Noto Serif TC", serif;
+  font-family: var(--font-sans);
   font-size: 22px;
   color: var(--tx);
   margin: 0;
@@ -4436,7 +4450,7 @@ body.site-revealed .header {
 .project-gallery-close {
   display: grid;
   place-items: center;
-  border: 1px solid rgba(255, 255, 255, 0.25);
+  border: 2px solid rgba(255, 255, 255, 0.25);
   background: rgba(12, 15, 21, 0.8);
   color: #fff;
   cursor: pointer;
@@ -4806,7 +4820,7 @@ body.site-revealed .header {
   margin: 24px 0;
   padding: 20px;
   background: var(--inset);
-  border: 1px solid var(--bd);
+  border: 2px solid var(--bd);
   color: var(--tx);
   line-height: 1.7;
   white-space: pre;
@@ -4820,7 +4834,7 @@ body.site-revealed .header {
 }
 .project-markdown hr {
   border: 0;
-  border-top: 1px solid var(--bd2);
+  border-top: 2px solid var(--bd2);
   margin: 32px 0;
 }
 .project-markdown-table {
@@ -4837,7 +4851,7 @@ body.site-revealed .header {
 }
 .project-markdown th,
 .project-markdown td {
-  border: 1px solid var(--bd2);
+  border: 2px solid var(--bd2);
   padding: 10px 14px;
   text-align: left;
 }
@@ -4901,7 +4915,7 @@ body.site-revealed .header {
   display: block;
   aspect-ratio: 4 / 3;
   overflow: hidden;
-  border: 1px solid var(--bd);
+  border: 2px solid var(--bd);
   border-radius: 8px;
   background: var(--inset);
 }
@@ -4925,7 +4939,7 @@ body.site-revealed .header {
   box-shadow: none;
 }
 .blog-empty-title {
-  font-family: "Shippori Mincho", "Noto Serif TC", serif;
+  font-family: var(--font-sans);
   font-size: 30px;
   color: var(--tx);
 }
@@ -4989,7 +5003,7 @@ body.site-revealed .header {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: "Shippori Mincho", "Noto Serif TC", serif;
+  font-family: var(--font-sans);
   font-size: 20px;
   font-weight: 700;
   color: var(--dim);
@@ -4999,7 +5013,7 @@ body.site-revealed .header {
   min-width: 0;
 }
 .link-name {
-  font-family: "Shippori Mincho", "Noto Serif TC", serif;
+  font-family: var(--font-sans);
   font-size: 18px;
   font-weight: 700;
   color: var(--tx);
@@ -5068,7 +5082,7 @@ body.site-revealed .header {
   padding: 2px 8px;
 }
 .thought-text {
-  font-family: "Shippori Mincho", "Noto Serif TC", serif;
+  font-family: var(--font-sans);
   font-size: 17px;
   color: var(--tx);
   line-height: 1.9;
@@ -5088,7 +5102,7 @@ body.site-revealed .header {
   background: var(--inset);
   border-radius: 8px;
   margin-top: 12px;
-  border: 1px solid var(--bd);
+  border: 2px solid var(--bd);
 }
 
 /* 「顯示更多」：跟 .thought-item 同一張卡片語彙，滿寬、置中，hover 位移方向
@@ -5155,7 +5169,7 @@ body.site-revealed .header {
    三欄身分輸入（label 貼在 input 左邊），中間是無框編輯區，底部是字數／登入／
    送出的工具列；panel 之外再接留言數＋排序列與留言卡。 */
 .guestbook-title {
-  font-family: "Shippori Mincho", "Noto Serif TC", serif;
+  font-family: var(--font-sans);
   font-size: 22px;
   font-weight: 700;
   color: var(--tx);
@@ -5167,7 +5181,7 @@ body.site-revealed .header {
 
 /* ---- 輸入面板 ---- */
 .guestbook-panel {
-  border: 1px solid var(--bd);
+  border: 2px solid var(--bd);
   background: var(--panel);
   display: flex;
   flex-direction: column;
@@ -5176,7 +5190,7 @@ body.site-revealed .header {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   background: var(--inset);
-  border-bottom: 1px solid var(--bd);
+  border-bottom: 2px solid var(--bd);
 }
 .guestbook-field {
   display: flex;
@@ -5184,7 +5198,7 @@ body.site-revealed .header {
   min-width: 0;
 }
 .guestbook-field + .guestbook-field {
-  border-left: 1px solid var(--bd);
+  border-left: 2px solid var(--bd);
 }
 .guestbook-field label {
   flex: none;
@@ -5228,7 +5242,7 @@ body.site-revealed .header {
   align-items: center;
   gap: 10px;
   padding: 10px 12px;
-  border-top: 1px solid var(--bd);
+  border-top: 2px solid var(--bd);
 }
 .guestbook-counter {
   margin-right: auto;
@@ -5242,7 +5256,7 @@ body.site-revealed .header {
   align-items: center;
   gap: 7px;
   background: none;
-  border: 1px solid var(--bd2);
+  border: 2px solid var(--bd2);
   color: var(--dim);
   font-family: "LINE Seed TW", "Noto Sans TC", sans-serif;
   font-size: 13px;
@@ -5290,7 +5304,7 @@ body.site-revealed .header {
   gap: 10px;
   padding: 10px 12px;
   background: var(--inset);
-  border-bottom: 1px solid var(--bd);
+  border-bottom: 2px solid var(--bd);
   font-size: 13px;
   color: var(--dim);
 }
@@ -5367,7 +5381,7 @@ body.site-revealed .header {
   display: flex;
   gap: 14px;
   padding: 18px 0;
-  border-bottom: 1px dashed var(--bd);
+  border-bottom: 2px dashed var(--bd);
 }
 .guestbook-item:last-child {
   border-bottom: none;
@@ -5472,7 +5486,7 @@ a.guestbook-nick:hover {
 .guestbook-replies {
   margin: 12px 0 0 12px;
   padding-left: 12px;
-  border-left: 2px solid var(--bd);
+  border-left: 3px solid var(--bd);
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -5502,7 +5516,7 @@ a.guestbook-nick:hover {
 /* 回覆表單：插在被回覆的那一則底下 */
 .guestbook-reply-form {
   margin-top: 12px;
-  border: 1px solid var(--bd);
+  border: 2px solid var(--bd);
   background: var(--panel);
   display: flex;
   flex-direction: column;
@@ -5515,7 +5529,7 @@ a.guestbook-nick:hover {
   padding: 10px 12px;
   font-size: 13px;
   color: var(--dim);
-  border-bottom: 1px solid var(--bd);
+  border-bottom: 2px solid var(--bd);
   background: var(--inset);
 }
 .guestbook-reply-form-title strong {
@@ -5531,7 +5545,7 @@ a.guestbook-nick:hover {
   }
   .guestbook-field + .guestbook-field {
     border-left: none;
-    border-top: 1px solid var(--bd);
+    border-top: 2px solid var(--bd);
   }
   .guestbook-reply-form .guestbook-fields {
     grid-template-columns: 1fr;
@@ -5546,7 +5560,7 @@ a.guestbook-nick:hover {
   text-align: center;
 }
 .offline-title {
-  font-family: "Shippori Mincho", "Noto Serif TC", serif;
+  font-family: var(--font-sans);
   font-size: 34px;
   font-weight: 700;
   color: var(--tx);
@@ -5563,7 +5577,7 @@ a.guestbook-nick:hover {
   margin-top: 24px;
   padding: 20px 24px;
   background: var(--panel);
-  border: 1px solid var(--bd);
+  border: 2px solid var(--bd);
 }
 .api-endpoint-head {
   display: flex;
@@ -5613,13 +5627,13 @@ a.guestbook-nick:hover {
   margin-top: clamp(36px, 6vw, 64px);
 }
 .exp-group h2 {
-  font-family: "Shippori Mincho", "Noto Serif TC", serif;
+  font-family: var(--font-sans);
   font-size: clamp(24px, 4vw, 32px);
   font-weight: 600;
   color: var(--tx);
   margin: 0;
   padding-bottom: 12px;
-  border-bottom: 1px solid var(--bd2);
+  border-bottom: 2px solid var(--bd2);
 }
 .exp-entries {
   list-style: none;
@@ -5633,7 +5647,7 @@ a.guestbook-nick:hover {
   row-gap: 3px;
   align-items: baseline;
   padding: 14px 0;
-  border-bottom: 1px solid var(--bd);
+  border-bottom: 2px solid var(--bd);
 }
 .exp-period {
   font-family: "JetBrains Mono", monospace;
@@ -5703,7 +5717,7 @@ a.guestbook-nick:hover {
    =========================================================================== */
 .footer {
   margin-top: 44px;
-  border-top: 1px solid var(--bd);
+  border-top: 2px solid var(--bd);
   background: var(--panel2);
   overflow: hidden;
 }
@@ -5717,7 +5731,7 @@ a.guestbook-nick:hover {
   display: flex;
   gap: 36px;
   padding-right: 36px;
-  font-family: "Shippori Mincho", "Noto Serif TC", serif;
+  font-family: var(--font-sans);
   font-size: 20px;
   color: var(--dim);
   white-space: nowrap;
@@ -5749,7 +5763,7 @@ a.guestbook-nick:hover {
 }
 .footer-tagline {
   margin: 0;
-  font-family: "Shippori Mincho", "Noto Serif TC", serif;
+  font-family: var(--font-sans);
   font-size: 15px;
   line-height: 1.7;
   color: var(--dim);
@@ -5792,7 +5806,7 @@ a.guestbook-nick:hover {
   transform: translateX(3px);
 }
 .footer-divider {
-  height: 1px;
+  height: 2px;
   margin: 30px 0 22px;
   background: var(--bd);
 }
@@ -5804,7 +5818,7 @@ a.guestbook-nick:hover {
 .footer-si {
   width: 40px;
   height: 40px;
-  border: 1px solid var(--bd2);
+  border: 2px solid var(--bd2);
   background: var(--inset);
   color: var(--tx);
   display: inline-flex;
@@ -6305,4 +6319,493 @@ a.guestbook-nick:hover {
 }
 .nav-card-title {
   font-size: clamp(10px, calc(100cqw / 5.9), 26px);
+}
+
+/* ===========================================================================
+   Shape, type and motion — after emtech (emtech.cc)
+   Kept together at the end so every corner, heading weight and hover effect
+   is decided in one place and wins over the component rules above.
+   =========================================================================== */
+
+/* ---- Type: LINE Seed TW only ships 400 and 700 here; titles that the old
+   Mincho stack drew at 500/600 (or default) are pinned to the bold. ---- */
+.nav-overlay-link,
+.cmdk-item-title,
+.proj-modal-title,
+.like-modal-title,
+.like-modal-note-title,
+.about-lead,
+.stat-v,
+.like-title,
+.chapter-link strong,
+.proj-title,
+.blog-empty-title,
+.exp-group h2 {
+  font-weight: 700;
+}
+
+/* ---- Corner tokens ----
+   --r-join is the small corner where two tiles of one composition face each
+   other across a gutter; the big corners only appear on the outside. */
+/* Corner values after thjcc.org: a strong contrast between 50px outer
+   corners and 14px joins. Shapes carry no outlines. */
+:root {
+  --r-xl: 50px;
+  --r-lg: 28px;
+  --r-join: 14px;
+
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@media (max-width: 760px) {
+  :root {
+    --r-xl: 36px;
+    --r-lg: 22px;
+  }
+}
+
+/* Standalone surfaces: one big radius all round. */
+.card,
+.profile-card,
+.mini-card,
+.like-card:not(.like-card--circle),
+.proj-card,
+.link-card,
+.thought-item,
+.guestbook-panel,
+.blog-empty,
+.project-detail-sidebar,
+.api-endpoint,
+.proj-modal,
+.like-modal {
+  border-radius: var(--r-xl);
+}
+.guestbook-panel,
+.project-detail-sidebar,
+.api-endpoint {
+  overflow: hidden;
+}
+
+/* Concentric insets: outer radius minus the padding around them. */
+.field,
+.roles,
+.badges,
+.dc-act {
+  border-radius: max(var(--r-sm), calc(var(--r-xl) - 22px));
+}
+.stat {
+  border-radius: max(var(--r-sm), calc(var(--r-xl) - 30px));
+}
+.proj-cover-wrap {
+  border-radius: max(var(--r-sm), calc(var(--r-xl) - 22px));
+}
+
+/* Media and nested blocks. */
+.project-gallery-stage,
+.like-modal-note,
+.thought-img,
+.project-markdown pre,
+.project-markdown blockquote,
+.cmdk-item {
+  border-radius: var(--r-md);
+}
+.project-gallery-stage {
+  overflow: hidden;
+}
+.quote-tech-item,
+.like-modal-cover,
+.like-modal-stat,
+.project-gallery-thumb,
+.exp-detail-gallery-item,
+.api-curl,
+.skip-link,
+.footer-si {
+  border-radius: var(--r-sm);
+}
+.project-markdown :not(pre) > code {
+  border-radius: var(--r-xs);
+}
+
+/* Controls are pills. */
+.likes-search,
+.like-expand-btn,
+.likes-tag-chip,
+.like-modal-tag,
+.thoughts-more,
+.project-tabs > button,
+.guestbook-btn,
+.impressions-count {
+  border-radius: var(--r-pill);
+}
+.project-search-clear {
+  border-radius: 50%;
+}
+
+/* ---- Buttons carry no outline: they read through their fill alone. Those
+   that used to be just an outline get a soft fill, and hovers that only
+   recoloured the border now shift the fill instead. ---- */
+.btn-ghost,
+.social,
+.guestbook-btn,
+.like-modal-close,
+.proj-modal-close,
+.proj-modal-scroll-hint-arrow,
+#gravity-exit,
+.project-gallery-arrow,
+.project-gallery-expand,
+.project-gallery-close,
+.cmdk-close,
+.back-to-top,
+.footer-si,
+.like-expand-btn,
+.card-arrow-lg,
+.mini-arrow,
+.notch-arrow {
+  border: 0;
+}
+.btn-ghost,
+.social,
+.guestbook-btn {
+  background: color-mix(in srgb, var(--tx) 8%, transparent);
+}
+.btn-ghost:hover,
+.social:hover,
+.guestbook-btn:hover,
+.cmdk-close:hover,
+.back-to-top:hover,
+.proj-modal-close:hover,
+.like-expand-btn:hover {
+  background: color-mix(in srgb, var(--tx) 15%, transparent);
+}
+.card-arrow-lg,
+.mini-arrow,
+.notch-arrow {
+  background: color-mix(in srgb, var(--tx) 10%, var(--panel));
+}
+.card-likes:hover .card-arrow-lg,
+.mini-card:hover .mini-arrow,
+a:hover .notch-arrow {
+  background: var(--blue);
+  color: var(--bg);
+}
+/* ---- Shapes carry no outlines either: panels, media, inputs and floating
+   bars are told apart by fill and corners alone. Separator lines inside
+   content (section rules, table grids, list dividers) stay. ---- */
+.skip-link,
+.like-modal-cover,
+.impressions-count,
+.impressions-form input,
+.now-playing,
+.project-markdown pre,
+.exp-detail-gallery-item,
+.thought-img,
+.guestbook-panel,
+.guestbook-reply-form,
+.api-endpoint {
+  border: 0;
+}
+.footer {
+  border-top: 0;
+}
+/* Tags are small tickets (bevelled where corner-shape is supported). */
+.proj-tag,
+.thought-tag {
+  border-radius: var(--r-xs);
+}
+
+/* ---- Inverted corners: a notch bitten out of a card's corner, holding its
+   arrow. The notch paints the page colour with one rounded corner; its two
+   pseudo-elements fill the concave joins where it meets the card's edges, so
+   the card reads as one shape that curves around the button (emtech's hero
+   tab and about card). Default: bottom-right.
+
+   The notch is sized by its button and its corner is concentric with it
+   (button radius + padding), so when the button grows on hover the notch
+   and its curve grow with it and the gap around the button never changes.
+   --notch-grow is registered so that one animated length drives all three. */
+@property --notch-grow {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+.corner-notch {
+  --arrow-base: 42px;
+  --arrow: calc(var(--arrow-base) + var(--notch-grow));
+  --notch-r: var(--r-lg);
+  --notch-pad: 8px;
+  --notch-corner: calc(var(--arrow) / 2 + var(--notch-pad));
+  --notch-fill: radial-gradient(
+    circle at var(--notch-at, 0 0),
+    transparent calc(var(--notch-r) - 0.5px),
+    var(--bg) var(--notch-r)
+  );
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  padding: var(--notch-pad);
+  background: var(--bg);
+  border-top-left-radius: var(--notch-corner);
+  pointer-events: none;
+}
+.corner-notch:has(> .card-arrow-lg) {
+  --arrow-base: 54px;
+}
+.corner-notch::before,
+.corner-notch::after {
+  content: "";
+  position: absolute;
+  width: var(--notch-r);
+  height: var(--notch-r);
+  background: var(--notch-fill);
+}
+.corner-notch::before {
+  right: 0;
+  bottom: 100%;
+}
+.corner-notch::after {
+  right: 100%;
+  bottom: 0;
+}
+/* Top-right variant. */
+.corner-notch--top {
+  --notch-at: 0 100%;
+  top: 0;
+  bottom: auto;
+  border-radius: 0 0 0 var(--notch-corner);
+}
+.corner-notch--top::before {
+  top: 0;
+  bottom: auto;
+  right: 100%;
+}
+.corner-notch--top::after {
+  top: 100%;
+  bottom: auto;
+  right: 0;
+}
+.corner-notch--compact {
+  --arrow-base: 34px;
+  --notch-r: var(--r-md);
+  --notch-pad: 6px;
+}
+
+.corner-notch > .card-arrow-lg,
+.corner-notch > .mini-arrow,
+.corner-notch > .notch-arrow {
+  position: relative;
+  right: auto;
+  bottom: auto;
+  width: var(--arrow);
+  height: var(--arrow);
+}
+.notch-arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 50%;
+  background: var(--panel);
+  color: var(--dim);
+  font-size: 14px;
+}
+
+/* Cards that carry a notch: room for it, and an anchor for it. */
+.proj-card,
+.link-card {
+  position: relative;
+}
+.proj-card {
+  padding-bottom: 50px;
+}
+.link-card-head {
+  padding-right: 34px;
+}
+
+/* ---- Special corner shapes where corner-shape is supported (Chromium 139+):
+   superellipse "squircle" outlines for surfaces (a larger radius keeps them
+   as soft as the circular fallback), bevelled ticket tags and scooped data
+   stubs. Other browsers keep the circular corners above. ---- */
+@supports (corner-shape: squircle) {
+  .card,
+  .profile-card,
+  .mini-card,
+  .nav-card,
+  .card-likes,
+  .card-projects,
+  .about-main,
+  .about-side,
+  .like-card:not(.like-card--circle),
+  .proj-card,
+  .link-card,
+  .thought-item,
+  .guestbook-panel,
+  .blog-empty,
+  .project-detail-sidebar,
+  .api-endpoint,
+  .proj-modal,
+  .like-modal,
+  .footer,
+  .field,
+  .roles,
+  .badges,
+  .dc-act,
+  .proj-cover-wrap,
+  .project-gallery-stage,
+  .corner-notch {
+    corner-shape: squircle;
+  }
+  .proj-tag,
+  .thought-tag {
+    corner-shape: bevel;
+  }
+  .stat {
+    border-radius: 14px;
+    corner-shape: scoop;
+  }
+}
+
+/* ---- Floating capsule header (thjcc.org): the bar no longer spans the
+   top edge; a frosted pill floats a little below it and the page scrolls
+   underneath and around it. The sticky offset equals the top margin, so the
+   header sits at the same place before and after it sticks. ---- */
+.header {
+  --header-float: 12px;
+  top: var(--header-float);
+  margin-top: var(--header-float);
+  padding-inline: var(--layout-gutter);
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.header-inner {
+  /* Same width as the content column below it. */
+  max-width: calc(var(--layout-max-width) - 2 * var(--layout-gutter));
+  padding: 10px 12px 10px 28px;
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--panel2) 74%, transparent);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  box-shadow: 0 10px 28px rgb(0 0 0 / 28%);
+}
+.header--compact .header-inner {
+  max-width: calc(var(--layout-compact-max-width) - 2 * var(--layout-gutter));
+}
+@media (max-width: 760px) {
+  .header {
+    --header-float: 8px;
+    padding-inline: 10px;
+    background: transparent;
+  }
+  .header-inner {
+    padding: 8px 8px 8px 20px;
+    /* Phones skip the blur (it costs scrolling frames), so stay opaque. */
+    background: var(--panel2);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
+/* ---- Motion ---- */
+@media (prefers-reduced-motion: no-preference) {
+  /* Corners spring when they change (hover morphs below, breakpoints). */
+  .bento > *,
+  .mini-card,
+  .proj-card,
+  .link-card,
+  .like-card:not(.like-card--circle),
+  .thought-item {
+    transition:
+      border-radius 0.5s var(--spring),
+      scale 0.2s ease,
+      background 0.2s ease,
+      transform 0.2s ease;
+  }
+  /* The button, the notch around it and its corner grow together. */
+  .corner-notch {
+    transition: --notch-grow 0.45s var(--spring);
+  }
+  .notch-arrow {
+    transition:
+      color 0.3s ease,
+      background 0.3s ease;
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  /* Bento tiles lift out of the slab: their join corners round off. */
+  .bento > a:hover,
+  .about-grid > a:hover {
+    --c-tl: var(--r-lg);
+    --c-tr: var(--r-lg);
+    --c-br: var(--r-lg);
+    --c-bl: var(--r-lg);
+  }
+  /* Stand-alone cards morph into a leaf: two corners tighten. */
+  .proj-card:hover,
+  .link-card:hover,
+  .like-card:not(.like-card--circle):hover,
+  .thought-item:hover {
+    border-radius: var(--r-xl) var(--r-sm) var(--r-xl) var(--r-sm);
+  }
+  a:hover > .corner-notch {
+    --notch-grow: 8px;
+  }
+  a:hover > .corner-notch--compact {
+    --notch-grow: 6px;
+  }
+  /* Pressing squishes the card. */
+  .bento > a:active,
+  .about-grid > a:active,
+  .proj-card:active,
+  .link-card:active,
+  .like-card:not(.like-card--circle):active {
+    scale: 0.98;
+  }
+  .proj-title,
+  .like-title,
+  .link-name {
+    transition: color 0.3s ease;
+  }
+  .proj-card:hover .proj-title,
+  .like-card:hover .like-title,
+  .link-card:hover .link-name {
+    color: var(--blue);
+  }
+
+  /* Round icon buttons grow on hover and pop on press (emtech .back). */
+  .back-btn {
+    transition:
+      background-color 0.2s ease,
+      scale 0.3s ease;
+  }
+  .back-btn:hover {
+    scale: 1.1;
+  }
+  .back-btn:active {
+    scale: 1.2;
+  }
+
+  /* Arrow buttons: the arrow shoots off when pressed (emtech .about-rarr). */
+  .btn-ghost .btn-arrow {
+    transition:
+      transform 0.2s ease,
+      background 0.2s ease,
+      color 0.2s ease,
+      translate 0.3s ease;
+  }
+  .btn-ghost:active .btn-arrow {
+    translate: 10px 0;
+  }
+
+  /* Tags fill with the accent on hover (emtech .aside-tags). */
+  .likes-tag-chip,
+  .thought-tag {
+    transition:
+      background 0.3s ease,
+      color 0.3s ease;
+  }
+  .likes-tag-chip:not(.active):hover,
+  .thought-tag:hover {
+    background: var(--blue);
+    color: var(--bg);
+  }
 }

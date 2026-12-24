@@ -91,7 +91,8 @@ export default function CodeBlock({
   const t = TEXT[useLocale()];
   const collapsible = lines > COLLAPSE_AFTER;
   const [expanded, setExpanded] = useState(!collapsible);
-  const label = LANGUAGE_NAMES[language.toLowerCase()] ?? (language || "Text");
+  // Unknown languages show their own name; unlabelled blocks show none.
+  const label = LANGUAGE_NAMES[language.toLowerCase()] ?? language;
   const [status, setStatus] = useState("");
   const block = useRef<HTMLDivElement>(null);
   const rawCode = useRef<string | null>(null);

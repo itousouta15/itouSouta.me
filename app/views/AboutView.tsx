@@ -177,7 +177,9 @@ export async function AboutView({ locale }: { locale: Locale }) {
               />
             ))}
           </div>
-          <span className="mini-arrow">↗</span>
+          <span className="corner-notch" aria-hidden="true">
+            <span className="mini-arrow">↗</span>
+          </span>
         </Link>
         <Link
           href={localizePath("/likes/music", locale)}
@@ -221,7 +223,9 @@ export async function AboutView({ locale }: { locale: Locale }) {
                   />
                 ))}
           </div>
-          <span className="mini-arrow">↗</span>
+          <span className="corner-notch" aria-hidden="true">
+            <span className="mini-arrow">↗</span>
+          </span>
         </Link>
       </div>
     </section>

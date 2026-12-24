@@ -62,9 +62,14 @@ export default function LinksView({ locale }: { locale: Locale }) {
                 <div className="link-name">{l.name}</div>
                 <div className="link-handle">{l.handle}</div>
               </div>
-              <span className="link-arrow">↗</span>
             </div>
             {l.desc && <div className="link-desc">{l.desc}</div>}
+            <span
+              className="corner-notch corner-notch--top corner-notch--compact"
+              aria-hidden="true"
+            >
+              <span className="notch-arrow">↗</span>
+            </span>
           </a>
         ))}
       </div>

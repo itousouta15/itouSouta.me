@@ -262,7 +262,9 @@ function HomeContent({ locale }: { locale: Locale }) {
                 {t.likes[1]}
               </div>
             </div>
-            <span className="card-arrow-lg">↗</span>
+            <span className="corner-notch" aria-hidden="true">
+              <span className="card-arrow-lg">↗</span>
+            </span>
           </Link>
 
           <Link

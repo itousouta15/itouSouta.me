@@ -102,10 +102,17 @@ export default function ArticleToc({
     let observer: IntersectionObserver | null = null;
     const observe = () => {
       observer?.disconnect();
-      // Under the desktop `html { zoom }` rects are scaled but `top` is not,
-      // so position with offsetHeight and observe with the rect height.
-      const height = header?.getBoundingClientRect().height ?? 68;
-      setHeaderHeight(header?.offsetHeight ?? 68);
+      // The header floats: its bottom is its sticky offset plus its height.
+      // Both are layout values, unaffected by the header's entrance
+      // transform and by the desktop `html { zoom }` (which scales rects but
+      // not the px we position with), so scale them only for the observer.
+      const zoom =
+        parseFloat(getComputedStyle(document.documentElement).zoom) || 1;
+      const bottom = header
+        ? (parseFloat(getComputedStyle(header).top) || 0) + header.offsetHeight
+        : 68;
+      const height = bottom * zoom;
+      setHeaderHeight(bottom + 8);
       observer = new IntersectionObserver(
         ([entry]) => {
           setBarVisible(
