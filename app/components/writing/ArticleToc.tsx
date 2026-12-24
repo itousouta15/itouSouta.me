@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useLenis } from "lenis/react";
@@ -11,18 +10,10 @@ import { activeHeadingAt, type HeadingPosition } from "../../lib/toc";
 const TEXT = {
   zh: {
     toc: "本頁目錄",
-    back: "返回",
-    backLabel: "返回文章列表",
-    open: "展開目錄",
-    close: "收合目錄",
     rail: "章節位置",
   },
   en: {
     toc: "On this page",
-    back: "Back",
-    backLabel: "Back to posts",
-    open: "Show contents",
-    close: "Hide contents",
     rail: "Section position",
   },
 };
@@ -43,29 +34,16 @@ const reduceMotion = () =>
  * The narrow-screen pieces are portalled to <body> because .page-transition
  * animates `transform`, which would trap position: fixed descendants.
  */
-export default function ArticleToc({
-  headings,
-  title,
-  backHref,
-}: {
-  headings: PostHeading[];
-  title: string;
-  backHref: string;
-}) {
+export default function ArticleToc({ headings }: { headings: PostHeading[] }) {
   const t = TEXT[useLocale()];
   const lenis = useLenis();
   const [active, setActive] = useState(headings[0]?.id ?? "");
   const activeRef = useRef(active);
   const desktopNav = useRef<HTMLElement>(null);
-  const barNav = useRef<HTMLElement>(null);
   const railNav = useRef<HTMLElement>(null);
-  const bar = useRef<HTMLDivElement>(null);
   const rail = useRef<HTMLElement>(null);
   const [portalRoot, setPortalRoot] = useState<HTMLElement | null>(null);
-  const [barVisible, setBarVisible] = useState(false);
-  const [barOpen, setBarOpen] = useState(false);
   const [railOpen, setRailOpen] = useState(false);
-  const [headerHeight, setHeaderHeight] = useState(68);
 
   useEffect(() => {
     setPortalRoot(document.body);
@@ -73,7 +51,7 @@ export default function ArticleToc({
 
   // Keep the active entry visible inside every scrollable list.
   const revealActive = useCallback(() => {
-    for (const nav of [desktopNav.current, barNav.current, railNav.current]) {
+    for (const nav of [desktopNav.current, railNav.current]) {
       const link = nav?.querySelector<HTMLAnchorElement>(
         'a[aria-current="location"]'
       );
@@ -92,61 +70,16 @@ export default function ArticleToc({
   }, []);
   useEffect(() => {
     revealActive();
-  }, [active, barOpen, railOpen, revealActive]);
+  }, [active, railOpen, revealActive]);
 
-  // The bar slides in once the article title has scrolled under the header.
+  // Close the rail on Escape or a tap elsewhere.
   useEffect(() => {
-    const header = document.querySelector<HTMLElement>(".header");
-    const heading = document.querySelector(".blog-article-header h1");
-    if (!heading) return;
-    let observer: IntersectionObserver | null = null;
-    const observe = () => {
-      observer?.disconnect();
-      // The header floats: its bottom is its sticky offset plus its height.
-      // Both are layout values, unaffected by the header's entrance
-      // transform and by the desktop `html { zoom }` (which scales rects but
-      // not the px we position with), so scale them only for the observer.
-      const zoom =
-        parseFloat(getComputedStyle(document.documentElement).zoom) || 1;
-      const bottom = header
-        ? (parseFloat(getComputedStyle(header).top) || 0) + header.offsetHeight
-        : 68;
-      const height = bottom * zoom;
-      setHeaderHeight(bottom + 8);
-      observer = new IntersectionObserver(
-        ([entry]) => {
-          setBarVisible(
-            !entry.isIntersecting && entry.boundingClientRect.top < height
-          );
-        },
-        { rootMargin: `-${Math.round(height)}px 0px 0px 0px` }
-      );
-      observer.observe(heading);
-    };
-    observe();
-    const resize = header ? new ResizeObserver(observe) : null;
-    if (header) resize?.observe(header);
-    return () => {
-      observer?.disconnect();
-      resize?.disconnect();
-    };
-  }, []);
-  useEffect(() => {
-    if (!barVisible) setBarOpen(false);
-  }, [barVisible]);
-
-  // Close the narrow-screen panels on Escape or a tap elsewhere.
-  useEffect(() => {
-    if (!barOpen && !railOpen) return;
+    if (!railOpen) return;
     const key = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
-      setBarOpen(false);
-      setRailOpen(false);
+      if (event.key === "Escape") setRailOpen(false);
     };
     const pointer = (event: PointerEvent) => {
-      const target = event.target as Node;
-      if (barOpen && !bar.current?.contains(target)) setBarOpen(false);
-      if (railOpen && !rail.current?.contains(target)) setRailOpen(false);
+      if (!rail.current?.contains(event.target as Node)) setRailOpen(false);
     };
     window.addEventListener("keydown", key);
     document.addEventListener("pointerdown", pointer);
@@ -154,7 +87,7 @@ export default function ArticleToc({
       window.removeEventListener("keydown", key);
       document.removeEventListener("pointerdown", pointer);
     };
-  }, [barOpen, railOpen]);
+  }, [railOpen]);
 
   // Track the current section. Positions are measured only when the layout
   // changes; scrolling does a binary search and re-renders only on change.
@@ -261,7 +194,6 @@ export default function ArticleToc({
     0,
     headings.findIndex((heading) => heading.id === active)
   );
-  const current = headings[activeIndex];
 
   const jump = (event: React.MouseEvent<HTMLAnchorElement>, id: string) => {
     if (
@@ -282,7 +214,6 @@ export default function ArticleToc({
     target.focus({ preventScroll: true });
     activeRef.current = id;
     setActive(id);
-    setBarOpen(false);
     setRailOpen(false);
     if (lenis && !reduceMotion()) {
       // Lenis honours the headings' scroll-margin-top (see writing.css).
@@ -323,22 +254,6 @@ export default function ArticleToc({
     </nav>
   );
 
-  const chevron = (
-    <svg
-      width="18"
-      height="18"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="m6 9 6 6 6-6" />
-    </svg>
-  );
-
   return (
     <>
       {headings.length > 0 && (
@@ -355,68 +270,10 @@ export default function ArticleToc({
       {portalRoot &&
         createPortal(
           <>
-            <div
-              ref={bar}
-              className={`blog-bar${barVisible ? " is-visible" : ""}${barOpen ? " is-open" : ""}`}
-              style={{ top: headerHeight }}
-              {...inertWhen(!barVisible)}
-            >
-              <div className="blog-bar-inner">
-                <Link
-                  className="blog-bar-back"
-                  href={backHref}
-                  aria-label={t.backLabel}
-                  title={t.backLabel}
-                >
-                  <svg
-                    width="18"
-                    height="18"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                  >
-                    <path d="M19 12H5M12 19l-7-7 7-7" />
-                  </svg>
-                  <span>{t.back}</span>
-                </Link>
-                {headings.length > 0 ? (
-                  <button
-                    type="button"
-                    className="blog-bar-toggle"
-                    aria-expanded={barOpen}
-                    aria-controls="blog-bar-toc"
-                    aria-label={barOpen ? t.close : t.open}
-                    onClick={() => {
-                      setRailOpen(false);
-                      setBarOpen((open) => !open);
-                    }}
-                  >
-                    <span className="blog-bar-text">
-                      <small>{title}</small>
-                      <strong>{current?.text}</strong>
-                    </span>
-                    <span className="blog-bar-chevron">{chevron}</span>
-                  </button>
-                ) : (
-                  <span className="blog-bar-text">
-                    <strong>{title}</strong>
-                  </span>
-                )}
-              </div>
-              {headings.length > 0 && (
-                <div id="blog-bar-toc" className="blog-bar-panel">
-                  {links(barNav, "blog-bar-list", !barOpen)}
-                </div>
-              )}
-            </div>
             {headings.length > 1 && (
               <aside
                 ref={rail}
-                className={`blog-rail${railOpen ? " is-open" : ""}${barOpen ? " is-muted" : ""}`}
+                className={`blog-rail${railOpen ? " is-open" : ""}`}
               >
                 {/* Closed, the whole rail is one button; open, the ticks
                     morph into dots and each label slides out beside its own
@@ -428,10 +285,7 @@ export default function ArticleToc({
                     aria-label={`${t.rail}：${activeIndex + 1} / ${headings.length}`}
                     aria-expanded={false}
                     aria-controls="blog-rail-toc"
-                    onClick={() => {
-                      setBarOpen(false);
-                      setRailOpen(true);
-                    }}
+                    onClick={() => setRailOpen(true)}
                   />
                 )}
                 <nav

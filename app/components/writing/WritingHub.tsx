@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useLayoutEffect, useMemo, useRef } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useLenis } from "lenis/react";
 import type { PostSummary } from "../../lib/postTypes";
@@ -15,7 +15,7 @@ const TEXT = {
     search: "搜尋文章",
     placeholder: "標題、內文、標籤…",
     timeline: "時間軸",
-    swipe: "左右滑動",
+    yearLabel: (year: string, count: number) => `${year} 年，${count} 篇文章`,
     tags: "標籤",
     clear: "清除篩選",
     pinned: "置頂",
@@ -33,7 +33,8 @@ const TEXT = {
     search: "Search posts",
     placeholder: "Title, content, tags…",
     timeline: "Timeline",
-    swipe: "Swipe sideways",
+    yearLabel: (year: string, count: number) =>
+      `${year}, ${count} ${count === 1 ? "post" : "posts"}`,
     tags: "Tags",
     clear: "Clear filters",
     pinned: "Pinned",
@@ -48,6 +49,10 @@ const TEXT = {
     minutes: (n: number) => `${n} min read`,
   },
 };
+
+// React 18 drops a boolean `inert`; an empty string renders the attribute.
+const inertWhen = (on: boolean) =>
+  on ? ({ inert: "" } as unknown as { inert: boolean }) : {};
 
 function monthName(year: number, month: number, style: "long" | "short") {
   return new Intl.DateTimeFormat("en", {
@@ -67,6 +72,24 @@ export default function WritingHub({ posts }: { posts: PostSummary[] }) {
   const previousMonth = useRef(month);
   const postsRef = useRef<HTMLDivElement>(null);
   const lenis = useLenis();
+  // The timeline shows years first; a year's months open on demand. A year
+  // holding the selected month (e.g. from a ?month= link) starts open.
+  const [openYears, setOpenYears] = useState<Set<string>>(
+    () => new Set(month ? [month.slice(0, 4)] : [])
+  );
+  useEffect(() => {
+    if (!month) return;
+    const year = month.slice(0, 4);
+    setOpenYears((current) =>
+      current.has(year) ? current : new Set(current).add(year)
+    );
+  }, [month]);
+  const toggleYear = (year: string) =>
+    setOpenYears((current) => {
+      const next = new Set(current);
+      if (!next.delete(year)) next.add(year);
+      return next;
+    });
 
   useLayoutEffect(() => {
     if (previousMonth.current === month) return;
@@ -180,49 +203,102 @@ export default function WritingHub({ posts }: { posts: PostSummary[] }) {
         />
         <div className="writing-filter-label" id="writing-timeline-label">
           {t.timeline}
-          <span className="writing-timeline-hint" aria-hidden="true">
-            {t.swipe}
-          </span>
         </div>
         <nav
           className="writing-timeline"
           aria-labelledby="writing-timeline-label"
         >
-          {years.map((year) => (
-            <div className="writing-timeline-year" key={year}>
-              <h3>{year}</h3>
-              <ol className="writing-timeline-months">
-                {months
-                  .filter((value) => value.startsWith(year + "-"))
-                  .map((value) => {
-                    const count = posts.filter((post) =>
-                      post.date.startsWith(value.replace("-", "/"))
-                    ).length;
-                    return (
-                      <li key={value}>
-                        <button
-                          type="button"
-                          className="writing-month-button"
-                          data-month={value}
-                          aria-pressed={month === value}
-                          aria-label={t.monthLabel(
-                            year,
-                            Number(value.slice(5)),
-                            count
-                          )}
-                          onClick={() =>
-                            change("month", month === value ? "" : value)
-                          }
-                        >
-                          <span>{t.monthShort(Number(value.slice(5)))}</span>
-                          <span aria-hidden="true">{count}</span>
-                        </button>
-                      </li>
-                    );
-                  })}
-              </ol>
-            </div>
-          ))}
+          {years.map((year) => {
+            const yearMonths = months.filter((value) =>
+              value.startsWith(year + "-")
+            );
+            const counts = new Map(
+              yearMonths.map((value) => [
+                value,
+                posts.filter((post) =>
+                  post.date.startsWith(value.replace("-", "/"))
+                ).length,
+              ])
+            );
+            const total = [...counts.values()].reduce((sum, n) => sum + n, 0);
+            const expanded = openYears.has(year);
+            const panelId = `writing-year-${year}`;
+            return (
+              <div
+                className={`writing-timeline-year${expanded ? " is-open" : ""}`}
+                key={year}
+              >
+                <h3>
+                  <button
+                    type="button"
+                    className="writing-year-button"
+                    aria-expanded={expanded}
+                    aria-controls={panelId}
+                    aria-label={t.yearLabel(year, total)}
+                    data-active={month.startsWith(year + "-") || undefined}
+                    onClick={() => toggleYear(year)}
+                  >
+                    <svg
+                      className="writing-year-chevron"
+                      width="14"
+                      height="14"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.6"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="m9 6 6 6-6 6" />
+                    </svg>
+                    <span className="writing-year-label" aria-hidden="true">
+                      {year}
+                    </span>
+                    <span className="writing-year-count" aria-hidden="true">
+                      {total}
+                    </span>
+                  </button>
+                </h3>
+                <div
+                  className="writing-year-panel"
+                  id={panelId}
+                  {...inertWhen(!expanded)}
+                >
+                  <div className="writing-year-clip">
+                    <ol className="writing-timeline-months">
+                      {yearMonths.map((value) => {
+                        const count = counts.get(value) ?? 0;
+                        return (
+                          <li key={value}>
+                            <button
+                              type="button"
+                              className="writing-month-button"
+                              data-month={value}
+                              aria-pressed={month === value}
+                              aria-label={t.monthLabel(
+                                year,
+                                Number(value.slice(5)),
+                                count
+                              )}
+                              onClick={() =>
+                                change("month", month === value ? "" : value)
+                              }
+                            >
+                              <span>
+                                {t.monthShort(Number(value.slice(5)))}
+                              </span>
+                              <span aria-hidden="true">{count}</span>
+                            </button>
+                          </li>
+                        );
+                      })}
+                    </ol>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
         </nav>
         <div className="writing-filter-label">{t.tags}</div>
         <div className="writing-tag-list">

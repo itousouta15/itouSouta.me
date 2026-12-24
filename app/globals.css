@@ -224,11 +224,13 @@ svg {
      down so their gap to the header matches the page's own top padding. */
   --header-float: 20px;
   --header-h: 62px;
-  --main-pad-top: 26px;
+  --main-pad-top: 52px; /* header -> page content; the home page keeps 26px */
   --sticky-top: calc(
     var(--header-float) + var(--header-h) + var(--main-pad-top)
   );
   --layout-gutter: 20px;
+  /* Gap between neighbouring cards; phones use one value everywhere (below). */
+  --card-gap: 18px;
   --layout-max-width: 1180px;
   --layout-compact-max-width: calc(54rem + 2 * var(--layout-gutter));
   --bg: #18191c;
@@ -242,8 +244,8 @@ svg {
   --bd2: rgba(255, 255, 255, 0.14);
   --dc-act-back: #131618;
   --tx: #e8ebf2;
-  --dim: #9aa1ad;
-  --mute: #6a7280;
+  --dim: #66686d;
+  --mute: #616872;
   --blue: #b8c4f8;
   --purple: #a1ade0;
   --btn: #94a6cc;
@@ -977,162 +979,297 @@ body.site-revealed .header {
 }
 
 /* ===========================================================================
-   Fullscreen search (Ctrl+K)
+   Site search (Ctrl/Cmd+K, header search button) — a push sidebar.
+   On desktop, html.search-open narrows the whole page (header, content and
+   footer all live in .root) to make room, and the panel floats in from the
+   right in the same frosted, rounded style as the header capsule; the page
+   stays scrollable and clickable beside it. On narrow screens there is no
+   room to push, so the panel covers the page instead.
    =========================================================================== */
-/* 背景與手機版漢堡選單 (.nav-overlay) 一致 */
-.cmdk-overlay {
+:root {
+  --search-w: 380px;
+  --search-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (min-width: 961px) {
+  html.search-open .root {
+    padding-right: calc(var(--search-w) + var(--header-float));
+  }
+  html.search-open .back-to-top {
+    right: calc(var(--search-w) + var(--header-float) + 36px);
+  }
+}
+
+.search-panel {
   position: fixed;
-  inset: 0;
+  top: var(--header-float);
+  right: var(--header-float);
+  bottom: var(--header-float);
   z-index: 500;
-  background:
-    radial-gradient(1100px 560px at 72% -12%, var(--bg-glow), transparent 60%),
-    var(--bg);
   display: flex;
   flex-direction: column;
+  width: var(--search-w);
+  padding: 16px;
+  border-radius: var(--r-xl);
+  background: color-mix(in srgb, var(--panel2) 72%, transparent);
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  box-shadow: 0 18px 48px rgb(0 0 0 / 40%);
+  /* Stays put while the page beneath it changes on navigation. */
+  view-transition-name: site-search;
+}
+@media (max-width: 960px) {
+  .search-panel {
+    left: var(--layout-gutter);
+    right: var(--layout-gutter);
+    width: auto;
+    background: color-mix(in srgb, var(--panel2) 88%, transparent);
+  }
+}
+
+.search-panel-head {
+  display: flex;
   align-items: center;
-  padding: clamp(60px, 12vh, 120px) 24px 40px;
-  animation: cmdk-fade-in 0.25s ease;
+  gap: 10px;
 }
-@keyframes cmdk-fade-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-.cmdk-panel {
-  width: 100%;
-  max-width: 680px;
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
+.search-field {
   flex: 1;
-  animation: modal-pop 0.35s cubic-bezier(0.32, 0.72, 0.35, 1) both;
-}
-.cmdk-close {
-  position: fixed;
-  top: 20px;
-  right: 20px;
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
-  border: 2px solid var(--bd2);
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 54px;
+  padding: 0 18px;
+  border-radius: var(--r-pill);
   background: var(--inset);
+  color: var(--mute);
+  cursor: text;
+}
+.search-field:focus-within {
+  color: var(--blue);
+  background: color-mix(in srgb, var(--blue) 8%, var(--inset));
+}
+.search-field input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
   color: var(--tx);
-  font-size: 16px;
-  cursor: pointer;
+  font: 700 17px var(--font-sans);
+  outline: none;
+}
+.search-field input::placeholder {
+  color: var(--mute);
+}
+.search-close {
+  flex: none;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition:
-    transform 0.15s ease,
-    border-color 0.2s ease;
-}
-.cmdk-close:hover {
-  transform: rotate(90deg);
-  border-color: var(--control-accent);
-}
-/* 手機版對齊 header 那排按鈕的上緣（header-inner padding-top 13px）*/
-@media (max-width: 960px) {
-  .cmdk-close {
-    top: 13px;
-  }
-}
-.cmdk-input {
-  background: transparent;
-  border: none;
-  border-bottom: 3px solid var(--bd2);
-  padding: 12px 4px 16px;
-  font-family: var(--font-sans);
-  font-size: clamp(24px, 5vw, 34px);
-  color: var(--tx);
-  width: 100%;
-  flex: none;
-}
-.cmdk-input:focus {
-  outline: none;
-  border-bottom-color: var(--purple);
-}
-.cmdk-input::placeholder {
-  color: var(--mute);
-}
-.cmdk-hint {
-  margin-top: 10px;
-  font-family: "JetBrains Mono", monospace;
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  color: var(--mute);
-  flex: none;
-}
-.cmdk-results {
-  overflow-y: auto;
-  margin-top: 22px;
-  padding-bottom: 20px;
-  min-height: 0;
-  scrollbar-width: none;
-}
-.cmdk-results::-webkit-scrollbar {
-  display: none;
-}
-.cmdk-empty {
-  font-family: "JetBrains Mono", monospace;
-  font-size: 13px;
-  color: var(--mute);
-  text-align: center;
-  padding: 40px 0;
-}
-.cmdk-group {
-  margin-bottom: 22px;
-}
-.cmdk-group-head {
-  font-family: "JetBrains Mono", monospace;
-  font-size: 11px;
-  letter-spacing: 0.2em;
-  color: var(--purple);
-  margin-bottom: 6px;
-  padding-left: 4px;
-}
-.cmdk-item {
-  display: flex;
-  align-items: baseline;
-  gap: 12px;
-  width: 100%;
-  text-align: left;
-  padding: 10px 12px;
-  background: transparent;
-  border: none;
-  border-left: 3px solid transparent;
+  width: 46px;
+  height: 46px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--inset);
   color: var(--tx);
   cursor: pointer;
-  font-family: "LINE Seed TW", "Noto Sans TC", sans-serif;
-  transition:
-    background 0.15s ease,
-    border-color 0.15s ease;
 }
-.cmdk-item.active,
-.cmdk-item:hover {
-  background: var(--inset);
-  border-left-color: var(--purple);
+.search-hint {
+  margin: 12px 10px 4px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--mute);
 }
-.cmdk-item-title {
-  font-family: var(--font-sans);
-  font-size: 17px;
+
+.search-results {
+  flex: 1;
+  min-height: 0;
+  margin-top: 6px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    #000 14px,
+    #000 calc(100% - 28px),
+    transparent
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    #000 14px,
+    #000 calc(100% - 28px),
+    transparent
+  );
+}
+.search-results::-webkit-scrollbar {
+  display: none;
+}
+.search-results-inner {
+  padding: 8px 0 28px;
+}
+.search-empty {
+  padding: 48px 0;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--mute);
+}
+.search-group + .search-group {
+  margin-top: 14px;
+}
+.search-group-head {
+  margin: 0 12px 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: var(--purple);
+}
+.search-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 12px;
+  align-items: center;
+  width: 100%;
+  padding: 11px 14px;
+  border: 0;
+  border-radius: var(--r-md);
+  background: transparent;
   color: var(--tx);
-  flex: none;
+  font-family: var(--font-sans);
+  text-align: left;
+  cursor: pointer;
 }
-.cmdk-item-sub {
+.search-item-title {
+  grid-column: 1;
+  font-size: 15.5px;
+  font-weight: 700;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+/* 沒有描述的項目：標題跨滿兩列，跟右邊箭頭一起垂直置中。 */
+.search-item-title:nth-last-child(2) {
+  grid-row: 1 / span 2;
+  align-self: center;
+}
+.search-item-sub {
+  grid-column: 1;
+  margin-top: 2px;
   font-size: 12.5px;
   color: var(--dim);
   overflow: hidden;
-  text-overflow: ellipsis;
   white-space: nowrap;
+  text-overflow: ellipsis;
 }
-.cmdk-item-arrow {
-  margin-left: auto;
-  flex: none;
+.search-item-arrow {
+  grid-column: 2;
+  grid-row: 1 / span 2;
   color: var(--mute);
   font-size: 14px;
+}
+.search-item.is-active {
+  background: var(--inset);
+}
+.search-item.is-active .search-item-arrow {
+  color: var(--blue);
+}
+
+@supports (corner-shape: squircle) {
+  .search-panel {
+    corner-shape: squircle;
+  }
+}
+
+/* ---- Motion: the page eases aside as the panel glides in; results cascade
+   in on every new query; the active row's arrow leans forward. ---- */
+@keyframes search-panel-in {
+  from {
+    opacity: 0;
+    transform: translateX(calc(100% + 40px));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes search-panel-out {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translateX(calc(100% + 40px));
+  }
+}
+@keyframes search-item-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .root {
+    transition: padding-right 0.5s var(--search-ease);
+  }
+  /* 搜尋面板開關時按鈕要跟著平移；這條會蓋掉上面的 transition，所以
+     入場／hover 用的 transition 也要在這裡一起列。 */
+  html .back-to-top {
+    transition:
+      opacity 0.25s ease,
+      transform 0.25s ease,
+      right 0.5s var(--search-ease);
+  }
+  html .back-to-top.is-visible,
+  html .back-to-top.is-visible:hover {
+    transition:
+      opacity 0.2s ease,
+      transform 0.7s var(--spring),
+      border-color 0.2s ease,
+      background-color 0.2s ease,
+      right 0.5s var(--search-ease);
+  }
+  .search-panel {
+    animation: search-panel-in 0.5s var(--search-ease) both;
+  }
+  .search-panel.is-closing {
+    animation: search-panel-out 0.4s cubic-bezier(0.55, 0, 0.75, 0.2) both;
+  }
+  .search-item {
+    animation: search-item-in 0.35s var(--search-ease) both;
+    animation-delay: calc(min(var(--i), 14) * 22ms + 60ms);
+    transition: background 0.2s ease;
+  }
+  .search-item-arrow {
+    transition:
+      transform 0.3s var(--spring),
+      color 0.2s ease;
+  }
+  .search-item.is-active .search-item-arrow {
+    transform: translateX(4px);
+  }
+  .search-close {
+    transition:
+      transform 0.3s var(--spring),
+      background 0.2s ease;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .search-close:hover {
+    transform: rotate(90deg);
+    background: color-mix(in srgb, var(--tx) 15%, transparent);
+  }
+}
+/* The closing panel must not catch clicks while it slides away. */
+.search-panel.is-closing {
+  pointer-events: none;
 }
 
 /* ===========================================================================
@@ -1655,7 +1792,8 @@ body.site-revealed .header {
   box-shadow: 0 14px 26px var(--shadow);
   opacity: 0;
   visibility: hidden;
-  transform: translateY(12px);
+  /* 收起時縮小、歪一邊；出現時彈簧回正（見下方 no-preference 區塊）。 */
+  transform: translateY(14px) scale(0.5) rotate(-120deg);
   transition:
     opacity 0.25s ease,
     transform 0.25s ease,
@@ -1664,14 +1802,14 @@ body.site-revealed .header {
 .back-to-top.is-visible {
   opacity: 1;
   visibility: visible;
-  transform: translateY(0);
+  transform: none;
 }
 .back-to-top:hover {
   border-color: var(--bd2);
-  transform: translateY(-3px);
+  transform: translateY(-4px) scale(1.07);
 }
 .back-to-top:active {
-  transform: translateY(0) scale(0.92);
+  transform: translateY(0) scale(0.9);
 }
 @media (max-width: 760px) {
   .back-to-top {
@@ -1679,6 +1817,111 @@ body.site-revealed .header {
     bottom: 20px;
     width: 48px;
     height: 48px;
+  }
+}
+
+/* 捲動進度圈（--btt-progress 由 BackToTopButton 依捲動位置寫入，0–1）。 */
+.btt-ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+  pointer-events: none;
+}
+.btt-ring circle {
+  fill: none;
+  stroke-width: 2.5;
+}
+.btt-ring-track {
+  stroke: color-mix(in srgb, var(--tx) 10%, transparent);
+}
+.btt-ring-bar {
+  stroke: var(--blue);
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: calc(100 - var(--btt-progress, 0) * 100);
+}
+.btt-arrows {
+  position: relative;
+  display: block;
+  width: 20px;
+  height: 20px;
+  overflow: hidden;
+}
+.btt-stack {
+  display: flex;
+  flex-direction: column;
+}
+.btt-stack svg {
+  display: block;
+  flex: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* 入場：彈簧過衝（--spring）＋旋轉回正；收起時走普通緩動。 */
+  .back-to-top.is-visible {
+    transition:
+      opacity 0.2s ease,
+      transform 0.7s var(--spring),
+      border-color 0.2s ease,
+      background-color 0.2s ease;
+  }
+  .back-to-top:not(.is-visible) {
+    transition:
+      opacity 0.2s ease,
+      transform 0.25s ease-in,
+      visibility 0s linear 0.25s;
+  }
+  .back-to-top.is-visible:hover {
+    transition:
+      opacity 0.2s ease,
+      transform 0.45s var(--spring),
+      border-color 0.2s ease,
+      background-color 0.2s ease;
+  }
+
+  /* hover：背景提亮、進度圈變粗、箭頭連續往上衝。 */
+  .back-to-top.is-visible:hover {
+    background: color-mix(in srgb, var(--tx) 12%, var(--inset));
+  }
+  .back-to-top.is-visible:hover .btt-stack {
+    animation: btt-rise 0.8s cubic-bezier(0.6, 0, 0.3, 1) infinite;
+  }
+  .btt-ring circle {
+    transition:
+      stroke-width 0.25s ease,
+      stroke-dashoffset 0.15s linear;
+  }
+  .back-to-top:hover .btt-ring circle {
+    stroke-width: 3.5;
+  }
+
+  /* 點擊：箭頭連衝三次、整顆按鈕往上彈一下。 */
+  .back-to-top.is-launching {
+    animation: btt-kick 0.9s var(--spring);
+  }
+  .back-to-top.is-launching .btt-stack {
+    animation: btt-rise 0.3s cubic-bezier(0.5, 0, 0.9, 0.6) 3;
+  }
+}
+
+@keyframes btt-rise {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-50%);
+  }
+}
+@keyframes btt-kick {
+  0% {
+    transform: translateY(0) scale(1);
+  }
+  25% {
+    transform: translateY(-14px) scale(1.12) rotate(-8deg);
+  }
+  100% {
+    transform: none;
   }
 }
 
@@ -2017,7 +2260,7 @@ body.site-revealed .header {
   }
 }
 .name-row {
-  margin-top: 0px;
+  margin-top: 14px;
   display: flex;
   align-items: baseline;
   gap: 6px;
@@ -2262,6 +2505,79 @@ body.site-revealed .header {
 }
 .btn-arrow.inset {
   background: var(--inset);
+}
+/* 小型實體按鈕：膠囊底＋右邊一顆圓形箭頭（首頁卡片的「全部」、GitHub 連結）。
+   取代原本只是文字＋箭頭字元的連結。 */
+.chip-btn {
+  /* 中文字形在 line-height:1 的盒子裡視覺偏上，往下補 --chip-text-shift；
+     箭頭圓用 position 抵銷，維持原位。若字變偏下，把值改小或改負。 */
+  --chip-text-shift: 1.5px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: calc(3px + var(--chip-text-shift)) 3px
+    calc(3px - var(--chip-text-shift)) 12px;
+  border-radius: 999px;
+  /* 比卡片底（--panel）更暗的凹陷色，按鈕看起來是嵌進卡片裡。 */
+  background: var(--inset);
+  color: var(--tx);
+  font-family: "LINE Seed TW", "Noto Sans TC", sans-serif;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background 0.2s ease,
+    transform 0.15s ease;
+}
+.chip-btn-arrow {
+  position: relative;
+  top: calc(var(--chip-text-shift) * -1);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--tx) 10%, var(--inset));
+  font-size: 12px;
+  transition:
+    transform 0.2s ease,
+    background 0.2s ease,
+    color 0.2s ease;
+}
+.chip-btn:hover {
+  background: color-mix(in srgb, var(--tx) 6%, var(--inset));
+}
+.chip-btn:hover .chip-btn-arrow {
+  background: var(--blue);
+  color: var(--bg);
+}
+/* 「→」轉成「↗」，跟 hero 按鈕一樣；本來就是 ↗ 的不轉。 */
+.chip-btn:hover .chip-btn-arrow--turn {
+  transform: rotate(-45deg);
+}
+.chip-btn:active {
+  transform: scale(0.96);
+}
+/* 手機上放大：更粗的字、更寬的內距、更大的箭頭圓，方便點擊。 */
+@media (max-width: 760px) {
+  .chip-btn {
+    gap: 10px;
+    --chip-text-shift: 2px;
+    padding: calc(5px + var(--chip-text-shift)) 5px
+      calc(5px - var(--chip-text-shift)) 20px;
+    font-size: 15px;
+    font-weight: 800;
+    min-height: 40px;
+  }
+  .chip-btn-arrow {
+    width: 30px;
+    height: 30px;
+    font-size: 15px;
+  }
 }
 .hero-side {
   display: flex;
@@ -2629,34 +2945,250 @@ body.site-revealed .header {
 }
 
 /* ===========================================================================
-   Bento (live status + nav cards)
+   Bento — 每張卡直接預覽內容（見 HomeBento.tsx）。卡片本身不是連結：
+   標題列連到完整頁面，裡面每一項各自連到自己的頁面。
    =========================================================================== */
 .bento {
   display: grid;
-  grid-template-columns: 1.5fr 1fr 1fr 1fr;
-  grid-auto-rows: minmax(158px, auto);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   grid-template-areas:
-    "likes     likes     thoughts   thoughts"
-    "likes     likes     experience friends"
-    "projects  projects  experience friends";
+    "writing  likes"
+    "writing  friends"
+    "projects projects";
   gap: 18px;
+  /* The likes tile absorbs the spare height so the friends tile stays as
+     short as its content. */
+  grid-template-rows: 1fr auto auto;
 }
-.bento-thoughts {
-  grid-area: thoughts;
+.bento-writing {
+  grid-area: writing;
 }
-/* Just a colored kicker marks the smallest card apart from the other two
-   text-cards — no fill, no rail. */
 .bento-likes {
   grid-area: likes;
+}
+/* 跟「朋友們」疊在文章卡旁邊：不用 .card-likes 的 236px 最小高度，
+   兩欄才會差不多高，文章卡不會在封面和文字之間撐出一大段空白。 */
+.bento .bento-likes {
+  min-height: 180px;
 }
 .bento-friends {
   grid-area: friends;
 }
-.bento-experience {
-  grid-area: experience;
-}
 .bento-projects {
   grid-area: projects;
+}
+
+.bento-panel {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 22px 24px 24px;
+  background: var(--panel);
+}
+.bento-panel.bento-friends {
+  justify-content: center;
+  padding-block: 12px;
+}
+.bento-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: inherit;
+  text-decoration: none;
+}
+.bento-panel-title {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--tx);
+}
+.bento-panel-actions {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+.bento-panel-meta {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--mute);
+}
+.bento-friend-grid,
+.bento-project-row {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* 最新一篇文章：封面＋日期、標題、摘要 */
+.bento-post {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: inherit;
+  text-decoration: none;
+}
+/* 封面維持文章列表的 18:9，不裁切（封面多半是帶字的橫圖）。文章卡跨兩列、
+   右欄比較高時，文字貼齊卡片底部，空間留在封面和文字之間。 */
+.bento-post-cover {
+  margin-bottom: 10px;
+  border-radius: var(--r-md);
+  background: var(--inset);
+}
+.bento-post time {
+  margin-top: auto;
+}
+.bento-post time {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--mute);
+}
+.bento-post-title {
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.45;
+  color: var(--tx);
+}
+.bento-post-desc {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  font-size: 13.5px;
+  line-height: 1.7;
+  color: var(--dim);
+}
+
+/* 朋友們 */
+.bento-friend-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.bento-friend-grid a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 4px;
+  border-radius: var(--r-md);
+  color: inherit;
+  text-decoration: none;
+}
+.bento-friend-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--inset);
+  color: var(--dim);
+  font-weight: 700;
+}
+.bento-friend-name {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 12.5px;
+  color: var(--dim);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+/* The "all" tile: an arrow button the same size as the avatars. */
+.bento-friend-more {
+  background: var(--inset);
+  color: var(--tx);
+  font-size: 20px;
+}
+
+/* 專案：封面列 */
+.bento-project-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.bento-project-row a {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: inherit;
+  text-decoration: none;
+}
+.bento-project-cover {
+  display: block;
+  margin-bottom: 8px;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: var(--r-md);
+  background: var(--inset);
+}
+.bento-project-cover img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.bento-project-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--tx);
+}
+.bento-project-desc {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--dim);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bento-post-title,
+  .bento-friend-name,
+  .bento-project-title {
+    transition: color 0.3s ease;
+  }
+  .bento-friend-grid a {
+    transition: background 0.2s ease;
+  }
+  .bento-friend-avatar,
+  .bento-post-cover img,
+  .bento-project-cover img {
+    transition: transform 0.6s cubic-bezier(0.33, 1, 0.68, 1);
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .bento-panel-head:hover .bento-panel-more,
+  .bento-post:hover .bento-post-title,
+  .bento-project-row a:hover .bento-project-title {
+    color: var(--blue);
+  }
+  .bento-friend-grid a:hover {
+    background: var(--inset);
+  }
+  .bento-post:hover .bento-post-cover img {
+    transform: scale(1.04);
+  }
+  .bento-friend-grid a:hover .bento-friend-name {
+    color: var(--tx);
+  }
+  .bento-friend-grid a:hover .bento-friend-avatar {
+    transform: scale(1.08);
+  }
+  .bento-friend-all:hover .bento-friend-more {
+    background: var(--blue);
+    color: var(--bg);
+  }
+  .bento-project-row a:hover .bento-project-cover img {
+    transform: scale(1.05);
+  }
 }
 .card-github {
   --gh-0: #2f3133;
@@ -2666,19 +3198,6 @@ body.site-revealed .header {
   --gh-4: #d4daf5;
   padding: 28px 30px;
   min-width: 0;
-}.github-calendar-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  color: var(--dim);
-  font:
-    12px "JetBrains Mono",
-    monospace;
-  text-decoration: none;
-}
-.github-calendar-heading:hover {
-  color: var(--blue);
 }
 .github-calendar-scroll {
   overflow-x: auto;
@@ -2815,12 +3334,6 @@ body.site-revealed .header {
   position: relative;
   padding: 28px 30px;
 }
-.card-kicker {
-  font-family: "JetBrains Mono", monospace;
-  font-size: 11px;
-  letter-spacing: 0.2em;
-  color: var(--mute);
-}
 .card-title-lg {
   font-family: var(--font-sans);
   font-size: 40px;
@@ -2852,149 +3365,6 @@ body.site-revealed .header {
 .card-likes:hover .card-arrow-lg {
   border-color: var(--blue);
   background: rgba(0, 0, 0, 0.34);
-  transform: rotate(0deg);
-}/* ---- Projects (full-width bottom) ---- */
-.card-projects {
-  min-height: 120px;
-  background: var(--panel);
-  position: relative;
-  overflow: hidden;
-  cursor: pointer;
-  text-align: left;
-  display: block;
-}
-.card-projects-glyph {
-  position: absolute;
-  right: -14px;
-  top: -10px;
-  width: 120px;
-  height: 120px;
-  opacity: 0.07;
-  transform-origin: top right;
-  transition:
-    transform 0.8s cubic-bezier(0.33, 1, 0.68, 1),
-    opacity 0.6s ease;
-}
-.card-projects:hover .card-projects-glyph {
-  transform: scale(1.08) rotate(-4deg);
-  opacity: 0.11;
-}
-.card-title-md {
-  transition: transform 0.6s cubic-bezier(0.33, 1, 0.68, 1);
-}
-.card-projects:hover .card-title-md {
-  transform: translateX(3px);
-}
-.card-body-sm {
-  position: relative;
-  padding: 22px 24px;
-}
-.card-title-md {
-  font-family: var(--font-sans);
-  font-size: 30px;
-  font-weight: 700;
-  line-height: 1.25;
-  color: var(--tx);
-  margin-top: 6px;
-}
-.card-arrow-sm {
-  position: absolute;
-  right: 18px;
-  bottom: 16px;
-  font-size: 20px;
-  color: var(--dim);
-  transform: rotate(45deg);
-  transition:
-    transform 0.6s cubic-bezier(0.33, 1, 0.68, 1),
-    color 0.45s ease;
-}
-.card-projects:hover .card-arrow-sm {
-  color: var(--blue);
-  transform: rotate(0deg);
-}
-
-/* ---- Nav cards (友鏈 / 經歷) ---- */
-.nav-card {
-  position: relative;
-  height: 100%;
-  min-height: 108px;
-  background: var(--panel);
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: 22px 24px;
-  transition: background 0.2s ease;
-}
-.nav-card:hover {
-  background: var(--panel2);
-}
-.nav-card-ghost {
-  position: absolute;
-  bottom: -22px;
-  right: -6px;
-  font-family: "itouSouta Handwriting", "Dancing Script", cursive;
-  font-size: 130px;
-  font-weight: 700;
-  color: color-mix(in srgb, var(--tx) 5%, transparent);
-  pointer-events: none;
-  line-height: 1;
-  user-select: none;
-  transition:
-    transform 0.65s cubic-bezier(0.33, 1, 0.68, 1),
-    color 0.45s ease;
-}
-.nav-card:hover .nav-card-ghost {
-  transform: translate(4px, -8px) rotate(-4deg);
-  color: color-mix(in srgb, var(--blue) 13%, transparent);
-}
-.nav-card-title {
-  position: relative;
-  display: inline-block;
-  font-family: var(--font-sans);
-  font-size: 26px;
-  font-weight: 700;
-  color: var(--tx);
-  margin-top: 8px;
-  transition: transform 0.6s cubic-bezier(0.33, 1, 0.68, 1);
-}
-.nav-card-title::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  bottom: -7px;
-  width: 100%;
-  height: 2px;
-  background: var(--blue);
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 0.55s cubic-bezier(0.33, 1, 0.68, 1);
-}
-.nav-card:hover .nav-card-title {
-  transform: translateX(3px);
-}
-.nav-card:hover .nav-card-title::after {
-  transform: scaleX(1);
-}
-.nav-card .card-kicker {
-  transition: color 0.45s ease;
-}
-.nav-card:hover .card-kicker {
-  color: var(--blue);
-}
-.nav-card-arrow {
-  position: absolute;
-  right: 18px;
-  bottom: 16px;
-  font-size: 18px;
-  color: var(--dim);
-  transform: rotate(45deg);
-  transition:
-    transform 0.6s cubic-bezier(0.33, 1, 0.68, 1),
-    color 0.45s ease;
-}
-.nav-card:hover .nav-card-arrow {
-  color: var(--blue);
   transform: rotate(0deg);
 }
 
@@ -3339,18 +3709,14 @@ body.site-revealed .header {
 /* ===========================================================================
    Sub-pages
    =========================================================================== */
+/* 分頁只剩右上角的功能連結那一列（見 PageHead.tsx），沒有標題與返回鈕。 */
 .page-head {
   display: flex;
   align-items: center;
-  gap: 14px;
-  margin-bottom: 26px;
+  margin-bottom: 20px;
 }
 .page-head-action {
   margin-inline-start: auto;
-}
-/* 有 desc 時 desc 已用 auto 推到右側，action 緊貼在它後面。 */
-.page-head-desc + .page-head-action {
-  margin-inline-start: 0;
 }
 .back-btn {
   width: 42px;
@@ -3380,14 +3746,6 @@ body.site-revealed .header {
   position: relative;
   top: -1px;
 }
-.page-head-desc {
-  margin: 0 0 0 auto;
-  max-width: 400px;
-  font-size: 15px;
-  line-height: 1.8;
-  color: var(--dim);
-  text-align: right;
-}
 
 /* 404 */
 .notfound {
@@ -3396,12 +3754,6 @@ body.site-revealed .header {
   align-items: center;
   text-align: center;
   padding: 90px 20px 70px;
-}
-.notfound-kicker {
-  font-family: "JetBrains Mono", monospace;
-  font-size: 11px;
-  letter-spacing: 0.2em;
-  color: var(--mute);
 }
 .notfound-code {
   font-family: var(--font-sans);
@@ -3444,6 +3796,14 @@ body.site-revealed .header {
   background: var(--panel);
   padding: 30px 32px;
   box-shadow: none;
+}
+/* 標題在左，「查看履歷」按鈕在右；窄螢幕放不下時按鈕換到下一行。 */
+.about-main-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 16px;
 }
 .about-lead {
   font-family: var(--font-sans);
@@ -3694,32 +4054,7 @@ body.site-revealed .header {
   gap: 12px;
 }
 .like-expand-btn {
-  font-family: "JetBrains Mono", monospace;
-  font-size: 11px;
-  letter-spacing: 0.05em;
-  color: var(--dim);
-  background: var(--inset);
-  border: 2px solid var(--bd);
-  padding: 6px 12px;
-  cursor: pointer;
   flex: none;
-  transition:
-    border-color 0.2s ease,
-    color 0.2s ease,
-    transform 0.15s ease;
-}
-.like-expand-btn:hover {
-  border-color: var(--bd2);
-  color: var(--tx);
-}
-.like-expand-btn:active {
-  transform: scale(0.94);
-}
-.like-cat-en {
-  font-family: "JetBrains Mono", monospace;
-  font-size: 11px;
-  letter-spacing: 0.2em;
-  color: var(--mute);
 }
 .like-cat-title {
   font-family: var(--font-sans);
@@ -4218,12 +4553,6 @@ body.site-revealed .header {
   align-items: center;
   gap: 4px;
 }
-.proj-kicker {
-  font-family: "JetBrains Mono", monospace;
-  font-size: 11px;
-  letter-spacing: 0.1em;
-  color: var(--dim);
-}
 .proj-title {
   font-family: var(--font-sans);
   font-size: 22px;
@@ -4300,6 +4629,10 @@ body.site-revealed .header {
 }
 .project-card-heading .proj-arrow {
   flex: none;
+}
+/* 卡片是 gap: 14px 的直排；標題和簡介是一組，間距收緊成 6px。 */
+.project-card-heading + .proj-desc {
+  margin-top: -8px;
 }
 .proj-card > .proj-stars {
   margin-top: auto;
@@ -4878,10 +5211,6 @@ body.site-revealed .header {
 }
 .proj-detail-section {
   margin-top: 28px;
-}
-.proj-detail-section .card-kicker {
-  margin-bottom: 8px;
-  display: block;
 }
 
 /* Experience photos link to the original full-size image. */
@@ -5612,6 +5941,19 @@ a.guestbook-nick:hover {
   padding-bottom: 12px;
   border-bottom: 2px solid var(--bd2);
 }
+/* 第一個分類的標題列：標題在左、「查看履歷」在右，底線改畫在整列下面。 */
+.exp-group-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid var(--bd2);
+}
+.exp-group-head h2 {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
 .exp-entries {
   list-style: none;
   margin: 0;
@@ -5690,16 +6032,21 @@ a.guestbook-nick:hover {
 }
 
 /* ===========================================================================
-   Footer — 一條細分隔線加一行資訊（版權、訪客數、社群圖示），沒有面板背景。
-   跟 header 膠囊、內容欄同寬；底部留白要讓開右下角固定的回到頂部按鈕。
+   Footer — the header capsule's twin at the bottom of the page: the same
+   width (so it lines up with the capsule and the content column), the same
+   panel treatment, no outline. Desktop is one pill with the copyright on the
+   left and round social buttons on the right; phones stack it into a rounded
+   panel with a full-width row of pill buttons above the copyright line.
+   The bottom margin keeps the fixed back-to-top button clear of it.
    =========================================================================== */
 .footer {
   width: min(
     calc(100% - 2 * var(--layout-gutter)),
     calc(var(--layout-max-width) - 2 * var(--layout-gutter))
   );
-  margin: 72px auto 88px;
-  border-top: 1px solid var(--bd2);
+  margin: 64px auto 92px;
+  border-radius: var(--r-pill);
+  background: var(--panel);
 }
 .header--compact ~ .footer {
   width: min(
@@ -5708,13 +6055,14 @@ a.guestbook-nick:hover {
   );
 }
 
-/* 資訊列 */
 .footer-meta {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 8px 20px;
-  padding: 16px 0;
+  gap: 8px 24px;
+  /* Mirrors the header capsule's padding: roomy on the text side, snug
+     around the round buttons. */
+  padding: 10px 12px 10px 30px;
   color: var(--mute);
   font-family: var(--font-mono);
   font-size: 12.5px;
@@ -5723,6 +6071,7 @@ a.guestbook-nick:hover {
   display: inline-flex;
   align-items: center;
   gap: 7px;
+  color: var(--dim);
 }
 .footer-heart {
   color: var(--purple);
@@ -5736,25 +6085,26 @@ a.guestbook-nick:hover {
   font-size: 13px;
   font-weight: 700;
 }
+
 .footer-socials {
   display: flex;
-  gap: 2px;
+  gap: 8px;
   margin-inline-start: auto;
 }
 .footer-si {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
-  background: transparent;
-  color: var(--dim);
+  background: var(--inset);
+  color: var(--tx);
 }
 .footer-si-icon {
   display: block;
-  width: 17px;
-  height: 17px;
+  width: 18px;
+  height: 18px;
   background: currentColor;
   mask-position: center;
   mask-repeat: no-repeat;
@@ -5788,17 +6138,53 @@ a.guestbook-nick:hover {
   -webkit-mask-image: url("/assets/icons/si-telegram.svg");
 }
 
+/* Phones: a rounded panel instead of a pill. The five social buttons share
+   one full-width row of equal pills (easy to hit), the copyright and the
+   visitor count sit on the line below. Width and side inset come from the
+   shared --layout-gutter, so the panel lines up with the header and content. */
 @media (max-width: 760px) {
   .footer {
-    width: calc(100% - 20px);
-    margin-top: 56px;
-    /* Clear the fixed back-to-top button (48px + 20px) at the page end. */
-    margin-bottom: 84px;
+    margin: var(--card-gap) auto 92px;
+    border-radius: var(--r-lg);
+  }
+  .footer-meta {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 14px 12px;
+    padding: 12px 12px 16px;
   }
   .footer-socials {
-    order: -1;
-    width: 100%;
-    margin-inline-start: -9px;
+    grid-column: 1 / -1;
+    grid-row: 1;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 8px;
+    margin: 0;
+  }
+  .footer-si {
+    width: auto;
+    height: 48px;
+    border-radius: var(--r-pill);
+  }
+  .footer-copyright {
+    grid-row: 2;
+    grid-column: 1;
+    padding-left: 12px;
+  }
+  .footer-visitors {
+    grid-row: 2;
+    grid-column: 2;
+    padding-right: 12px;
+  }
+}
+
+@supports (corner-shape: squircle) {
+  .footer {
+    corner-shape: squircle;
+  }
+  .footer-si {
+    corner-shape: round;
   }
 }
 
@@ -5806,77 +6192,18 @@ a.guestbook-nick:hover {
   .footer-si {
     transition:
       background 0.25s ease,
-      color 0.25s ease;
+      color 0.25s ease,
+      scale 0.3s var(--spring);
   }
 }
 @media (hover: hover) and (pointer: fine) {
   .footer-si:hover {
-    background: color-mix(in srgb, var(--tx) 8%, transparent);
-    color: var(--tx);
+    background: var(--blue);
+    color: var(--bg);
+    scale: 1.06;
   }
 }
 
-/* ===========================================================================
-   Touch devices — prevent hover states from sticking after tap
-   =========================================================================== */
-@media (hover: none) {
-  /* Reset card opacity hovers that get stuck on touch */
-  .like-card:hover .like-thumb-img {
-    transform: none;
-  }
-  .proj-card:hover .proj-cover {
-    transform: none;
-    filter: none;
-  }
-  .card-likes:hover .card-likes-img {
-    opacity: 0.24;
-    transform: scale(1.5);
-  }
-  .card-likes:hover .card-title-lg {
-    transform: none;
-  }
-  .card-likes:hover .card-arrow-lg {
-    transform: rotate(45deg);
-    border-color: var(--bd2);
-    background: rgba(0, 0, 0, 0.22);
-  }
-  .card-projects:hover .card-projects-glyph {
-    transform: none;
-    opacity: 0.07;
-  }
-  .card-projects:hover .card-title-md {
-    transform: none;
-  }
-  .card-projects:hover .card-arrow-sm {
-    transform: rotate(45deg);
-    color: var(--dim);
-  }
-  .nav-card:hover .nav-card-title {
-    transform: none;
-  }
-  .nav-card:hover .nav-card-title::after {
-    transform: scaleX(0);
-  }
-  .nav-card:hover .nav-card-arrow {
-    transform: rotate(45deg);
-    color: var(--dim);
-  }
-  .nav-card:hover .nav-card-ghost {
-    transform: none;
-    opacity: 1;
-  }
-  .link-card:hover .link-arrow {
-    transform: none;
-    color: var(--dim);
-  }
-  .link-card:hover .link-avatar {
-    transform: none;
-  }
-  /* Touch feedback via :active */
-  .nav-card:active {
-    background: var(--panel2);
-  }
-}
 
 /* ===========================================================================
    Responsive
@@ -5891,19 +6218,6 @@ a.guestbook-nick:hover {
   }
 }
 
-/* 1081–1240px：右欄只剩約 700px，四欄卡片太窄（英文 Experience 會縮得很小），改用兩欄。 */
-@media (min-width: 1081px) and (max-width: 1240px) {
-  .bento {
-    grid-template-columns: 1fr 1fr;
-    grid-template-areas:
-      "likes      likes"
-      "likes      likes"
-      "thoughts   experience"
-      "friends    experience"
-      "projects   projects";
-  }
-}
-
 @media (max-width: 900px) {
   .roles {
     flex-direction: row;
@@ -5912,15 +6226,6 @@ a.guestbook-nick:hover {
   }
   .role-row {
     gap: 6px;
-  }
-  .bento {
-    grid-template-columns: 1fr 1fr;
-    grid-template-areas:
-      "likes      likes"
-      "likes      likes"
-      "thoughts   experience"
-      "friends    experience"
-      "projects   projects";
   }
 }
 
@@ -5934,12 +6239,6 @@ a.guestbook-nick:hover {
 }
 
 @media (max-width: 760px) {
-  .page-head-desc {
-    display: none;
-  }
-  .page-head-desc + .page-head-action {
-    margin-inline-start: auto;
-  }
   .notfound {
     padding: 60px 20px 50px;
   }
@@ -5970,18 +6269,33 @@ a.guestbook-nick:hover {
   .like-sub {
     font-size: 10px;
   }
+  /* 手機：單欄堆疊；專案改成「左封面、右文字」的橫列。 */
   .bento {
-    grid-template-columns: 1fr 1fr;
-    grid-auto-rows: minmax(100px, auto);
+    grid-template-columns: minmax(0, 1fr);
     grid-template-areas:
-      "likes        likes"
-      "experience   thoughts"
-      "experience   friends"
-      "projects     projects";
+      "writing"
+      "likes"
+      "friends"
+      "projects";
+    grid-template-rows: none;
+    gap: 12px;
   }
-  .bento-friends .nav-card-ghost,
-  .bento-thoughts .nav-card-ghost {
-    display: none;
+  .bento-panel {
+    padding: 20px;
+  }
+  .bento-project-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .bento-project-row a {
+    display: grid;
+    grid-template-columns: 112px minmax(0, 1fr);
+    column-gap: 14px;
+    align-content: center;
+  }
+  .bento-project-cover {
+    grid-row: span 2;
+    margin-bottom: 0;
   }
   .profile {
     max-width: none;
@@ -6101,8 +6415,6 @@ a.guestbook-nick:hover {
   }
   .tiles-row-track,
   .page-transition,
-  .cmdk-overlay,
-  .cmdk-panel,
   .proj-modal-overlay,
   .proj-modal,
   .like-modal-overlay,
@@ -6117,13 +6429,7 @@ a.guestbook-nick:hover {
   }
   .card-likes-img,
   .card-title-lg,
-  .card-arrow-lg,
-  .card-projects-glyph,
-  .card-title-md,
-  .card-arrow-sm,
-  .nav-card-title,
-  .nav-card-title::after,
-  .nav-card-arrow {
+  .card-arrow-lg {
     transition: none !important;
     transform: none !important;
   }
@@ -6175,13 +6481,7 @@ a.guestbook-nick:hover {
   }
 }
 
-/* 首頁卡片寬度不固定（電腦版約 110–330px），標題依卡片寬度縮放，英文 Experience 才不會被裁切。 */
-.nav-card {
-  container-type: inline-size;
-}
-.nav-card-title {
-  font-size: clamp(10px, calc(100cqw / 5.9), 26px);
-}
+
 
 /* ===========================================================================
    Shape, type and motion — after emtech (emtech.cc)
@@ -6192,7 +6492,6 @@ a.guestbook-nick:hover {
 /* ---- Type: LINE Seed TW only ships 400 and 700 here; titles that the old
    Mincho stack drew at 500/600 (or default) are pinned to the bold. ---- */
 .nav-overlay-link,
-.cmdk-item-title,
 .proj-modal-title,
 .like-modal-title,
 .like-modal-note-title,
@@ -6216,8 +6515,19 @@ a.guestbook-nick:hover {
     --r-xl: 36px;
     --r-lg: 22px;
     --header-float: 12px;
-    --header-h: 58px;
+    --header-h: 68px; /* 11px + 46px buttons + 11px, see .header-inner below */
+    --main-pad-top: 36px;
+    /* Header capsule, page content and footer all inset by this much. */
+    --layout-gutter: 16px;
+    --card-gap: 16px;
   }
+}
+
+/* The home page keeps the tighter gap under the header: its profile card and
+   bento start right below it. It has to come after the breakpoint above, and
+   :has() brings in .home-grid's specificity, so it wins at every width. */
+:root:has(.home-grid) {
+  --main-pad-top: 26px;
 }
 
 /* Standalone surfaces: one big radius all round. */
@@ -6327,8 +6637,7 @@ a.guestbook-nick:hover {
 .like-modal-note,
 .thought-img,
 .project-markdown pre,
-.project-markdown blockquote,
-.cmdk-item {
+.project-markdown blockquote {
   border-radius: var(--r-md);
 }
 .project-gallery-stage {
@@ -6351,7 +6660,6 @@ a.guestbook-nick:hover {
 /* Controls are pills. */
 .role-chip,
 .likes-search,
-.like-expand-btn,
 .likes-tag-chip,
 .like-modal-tag,
 .thoughts-more,
@@ -6377,10 +6685,8 @@ a.guestbook-nick:hover {
 .project-gallery-arrow,
 .project-gallery-expand,
 .project-gallery-close,
-.cmdk-close,
 .back-to-top,
 .footer-si,
-.like-expand-btn,
 .card-arrow-lg,
 .mini-arrow,
 .notch-arrow {
@@ -6394,10 +6700,8 @@ a.guestbook-nick:hover {
 .btn-ghost:hover,
 .social:hover,
 .guestbook-btn:hover,
-.cmdk-close:hover,
 .back-to-top:hover,
-.proj-modal-close:hover,
-.like-expand-btn:hover {
+.proj-modal-close:hover {
   background: color-mix(in srgb, var(--tx) 15%, transparent);
 }
 .card-arrow-lg,
@@ -6536,7 +6840,13 @@ a:hover .notch-arrow {
   position: relative;
 }
 .proj-card {
-  padding-bottom: 50px;
+  /* The arrow notch sits in the bottom-right corner, level with the last row
+     (stars). Only a card whose last row is the description, which could run
+     under the notch, reserves room for it; no extra space under the content. */
+  position: relative;
+}
+.proj-card > .proj-desc:nth-last-child(2) {
+  padding-right: 52px;
 }
 .link-card-head {
   padding-right: 34px;
@@ -6550,9 +6860,7 @@ a:hover .notch-arrow {
   .card,
   .profile-card,
   .mini-card,
-  .nav-card,
   .card-likes,
-  .card-projects,
   .about-main,
   .about-side,
   .like-card:not(.like-card--circle),
@@ -6643,13 +6951,39 @@ a:hover .notch-arrow {
 }
 @media (max-width: 760px) {
   .header {
-    width: calc(100% - 20px);
     background: color-mix(in srgb, var(--panel2) 70%, transparent);
     backdrop-filter: blur(14px) saturate(150%);
     -webkit-backdrop-filter: blur(14px) saturate(150%);
   }
   .header-inner {
-    padding: 8px 8px 8px 20px;
+    padding: 11px 11px 11px 24px;
+  }
+  /* A sturdier bar: bigger round buttons, heavier hamburger lines. */
+  .header .theme-btn,
+  .header .nav-toggle {
+    width: 46px;
+    height: 46px;
+  }
+  .header .theme-btn svg {
+    width: 20px;
+    height: 20px;
+  }
+  .header .lang-switch {
+    font-size: 0.9rem;
+  }
+  .nav-toggle {
+    gap: 6px;
+  }
+  .nav-toggle-bar {
+    width: 22px;
+    height: 3px;
+    border-radius: 3px;
+  }
+  .nav-toggle.is-open .nav-toggle-bar:first-child {
+    transform: translateY(4.5px) rotate(45deg);
+  }
+  .nav-toggle.is-open .nav-toggle-bar:last-child {
+    transform: translateY(-4.5px) rotate(-45deg);
   }
 }
 
@@ -6755,5 +7089,26 @@ a:hover .notch-arrow {
   .thought-tag:hover {
     background: var(--blue);
     color: var(--bg);
+  }
+}
+
+/* ===========================================================================
+   Phones: one gap between neighbouring cards.
+   The stacks below used 12px (home bento), 14px, 18px and 20px; they now all
+   follow --card-gap, which equals the side inset (--layout-gutter) so the
+   spacing between cards and the margin to the screen edge share one rhythm.
+   Kept last so it wins over each component's own gap.
+   =========================================================================== */
+@media (max-width: 760px) {
+  .home-grid,
+  .right-col,
+  .bento,
+  .about-grid,
+  .likes-grid,
+  .proj-grid,
+  .links-grid,
+  .thoughts-list,
+  .blog-list {
+    gap: var(--card-gap);
   }
 }

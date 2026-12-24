@@ -66,7 +66,7 @@ export async function ProjectsView({
 
   return (
     <section style={{ paddingBottom: 8 }}>
-      <PageHead title={TEXT[locale].title} locale={locale} />
+      <PageHead title={TEXT[locale].title} />
       <Suspense fallback={null}>
         <ProjectFilterGrid
           items={projectsFor(locale)}

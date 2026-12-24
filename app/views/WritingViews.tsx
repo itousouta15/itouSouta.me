@@ -89,20 +89,7 @@ export function WritingView({ locale }: { locale: Locale }) {
   const posts = getPostSummaries(locale);
   return (
     <section>
-      <PageHead
-        title={t.title}
-        desc={t.lead}
-        locale={locale}
-        action={
-          <a
-            className="writing-feed-link"
-            href={localizePath("/writing", locale) + "/feed.xml"}
-          >
-            RSS ↗
-          </a>
-        }
-      />
-      <div className="writing-feed" aria-hidden="true" />
+      <PageHead title={t.title} />
       <Suspense
         fallback={
           <div className="writing-post-list">
@@ -196,7 +183,6 @@ export function PostView({ slug, locale }: { slug: string; locale: Locale }) {
   const index = posts.findIndex((item) => item.slug === post.slug);
   const previous = index >= 0 ? posts[index - 1] : undefined;
   const next = index >= 0 ? posts[index + 1] : undefined;
-  const hasEnglish = hasEnglishTranslation(post.slug);
   const contentLang = post.untranslated || locale === "zh" ? "zh-Hant" : "en";
   const article = {
     "@context": "https://schema.org",
@@ -212,20 +198,6 @@ export function PostView({ slug, locale }: { slug: string; locale: Locale }) {
     image: post.cover ? SITE_URL + post.cover : undefined,
     wordCount: post.wordCount,
   };
-  const languageLinks = [
-    ...(locale === "en"
-      ? [{ code: "zh-TW", label: t.original, href: `/writing/${post.slug}` }]
-      : hasEnglish
-        ? [{ code: "en", label: t.english, href: `/en/writing/${post.slug}` }]
-        : []),
-    ...Object.entries(post.translations)
-      .filter(([code]) => code !== "en" || (!hasEnglish && locale === "zh"))
-      .map(([code, href]) => ({
-        code,
-        label: code === "en" ? "English" : "日本語",
-        href,
-      })),
-  ];
   return (
     <article className="blog-article" lang={contentLang}>
       {!post.unlisted && !post.untranslated && (
@@ -293,16 +265,6 @@ export function PostView({ slug, locale }: { slug: string; locale: Locale }) {
             </svg>
             {t.minutes(post.readingMinutes)}
           </li>
-          {languageLinks.length > 0 && (
-            <li className="blog-translations">
-              <span>{t.otherLanguages}</span>
-              {languageLinks.map((link) => (
-                <a href={link.href} hrefLang={link.code} key={link.code}>
-                  {link.label} {link.href.startsWith("/") ? "→" : "↗"}
-                </a>
-              ))}
-            </li>
-          )}
         </ul>
         {post.untranslated && (
           <p className="blog-untranslated" lang="en" role="note">
@@ -356,11 +318,7 @@ export function PostView({ slug, locale }: { slug: string; locale: Locale }) {
           </nav>
         </div>
         <aside className="blog-article-sidebar" data-lenis-prevent>
-          <ArticleToc
-            headings={post.headings}
-            title={post.title}
-            backHref={localizePath("/writing", locale)}
-          />
+          <ArticleToc headings={post.headings} />
         </aside>
       </div>
       <GuestbookSection pagePath={post.path} />

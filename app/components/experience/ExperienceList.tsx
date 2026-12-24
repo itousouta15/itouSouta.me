@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { EXPERIENCE, EXPERIENCE_SECTIONS } from "../../data/experience";
 import { experienceImageThumb } from "../../lib/imageThumb";
 import type { Locale } from "../../lib/i18n";
@@ -17,8 +18,19 @@ const TEXT = {
   },
 };
 
-export default function ExperienceList({ locale = "zh" }: { locale?: Locale }) {
+export default function ExperienceList({
+  locale = "zh",
+  action,
+}: {
+  locale?: Locale;
+  /** 放在第一個分類標題右邊的連結（履歷）。 */
+  action?: ReactNode;
+}) {
   const t = TEXT[locale];
+  // 第一個有內容的分類帶著 action；其他分類照舊只有標題。
+  const firstId = EXPERIENCE_SECTIONS.find(({ title }) =>
+    EXPERIENCE.some((item) => item.category === title)
+  )?.id;
   return (
     <div>
       {EXPERIENCE_SECTIONS.map(({ id, title }) => {
@@ -39,7 +51,14 @@ export default function ExperienceList({ locale = "zh" }: { locale?: Locale }) {
 
         return (
           <section key={id} className="exp-group" aria-labelledby={id}>
-            <h2 id={id}>{experienceSectionTitle(title, locale)}</h2>
+            {action && id === firstId ? (
+              <div className="exp-group-head">
+                <h2 id={id}>{experienceSectionTitle(title, locale)}</h2>
+                {action}
+              </div>
+            ) : (
+              <h2 id={id}>{experienceSectionTitle(title, locale)}</h2>
+            )}
             <ul className="exp-entries" role="list">
               {items.map((item) => {
                 const images = [

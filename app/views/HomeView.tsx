@@ -3,7 +3,6 @@ import { localizePath, type Locale } from "../lib/i18n";
 import { ROLES, TILE_COLS } from "../data";
 import TileIcon from "../components/TileIcon";
 import { TILE_ICON_META } from "../components/tileIconMeta";
-import GithubGlyph from "../components/GithubGlyph";
 import GithubContributionCard from "../components/home/GithubContributionCard";
 import {
   LanyardProvider,
@@ -15,9 +14,9 @@ import HeroFace from "../components/home/HeroFace";
 import HomeQuoteFont from "../components/home/HomeQuoteFont";
 import BadgeShape from "../components/home/BadgeShape";
 import NameRotator from "../components/home/NameRotator";
-import DecorativeImage from "../components/DecorativeImage";
 import ViewportAnimations from "../components/home/ViewportAnimations";
 import VisitorImpressionsCard from "../components/home/VisitorImpressionsCard";
+import HomeBento from "../components/home/HomeBento";
 
 const TEXT = {
   zh: {
@@ -31,14 +30,6 @@ const TEXT = {
     heroSub: "一個喜歡 VOCALOID 和寫扣的怪人",
     about: "關於我",
     blog: "BLOG",
-    writing: "文章",
-    writingGhost: "文",
-    likes: ["喜歡", "的東西"],
-    links: "友鏈",
-    linksGhost: "友",
-    experience: "經歷",
-    experienceGhost: "歷",
-    projects: "一些專案們",
   },
   en: {
     avatarAlt: "Jia-Ruei Kuo / itouSouta",
@@ -51,14 +42,6 @@ const TEXT = {
     heroSub: "A Student who loves VOCALOID and coding",
     about: "About me",
     blog: "BLOG",
-    writing: "Writing",
-    writingGhost: "文",
-    likes: ["Things", "I like"],
-    links: "Links",
-    linksGhost: "友",
-    experience: "Experience",
-    experienceGhost: "歷",
-    projects: "Projects",
   },
 } as const;
 
@@ -227,89 +210,8 @@ function HomeContent({ locale }: { locale: Locale }) {
         {/* Visitor impressions */}
         <VisitorImpressionsCard />
 
-        {/* Bento: nav cards */}
-        <div className="bento">
-          <Link
-            className="bento-thoughts nav-card"
-            href={to("/writing")}
-            style={{ textDecoration: "none", color: "inherit" }}
-          >
-            <div>
-              <div className="card-kicker">WRITING</div>
-              <div className="nav-card-title">{t.writing}</div>
-            </div>
-            <span className="nav-card-ghost" aria-hidden>
-              {t.writingGhost}
-            </span>
-            <span className="nav-card-arrow">↗</span>
-          </Link>
-
-          <Link
-            className="bento-likes card-likes"
-            href={to("/likes")}
-            style={{ textDecoration: "none", color: "inherit" }}
-          >
-            <DecorativeImage
-              className="card-likes-img"
-              src="/assets/likes/art-miku.webp"
-              loading="eager"
-              fetchPriority="high"
-            />
-            <div className="card-body">
-              <div className="card-title-lg">
-                {t.likes[0]}
-                <br />
-                {t.likes[1]}
-              </div>
-            </div>
-            <span className="corner-notch" aria-hidden="true">
-              <span className="card-arrow-lg">↗</span>
-            </span>
-          </Link>
-
-          <Link
-            className="bento-friends nav-card"
-            href={to("/links")}
-            style={{ textDecoration: "none", color: "inherit" }}
-          >
-            <div>
-              <div className="card-kicker">LINKS</div>
-              <div className="nav-card-title">{t.links}</div>
-            </div>
-            <span className="nav-card-ghost" aria-hidden>
-              {t.linksGhost}
-            </span>
-            <span className="nav-card-arrow">↗</span>
-          </Link>
-
-          <Link
-            className="bento-experience nav-card"
-            href={to("/experience")}
-            style={{ textDecoration: "none", color: "inherit" }}
-          >
-            <div>
-              <div className="card-kicker">JOURNEY</div>
-              <div className="nav-card-title">{t.experience}</div>
-            </div>
-            <span className="nav-card-ghost" aria-hidden>
-              {t.experienceGhost}
-            </span>
-            <span className="nav-card-arrow">↗</span>
-          </Link>
-
-          <Link
-            className="bento-projects card-projects"
-            href={to("/projects")}
-            style={{ textDecoration: "none", color: "inherit" }}
-          >
-            <GithubGlyph className="card-projects-glyph" fill="var(--tx)" />
-            <div className="card-body-sm">
-              <div className="card-kicker">PROJECTS</div>
-              <div className="card-title-md">{t.projects}</div>
-            </div>
-            <span className="card-arrow-sm">↗</span>
-          </Link>
-        </div>
+        {/* Bento: previews of writing, likes, friends, experience, projects */}
+        <HomeBento locale={locale} />
 
         {/* GitHub contribution graph */}
         <GithubContributionCard />

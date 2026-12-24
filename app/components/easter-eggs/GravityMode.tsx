@@ -17,7 +17,7 @@ const ATOMIC_SELECTOR =
   "a, button, input, img, svg, canvas, video, .tile, .role-chip, .badge, .dc-act";
 // 走訪時要略過的東西（腳本、載入畫面、還原按鈕本身）
 const SKIP_SELECTOR =
-  "script, style, link, noscript, .site-loader, #gravity-exit, .cmdk-overlay";
+  "script, style, link, noscript, .site-loader, #gravity-exit, .search-panel";
 
 const GRAVITY = 0.7; // 每幀增加的向下速度
 const RESTITUTION = 0.3; // 碰撞後的彈性（0 = 不彈，1 = 完全彈回）

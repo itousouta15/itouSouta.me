@@ -31,7 +31,7 @@ export default function LinksView({ locale }: { locale: Locale }) {
   const links = linksFor(locale);
   return (
     <section style={{ paddingBottom: 8 }}>
-      <PageHead title={TEXT[locale].heading} locale={locale} />
+      <PageHead title={TEXT[locale].heading} />
       <div className="links-grid">
         {links.map((l, i) => (
           <a

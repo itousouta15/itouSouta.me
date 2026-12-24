@@ -52,7 +52,7 @@ export async function LikesView({ locale }: { locale: Locale }) {
   return (
     <section style={{ paddingBottom: 8 }}>
       <VtuberLiveWarmup />
-      <PageHead title={TEXT[locale].title} locale={locale} />
+      <PageHead title={TEXT[locale].title} />
       {likeCategoriesFor(locale).map((cat, i) => (
         <LikeCategorySection cat={cat} key={cat.key} priorityImages={i === 0} />
       ))}
@@ -89,7 +89,7 @@ export function LikeCategoryView({
 
   return (
     <section style={{ paddingBottom: 8 }}>
-      <PageHead title={cat.label} back="/likes" locale={locale} />
+      <PageHead title={cat.label} />
       <Suspense fallback={null}>
         <LikeFilterGrid items={cat.items} layout={cat.layout} />
       </Suspense>
@@ -113,7 +113,7 @@ export async function MusicView({ locale }: { locale: Locale }) {
 
   return (
     <section style={{ paddingBottom: 8 }}>
-      <PageHead title={TEXT[locale].musicTitle} back="/likes" locale={locale} />
+      <PageHead title={TEXT[locale].musicTitle} />
       <MusicGrid
         tracks={fallback ? getFallbackTracks() : music.tracks}
         fallback={fallback}

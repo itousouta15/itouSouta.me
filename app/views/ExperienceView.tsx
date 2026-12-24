@@ -33,19 +33,21 @@ export default function ExperienceView({ locale }: { locale: Locale }) {
   const t = TEXT[locale];
   return (
     <section>
-      <PageHead
-        title={t.title}
+      <PageHead title={t.title} />
+      <ExperienceList
         locale={locale}
         action={
-          <Link className="btn-ghost" href={localizePath("/resume", locale)}>
+          <Link className="chip-btn" href={localizePath("/resume", locale)}>
             {t.resume}
-            <span className="btn-arrow inset" aria-hidden="true">
+            <span
+              className="chip-btn-arrow chip-btn-arrow--turn"
+              aria-hidden="true"
+            >
               →
             </span>
           </Link>
         }
       />
-      <ExperienceList locale={locale} />
     </section>
   );
 }

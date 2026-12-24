@@ -1,20 +1,16 @@
 /* ===========================================================================
    卡片 hover：底色變淺
-   深色主題原本 --panel 與 --panel2 同色，.nav-card:hover 看不出變化，
+   深色主題原本 --panel 與 --panel2 同色，卡片 hover 看不出變化，
    這裡統一給可點擊的卡片一個明確但輕的變淺。本檔在 globals.css 之後載入，
    同 specificity 下會蓋過原本的 hover 底色。
    =========================================================================== */
 @media (hover: hover) {
-  .nav-card,
   .card-likes,
-  .card-projects,
   .proj-card,
   .like-card:not(.like-card--circle) {
     transition: background-color 0.2s ease;
   }
-  .nav-card:hover,
   .card-likes:hover,
-  .card-projects:hover,
   .proj-card:hover,
   .like-card:not(.like-card--circle):hover {
     background: color-mix(in srgb, #fff 6%, var(--panel));

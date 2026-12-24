@@ -99,14 +99,15 @@ export default function LikeCategorySection({
     <div className="like-category">
       <div className="like-cat-head">
         <div className="like-cat-head-text">
-          <span className="like-cat-en">{cat.en}</span>
           <h2 className="like-cat-title">{cat.label}</h2>
         </div>
         <Link
-          className="like-expand-btn"
+          className="btn-ghost like-expand-btn"
           href={localizePath(`/likes/${cat.key}`, locale)}
+          style={{ textDecoration: "none" }}
         >
-          {locale === "en" ? "See more →" : "查看更多 →"}
+          {locale === "en" ? "See more" : "查看更多"}{" "}
+          <span className="btn-arrow inset">→</span>
         </Link>
       </div>
       <div className="likes-track" ref={trackRef} data-lenis-prevent-wheel>

@@ -101,8 +101,10 @@ function groupResults(items: SearchItem[]) {
 }
 
 export default function CommandPaletteInner({
+  open,
   onClose,
 }: {
+  open: boolean;
   onClose: () => void;
 }) {
   const locale = useLocale();
@@ -160,13 +162,18 @@ export default function CommandPaletteInner({
     return [...pages, ...projects, ...likes, ...links, ...experience];
   }, [locale, t]);
 
+  // On desktop the panel pushes the page aside and the page stays usable;
+  // only on narrow screens, where the panel covers it, is scrolling locked.
   useEffect(() => {
-    inputRef.current?.focus();
+    if (!open) return;
+    inputRef.current?.focus({ preventScroll: true });
+    if (!window.matchMedia("(max-width: 960px)").matches) return;
+    const previous = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => {
-      document.body.style.overflow = "";
+      document.body.style.overflow = previous;
     };
-  }, []);
+  }, [open]);
 
   // 開啟搜尋面板時才載入文章的全文索引，靜態結果可以先顯示。
   useEffect(() => {
@@ -236,7 +243,7 @@ export default function CommandPaletteInner({
   // 鍵盤上下移動時讓選中的項目保持在可視範圍內
   useEffect(() => {
     listRef.current
-      ?.querySelector(".cmdk-item.active")
+      ?.querySelector(".search-item.is-active")
       ?.scrollIntoView({ block: "nearest" });
   }, [activeIndex]);
 
@@ -274,10 +281,10 @@ export default function CommandPaletteInner({
       }
       if (query.trim() === "114514") {
         onClose();
-        // 讓搜尋面板先 unmount，再啟動 Google Gravity 彩蛋
+        // 等搜尋面板播完收合動畫、unmount 之後，再啟動 Google Gravity 彩蛋
         setTimeout(
           () => window.dispatchEvent(new Event("gravity:activate")),
-          0
+          450
         );
         return;
       }
@@ -287,61 +294,96 @@ export default function CommandPaletteInner({
   };
 
   return (
-    <div
-      className="cmdk-overlay"
+    <aside
+      className={`search-panel${open ? "" : " is-closing"}`}
       role="dialog"
-      aria-modal="true"
+      aria-modal="false"
       aria-label={t.dialog}
+      onKeyDown={(e) => {
+        if (e.key === "Escape") onClose();
+      }}
     >
-      <button
-        type="button"
-        className="cmdk-close"
-        onClick={onClose}
-        aria-label={t.close}
-      >
-        ✕
-      </button>
-      <div className="cmdk-panel">
-        <input
-          ref={inputRef}
-          className="cmdk-input"
-          type="text"
-          placeholder={t.placeholder}
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          onKeyDown={onKeyDown}
-        />
-        <div className="cmdk-hint">{t.hint}</div>
-        {/* 電腦版 Lenis 不攔截搜尋結果內部的捲動。 */}
-        <div className="cmdk-results" ref={listRef} data-lenis-prevent>
-          {results.length === 0 && <div className="cmdk-empty">{t.empty}</div>}
+      <div className="search-panel-head">
+        <label className="search-field">
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+            aria-hidden="true"
+          >
+            <circle cx="11" cy="11" r="7" />
+            <path d="M21 21l-4.3-4.3" />
+          </svg>
+          <input
+            ref={inputRef}
+            type="text"
+            placeholder={t.placeholder}
+            aria-label={t.dialog}
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={onKeyDown}
+          />
+        </label>
+        <button
+          type="button"
+          className="search-close"
+          onClick={onClose}
+          aria-label={t.close}
+        >
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.4"
+            strokeLinecap="round"
+            aria-hidden="true"
+          >
+            <path d="M6 6l12 12M18 6L6 18" />
+          </svg>
+        </button>
+      </div>
+      <div className="search-hint">{t.hint}</div>
+      {/* 電腦版 Lenis 不攔截搜尋結果內部的捲動。 */}
+      <div className="search-results" ref={listRef} data-lenis-prevent>
+        {/* Keyed by the query so every new search replays the cascade. */}
+        <div className="search-results-inner" key={query}>
+          {results.length === 0 && (
+            <div className="search-empty">{t.empty}</div>
+          )}
           {groups.map((group) => (
-            <div className="cmdk-group" key={group.category}>
-              <div className="cmdk-group-head">{group.category}</div>
+            <section className="search-group" key={group.category}>
+              <div className="search-group-head">{group.category}</div>
               {group.items.map((item) => {
                 const flatIndex = results.indexOf(item);
                 return (
                   <button
                     type="button"
                     key={item.id}
-                    className={`cmdk-item ${flatIndex === activeIndex ? "active" : ""}`}
+                    className={`search-item${flatIndex === activeIndex ? " is-active" : ""}`}
+                    style={{ "--i": flatIndex } as React.CSSProperties}
                     onMouseEnter={() => setActiveIndex(flatIndex)}
                     onClick={() => goTo(item)}
                   >
-                    <span className="cmdk-item-title">{item.title}</span>
+                    <span className="search-item-title">{item.title}</span>
                     {item.sub && (
-                      <span className="cmdk-item-sub">{item.sub}</span>
+                      <span className="search-item-sub">{item.sub}</span>
                     )}
-                    <span className="cmdk-item-arrow">
+                    <span className="search-item-arrow" aria-hidden="true">
                       {item.external ? "↗" : "→"}
                     </span>
                   </button>
                 );
               })}
-            </div>
+            </section>
           ))}
         </div>
       </div>
-    </div>
+    </aside>
   );
 }

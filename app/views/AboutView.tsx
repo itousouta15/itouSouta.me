@@ -70,23 +70,27 @@ export async function AboutView({ locale }: { locale: Locale }) {
     .slice(0, 6);
   return (
     <section style={{ paddingBottom: 8 }}>
-      <PageHead
-        title={t.title}
-        locale={locale}
-        action={
-          <Link className="btn-ghost" href={localizePath("/resume", locale)}>
-            {t.resume}
-            <span className="btn-arrow inset" aria-hidden="true">
-              →
-            </span>
-          </Link>
-        }
-      />
+      <PageHead title={t.title} />
       <div className="about-grid">
         <div className="about-main">
+          <div className="about-main-head">
+            <div className="about-lead">
+              {locale === "zh"
+                ? "ciallo～ 我是 itouSouta"
+                : "Ciallo～ I'm itouSouta"}
+            </div>
+            <Link className="chip-btn" href={localizePath("/resume", locale)}>
+              {t.resume}
+              <span
+                className="chip-btn-arrow chip-btn-arrow--turn"
+                aria-hidden="true"
+              >
+                →
+              </span>
+            </Link>
+          </div>
           {locale === "zh" ? (
             <>
-              <div className="about-lead">ciallo～ 我是 itouSouta</div>
               <p className="about-p">
                 一個喜歡 VOCALOID 和寫扣的怪人。
                 會做點術曲和畫點插寫扣，偶爾寫點程式/ᐠ｡ꞈ｡ᐟ\
@@ -102,7 +106,6 @@ export async function AboutView({ locale }: { locale: Locale }) {
             </>
           ) : (
             <>
-              <div className="about-lead">Ciallo～ I&apos;m itouSouta</div>
               <p className="about-p">
                 A Student who loves VOCALOID and coding. I make a bit of
                 VOCALOID music, draw a little, and write code now and then.

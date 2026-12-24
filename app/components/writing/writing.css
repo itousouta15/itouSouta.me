@@ -1,13 +1,3 @@
-/* 標題列下方的分隔線（RSS 連結已移到 PageHead 的 action）。 */
-.writing-feed {
-  margin: -12px 0 28px;
-  border-bottom: 2px solid var(--bd2);
-}
-.writing-feed-link {
-  color: var(--dim);
-  font-size: 12px;
-  text-decoration: none;
-}
 .writing-layout {
   display: grid;
   grid-template-columns: 220px minmax(0, 1fr);
@@ -69,35 +59,88 @@
 .writing-month-button:hover {
   background: var(--inset);
 }
-.writing-timeline-all {
-  color: var(--dim);
-  padding: 4px 0 8px;
-  border: 0;
-  background: transparent;
-  cursor: pointer;
-  font: inherit;
-  font-size: 12px;
-}
-.writing-timeline-hint {
-  display: none;
-}
-.writing-timeline-all[aria-pressed="true"] {
-  color: var(--blue);
-}
 .writing-timeline-year + .writing-timeline-year {
-  margin-top: 18px;
+  margin-top: 2px;
 }
 .writing-timeline-year h3 {
-  margin: 4px 0 8px;
-  color: var(--mute);
-  font:
-    12px "JetBrains Mono",
-    monospace;
+  margin: 0;
+  font-size: inherit;
 }
-.writing-timeline-months {
+/* A year is a row; its months open beneath it. */
+.writing-year-button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--dim);
+  font:
+    700 14px "JetBrains Mono",
+    monospace;
+  text-align: left;
+  cursor: pointer;
+}
+.writing-year-label {
+  flex: 1;
+}
+.writing-year-count {
+  font-size: 11px;
+  font-weight: 400;
+  opacity: 0.7;
+}
+.writing-year-chevron {
+  flex: none;
+  color: var(--mute);
+}
+.writing-timeline-year.is-open .writing-year-chevron {
+  transform: rotate(90deg);
+}
+.writing-year-button[aria-expanded="true"] {
+  color: var(--tx);
+}
+.writing-year-button[data-active] {
+  color: var(--blue);
+}
+.writing-year-button:hover,
+.writing-year-button:focus-visible {
+  background: var(--inset);
+}
+/* 0fr -> 1fr opens the panel without measuring its height. The clip box is
+   padded left (and pulled back with a negative margin) so the month dots,
+   which sit just outside the list's border, are not cut off. */
+.writing-year-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+}
+.writing-timeline-year.is-open .writing-year-panel {
+  grid-template-rows: 1fr;
+}
+.writing-year-clip {
+  min-height: 0;
+  overflow: hidden;
+  padding: 0 0 0 10px;
+  margin-left: -10px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .writing-year-panel {
+    transition: grid-template-rows 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .writing-year-chevron {
+    transition: transform 0.3s var(--spring);
+  }
+  .writing-year-button {
+    transition:
+      background 0.2s ease,
+      color 0.2s ease;
+  }
+}.writing-timeline-months {
   list-style: none;
   padding: 0 0 0 10px;
-  margin: 0 0 0 4px;
+  margin: 2px 0 8px 14px;
   border-left: 2px solid var(--bd2);
 }
 .writing-timeline-months > li {
@@ -698,9 +741,12 @@
   max-width: 100%;
   margin: 24px 0;
   -webkit-overflow-scrolling: touch;
+  /* 外框畫在捲動容器上，圓角才會真的裁到表頭底色與格線。 */
+  border: 2px solid var(--bd2);
 }
 .blog-prose table {
-  border-collapse: collapse;
+  border-collapse: separate;
+  border-spacing: 0;
   width: max-content;
   min-width: 100%;
   font-size: 14px;
@@ -708,8 +754,17 @@
 .blog-prose th,
 .blog-prose td {
   padding: 10px 14px;
-  border: 2px solid var(--bd2);
+  border: 0;
+  border-right: 2px solid var(--bd2);
+  border-bottom: 2px solid var(--bd2);
   text-align: left;
+}
+.blog-prose tr > :last-child {
+  border-right: 0;
+}
+.blog-prose tbody tr:last-child > *,
+.blog-prose table > tr:last-child > * {
+  border-bottom: 0;
 }
 .blog-prose th {
   background: var(--panel);
@@ -1176,69 +1231,45 @@
 @media (max-width: 760px) {
   .writing-layout {
     grid-template-columns: minmax(0, 1fr);
+    gap: var(--card-gap);
   }
   .writing-filters {
     position: static;
     max-height: none;
     overflow: visible;
   }
-  .writing-timeline {
-    display: flex;
-    gap: 20px;
-    overflow-x: auto;
-    min-width: 0;
-    max-width: 100%;
-    padding-bottom: 4px;
-    scrollbar-width: thin;
-  }
-  .writing-timeline-hint {
-    display: inline;
-    float: right;
-    color: var(--mute);
-    font-size: 10px;
-  }
-  .writing-timeline-all {
-    flex: none;
-    align-self: center;
-    min-height: 44px;
-  }
-  .writing-timeline-year {
-    flex: none;
-  }
-  .writing-timeline-year + .writing-timeline-year {
-    margin-top: 0;
-  }
+  /* Years stay a vertical list; an opened year lays its months out as a
+     row of pills instead of the desktop's dotted rail. */
   .writing-timeline-months {
     display: flex;
+    flex-wrap: wrap;
     gap: 8px;
-    position: relative;
     border-left: 0;
-    margin-left: 0;
-    padding: 18px 0 4px;
-  }
-  .writing-timeline-months::before {
-    content: "";
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 8px;
-    height: 2px;
-    background: var(--bd2);
+    margin: 2px 0 8px 0;
+    padding: 4px 10px 4px;
   }
   .writing-timeline-months > li {
-    flex: 0 0 64px;
     margin: 0;
   }
   .writing-month-button {
+    width: auto;
     min-height: 44px;
-    padding: 8px 6px;
+    padding: 8px 16px;
+    gap: 10px;
+    border-radius: var(--r-pill);
+    background: var(--inset);
   }
   .writing-month-button::before {
-    left: calc(50% - 4px);
-    top: -14px;
+    display: none;
   }
-  .writing-post-list {
+  .writing-month-button[aria-pressed="true"] {
+    background: color-mix(in srgb, var(--blue) 22%, transparent);
+  }
+  .writing-year-button {
+    min-height: 48px;
+  }  .writing-post-list {
     grid-template-columns: minmax(0, 1fr);
+    gap: var(--card-gap);
   }
   .writing-post-card h2 {
     font-size: 25px;
@@ -1532,47 +1563,49 @@
   padding-right: 44px;
 }
 
-/* The date line rises into the cover as a tab, the way emtech's hero title
-   bites into its artwork: a rounded top-right corner, and concave joins where
-   it meets the cover's bottom edge and the card's left edge. */
+/* The date line stands up into the cover as a tab, the way emtech's hero
+   title bites into its artwork. It is flush with the card's left edge, has a
+   rounded top-right corner, and where its right edge meets the cover's bottom
+   edge the card flares out in an inverted (concave) corner. The tab rises
+   --tab-rise above the card body, whose top edge is the cover's bottom edge,
+   so the flare is a --tab-join square whose bottom sits exactly on that edge.
+   Both radii fit inside the rise: the flare must not climb past the tab's
+   rounded corner. */
 .writing-post-cover-frame + .writing-post-card-body .writing-post-meta {
-  --tab-r: var(--r-md);
+  --tab-rise: 40px;
+  --tab-join: 18px;
+  --tab-pad-x: 24px; /* the body's own side padding */
   position: relative;
   width: fit-content;
   max-width: calc(100% - 32px);
-  margin: -44px 0 0 -24px;
-  padding: 14px 20px 8px 24px;
+  /* The body has 22px of top padding; pull the tab up past it and out of the
+     body by the rise. The bottom margin keeps the title where it was. */
+  margin: calc(-22px - var(--tab-rise)) 0 12px calc(-1 * var(--tab-pad-x));
+  padding: 14px 22px 12px var(--tab-pad-x);
   background: var(--panel);
   border-top-right-radius: var(--r-lg);
 }
-.writing-post-cover-frame + .writing-post-card-body .writing-post-meta::before,
 .writing-post-cover-frame + .writing-post-card-body .writing-post-meta::after {
   content: "";
   position: absolute;
-  bottom: 0;
-  width: var(--tab-r);
-  height: var(--tab-r);
+  left: 100%;
+  top: calc(var(--tab-rise) - var(--tab-join));
+  width: var(--tab-join);
+  height: var(--tab-join);
   background: radial-gradient(
     circle at 100% 0,
-    transparent calc(var(--tab-r) - 0.5px),
-    var(--panel) var(--tab-r)
+    transparent calc(var(--tab-join) - 0.5px),
+    var(--panel) var(--tab-join)
   );
   pointer-events: none;
 }
-.writing-post-cover-frame + .writing-post-card-body .writing-post-meta::before {
-  left: 0;
-  bottom: 100%;
-}
-.writing-post-cover-frame + .writing-post-card-body .writing-post-meta::after {
-  left: 100%;
-}
 @media (max-width: 960px) {
   .writing-post-cover-frame + .writing-post-card-body .writing-post-meta {
-    margin: -40px 0 0 -18px;
-    padding-left: 18px;
+    --tab-pad-x: 18px;
+    --tab-rise: 36px;
+    --tab-join: 16px;
   }
 }
-
 .blog-article-cover-frame,
 .blog-code-block {
   border-radius: var(--r-lg);

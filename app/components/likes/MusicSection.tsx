@@ -17,16 +17,17 @@ export default function MusicSection({ tracks }: MusicSnapshot) {
     <div className="like-category">
       <div className="like-cat-head">
         <div className="like-cat-head-text">
-          <span className="like-cat-en">MUSIC</span>
           <h2 className="like-cat-title">
             {locale === "en" ? "Music" : "音樂"}
           </h2>
         </div>
         <Link
-          className="like-expand-btn"
+          className="btn-ghost like-expand-btn"
           href={localizePath("/likes/music", locale)}
+          style={{ textDecoration: "none" }}
         >
-          {locale === "en" ? "See more →" : "查看更多 →"}
+          {locale === "en" ? "See more" : "查看更多"}{" "}
+          <span className="btn-arrow inset">→</span>
         </Link>
       </div>
       <div className="music-artist-row" ref={rowRef} data-lenis-prevent-wheel>
