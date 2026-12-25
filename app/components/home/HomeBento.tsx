@@ -6,7 +6,7 @@ import { projectCoverThumb } from "../../lib/imageThumb";
 import { localizePath, type Locale } from "../../lib/i18n";
 import { linksFor, projectsFor } from "../../lib/localizedData";
 import { getPostSummaries } from "../../lib/posts";
-import { projectPath } from "../../lib/projectRoutes";
+import { projectPath } from "../../lib/projectUrls";
 
 const TEXT = {
   zh: {

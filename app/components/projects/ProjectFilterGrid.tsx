@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { Suspense, useMemo } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import type { Project } from "../../data";
@@ -9,7 +9,7 @@ import {
   matchesProject,
   projectPath,
   projectSearchPath,
-} from "../../lib/projectRoutes";
+} from "../../lib/projectUrls";
 import { projectCoverThumb } from "../../lib/imageThumb";
 import { localizePath, type Locale } from "../../lib/i18n";
 import { useLocale } from "../../lib/useLocale";
@@ -45,18 +45,31 @@ const TEXT = {
   },
 };
 
+/** 列表卡片與搜尋需要的欄位；其餘（截圖、連結、icon…）只有詳細頁會用到，不送到 client。 */
+export type ProjectCardItem = Pick<
+  Project,
+  "slug" | "category" | "title" | "desc" | "cover" | "content" | "kicker" | "tags"
+>;
+
+type RepoInfoMap = Record<string, GithubRepoInfo | null>;
+
+// 首屏大約看得到前幾張卡片，封面先載、提高優先權改善 LCP；其餘維持 lazy。
+const PRIORITY_COVERS = 3;
+
 function ProjectCards({
   projects,
   query,
   view,
   repoInfoBySlug,
   locale,
+  active,
 }: {
-  projects: Project[];
+  projects: ProjectCardItem[];
   query: string;
   view?: "design";
-  repoInfoBySlug: Record<string, GithubRepoInfo | null>;
+  repoInfoBySlug: RepoInfoMap;
   locale: Locale;
+  active: boolean;
 }) {
   const t = TEXT[locale];
   const params = new URLSearchParams();
@@ -64,7 +77,8 @@ function ProjectCards({
   if (view) params.set("view", view);
   return (
     <div className="proj-grid">
-      {projects.map((p) => {
+      {projects.map((p, i) => {
+        const priority = active && i < PRIORITY_COVERS;
         const stars = repoInfoBySlug[p.slug]?.stars;
         const href =
           localizePath(projectPath(p), locale) +
@@ -76,7 +90,8 @@ function ProjectCards({
                 className="proj-cover"
                 src={projectCoverThumb(p.cover)}
                 alt={t.preview(p.title)}
-                loading="lazy"
+                loading={priority ? "eager" : "lazy"}
+                fetchPriority={priority ? "high" : undefined}
                 decoding="async"
               />
             </div>
@@ -103,18 +118,42 @@ function ProjectCards({
   );
 }
 
-export default function ProjectFilterGrid({
+type GridProps = { items: ProjectCardItem[]; repoInfoBySlug: RepoInfoMap };
+
+/**
+ * /projects 是靜態頁（ISR），build 時沒有 query string。useSearchParams 在靜態
+ * 預渲染時會往上找最近的 Suspense 改成 client render，所以 fallback 直接用預設
+ * 狀態（開發分頁、無搜尋）把整個列表渲染進 HTML；hydrate 後再換成讀網址的版本。
+ */
+export default function ProjectFilterGrid(props: GridProps) {
+  return (
+    <Suspense
+      fallback={<ProjectFilterGridView {...props} query="" designView={false} />}
+    >
+      <ProjectFilterGridWithParams {...props} />
+    </Suspense>
+  );
+}
+
+function ProjectFilterGridWithParams(props: GridProps) {
+  const searchParams = useSearchParams();
+  return (
+    <ProjectFilterGridView
+      {...props}
+      query={searchParams.get("q") ?? ""}
+      designView={searchParams.get("view") === "design"}
+    />
+  );
+}
+
+function ProjectFilterGridView({
   items,
   repoInfoBySlug,
-}: {
-  items: Project[];
-  repoInfoBySlug: Record<string, GithubRepoInfo | null>;
-}) {
+  query,
+  designView,
+}: GridProps & { query: string; designView: boolean }) {
   const locale = useLocale();
   const t = TEXT[locale];
-  const searchParams = useSearchParams();
-  const designView = searchParams.get("view") === "design";
-  const query = searchParams.get("q") ?? "";
   const filtered = useMemo(
     () =>
       items
@@ -129,7 +168,7 @@ export default function ProjectFilterGrid({
         }),
     [items, query, repoInfoBySlug]
   );
-  const inCategory = (p: Project, category: "development" | "design") =>
+  const inCategory = (p: ProjectCardItem, category: "development" | "design") =>
     Array.isArray(p.category)
       ? p.category.includes(category)
       : p.category === category;
@@ -245,6 +284,7 @@ export default function ProjectFilterGrid({
             query={query}
             repoInfoBySlug={repoInfoBySlug}
             locale={locale}
+            active={!designView}
           />
         ) : (
           <div className="likes-empty">
@@ -272,6 +312,7 @@ export default function ProjectFilterGrid({
             view="design"
             repoInfoBySlug={repoInfoBySlug}
             locale={locale}
+            active={designView}
           />
         ) : (
           <div className="likes-empty">

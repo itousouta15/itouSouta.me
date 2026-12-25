@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { EXPERIENCE } from "../../data";
-import { projectPath } from "../../lib/projectRoutes";
+import { projectPath } from "../../lib/projectUrls";
 import { localizePath } from "../../lib/i18n";
 import { useLocale } from "../../lib/useLocale";
 import {

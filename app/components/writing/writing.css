@@ -741,8 +741,8 @@
   max-width: 100%;
   margin: 24px 0;
   -webkit-overflow-scrolling: touch;
-  /* 外框畫在捲動容器上，圓角才會真的裁到表頭底色與格線。 */
-  border: 2px solid var(--bd2);
+  /* No outline: the rounded corners (set with the other shapes below) clip the
+     header fill, and the table reads through that fill and faint row rules. */
 }
 .blog-prose table {
   border-collapse: separate;
@@ -753,14 +753,11 @@
 }
 .blog-prose th,
 .blog-prose td {
-  padding: 10px 14px;
+  padding: 12px 18px;
   border: 0;
-  border-right: 2px solid var(--bd2);
-  border-bottom: 2px solid var(--bd2);
+  /* A quiet row rule: the faint --bd tone, no column lines. */
+  border-bottom: 2px solid var(--bd);
   text-align: left;
-}
-.blog-prose tr > :last-child {
-  border-right: 0;
 }
 .blog-prose tbody tr:last-child > *,
 .blog-prose table > tr:last-child > * {
@@ -768,7 +765,9 @@
 }
 .blog-prose th {
   background: var(--panel);
-  font-weight: 500;
+  color: var(--tx);
+  font-weight: 700;
+  border-bottom-color: transparent;
 }
 .blog-prose hr {
   border: 0;
@@ -1575,12 +1574,13 @@
   --tab-rise: 40px;
   --tab-join: 18px;
   --tab-pad-x: 24px; /* the body's own side padding */
+  --tab-pad-top: 22px; /* ...and its top padding */
   position: relative;
   width: fit-content;
   max-width: calc(100% - 32px);
   /* The body has 22px of top padding; pull the tab up past it and out of the
      body by the rise. The bottom margin keeps the title where it was. */
-  margin: calc(-22px - var(--tab-rise)) 0 12px calc(-1 * var(--tab-pad-x));
+  margin: calc(-1 * (var(--tab-pad-top) + var(--tab-rise))) 0 12px calc(-1 * var(--tab-pad-x));
   padding: 14px 22px 12px var(--tab-pad-x);
   background: var(--panel);
   border-top-right-radius: var(--r-lg);
@@ -1602,6 +1602,7 @@
 @media (max-width: 960px) {
   .writing-post-cover-frame + .writing-post-card-body .writing-post-meta {
     --tab-pad-x: 18px;
+    --tab-pad-top: 18px; /* .writing-post-card-body is 18px all round here */
     --tab-rise: 36px;
     --tab-join: 16px;
   }

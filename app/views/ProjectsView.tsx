@@ -5,7 +5,9 @@ import { notFound, permanentRedirect } from "next/navigation";
 import PageHead from "../components/PageHead";
 import ProjectBackLink from "../components/projects/ProjectBackLink";
 import ProjectDetailBody from "../components/projects/ProjectDetailBody";
-import ProjectFilterGrid from "../components/projects/ProjectFilterGrid";
+import ProjectFilterGrid, {
+  type ProjectCardItem,
+} from "../components/projects/ProjectFilterGrid";
 import { PROJECTS } from "../data";
 import { getAllRepoInfo } from "../lib/github";
 import { localizePath, type Locale } from "../lib/i18n";
@@ -37,42 +39,29 @@ export function projectsMetadata(locale: Locale): Metadata {
   });
 }
 
-export async function ProjectsView({
-  locale,
-  searchParams,
-}: {
-  locale: Locale;
-  searchParams: {
-    project?: string | string[];
-    q?: string | string[];
-    view?: string | string[];
-  };
-}) {
-  const legacySlug =
-    typeof searchParams.project === "string" ? searchParams.project : "";
-  const legacyProject = findProject(legacySlug);
-  if (legacyProject) {
-    const query = typeof searchParams.q === "string" ? searchParams.q : "";
-    const params = new URLSearchParams();
-    if (query) params.set("q", query);
-    if (searchParams.view === "design") params.set("view", "design");
-    permanentRedirect(
-      localizePath(projectPath(legacyProject), locale) +
-        (params.size ? `?${params}` : "")
-    );
-  }
+// 頁面不讀 searchParams，才能被靜態預渲染（ISR）；舊網址 ?project=<slug> 的
+// 301 轉址改由根目錄 middleware.ts 處理，搜尋/分頁狀態則在 client 端讀網址。
+export async function ProjectsView({ locale }: { locale: Locale }) {
   // GitHub 資料用原始專案（slug 相同）查詢，顯示文字再換成對應語言。
   const repoInfoBySlug = await getAllRepoInfo(PROJECTS);
+  // 只送列表需要的欄位給 client component，截圖、連結等詳細頁才用的資料不進 RSC payload。
+  const items: ProjectCardItem[] = projectsFor(locale).map(
+    ({ slug, category, title, desc, cover, content, kicker, tags }) => ({
+      slug,
+      category,
+      title,
+      desc,
+      cover,
+      content,
+      kicker,
+      tags,
+    })
+  );
 
   return (
     <section style={{ paddingBottom: 8 }}>
       <PageHead title={TEXT[locale].title} />
-      <Suspense fallback={null}>
-        <ProjectFilterGrid
-          items={projectsFor(locale)}
-          repoInfoBySlug={repoInfoBySlug}
-        />
-      </Suspense>
+      <ProjectFilterGrid items={items} repoInfoBySlug={repoInfoBySlug} />
     </section>
   );
 }

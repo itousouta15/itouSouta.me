@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { projectSearchPath } from "../../lib/projectRoutes";
+import { projectSearchPath } from "../../lib/projectUrls";
 import { localizePath } from "../../lib/i18n";
 import { useLocale } from "../../lib/useLocale";
 
