@@ -101,7 +101,7 @@ function HomeContent({ locale }: { locale: Locale }) {
               <span className="sr-only"> · </span>
               <span className="alias">{t.alias}</span>
             </div>
-            <div className="handle">itou.souta15 · 人間になりたい</div>
+            <div className="handle">1tou5outa · 人間になりたい</div>
             <ProfileStatus />
             <div className="divider" />
             <div className="label">{t.aboutLabel}</div>

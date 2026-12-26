@@ -6137,6 +6137,287 @@ body.site-revealed .header {
   color: var(--blue);
 }
 
+/* ---- 關於頁：裝備（EquipmentSection.tsx，資料在 data/equipment.ts） ---- */
+.equip {
+  /* hover 動畫共用的緩曲線：起步快、收尾很長，進出都不會「跳」 */
+  --equip-ease: cubic-bezier(0.25, 0.8, 0.25, 1);
+  margin-top: 28px;
+}
+.equip-head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin-bottom: 18px;
+}
+.equip-title {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--tx);
+}
+.equip-tagline {
+  margin: 0;
+  color: var(--dim);
+  font-size: 13px;
+}
+.equip-group + .equip-group {
+  margin-top: 26px;
+}
+.equip-group-label {
+  margin: 0 0 12px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--mute);
+}
+/* auto-fit：項目少時（目前只有兩台）卡片平均撐滿整排，不會在右邊空一格；
+   之後裝備變多再自動排成三欄、四欄 */
+.equip-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+  gap: 18px;
+}
+/* 橫向卡片：左邊展示區、右邊文字。撐滿整排時才不會變成一張巨大的直式卡片 */
+.equip-card {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  overflow: hidden;
+  border-radius: var(--r-xl);
+  background: var(--panel);
+  color: inherit;
+  text-decoration: none;
+}
+/*
+ * 展示區照產品照的打光來畫：光從正上方打下來（頂端一道往下漸淡的聚光），
+ * 產品站在一塊被照亮的地面上（底部微亮的橢圓），接觸陰影就落在產品正下方。
+ * --floor 是地面線離底部的距離：產品圖貼齊這條線，陰影也對齊這條線。
+ */
+.equip-stage {
+  --floor: 26px;
+  position: relative;
+  flex: 0 0 48%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background:
+    /* 頂光：從上方中央打下來，越往下越暗 */
+    radial-gradient(
+      ellipse 55% 75% at 50% -12%,
+      rgb(255 255 255 / 11%),
+      rgb(255 255 255 / 3%) 55%,
+      transparent 78%
+    ),
+    /* 地面：頂光落在桌面上的那一塊 */
+    radial-gradient(
+        ellipse 46% 16% at 50% calc(100% - var(--floor)),
+        rgb(255 255 255 / 6%),
+        transparent 70%
+      ),
+    /* 四周往外壓暗一點，視線集中在中間 */
+    radial-gradient(
+        ellipse 90% 90% at 50% 40%,
+        transparent 55%,
+        rgb(0 0 0 / 22%)
+      ),
+    var(--inset);
+}
+/* 接觸陰影：貼在地面線上，光在正上方，所以是扁扁的一圈在產品正下方 */
+.equip-stage::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  /* --equip-lift：個別產品往上抬時，陰影跟著抬，才不會跟產品脫節 */
+  bottom: calc(var(--floor) + var(--equip-lift, 0px) - 8px);
+  width: 46%;
+  height: 16px;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgb(0 0 0 / 55%),
+    rgb(0 0 0 / 18%) 60%,
+    transparent
+  );
+  transform: translateX(-50%);
+  transition:
+    transform 0.7s var(--equip-ease),
+    opacity 0.7s var(--equip-ease);
+}
+/* 絕對定位填滿展示區（扣掉內距）再 contain：直式的手機圖才不會把展示區撐高。
+   圖貼齊底部的地面線（object-position 底部），像是放在桌上 */
+.equip-img {
+  position: absolute;
+  z-index: 1;
+  top: 22px;
+  bottom: calc(var(--floor) + var(--equip-lift, 0px));
+  left: 14%;
+  width: 72%;
+  height: calc(100% - 22px - var(--floor) - var(--equip-lift, 0px));
+  object-fit: contain;
+  object-position: 50% 100%;
+  /* 光在正上方，產品自己的影子往正下方落 */
+  filter: drop-shadow(0 12px 10px rgb(0 0 0 / 40%));
+  transition:
+    transform 0.7s var(--equip-ease),
+    filter 0.7s var(--equip-ease);
+}
+/* hover 時頂光微微變亮（疊一層一樣形狀的光，只動 opacity，比較順） */
+.equip-stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 55% 75% at 50% -12%,
+    rgb(255 255 255 / 7%),
+    transparent 70%
+  );
+  opacity: 0;
+  transition: opacity 0.7s var(--equip-ease);
+  pointer-events: none;
+}
+.equip-initial {
+  font-family: var(--font-sans);
+  font-size: 40px;
+  font-weight: 700;
+  color: var(--mute);
+}
+.equip-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 18px 22px;
+}
+.equip-name {
+  font-family: var(--font-sans);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--tx);
+}
+.equip-spec {
+  margin-top: 4px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--mute);
+}
+.equip-note {
+  margin: 10px 0 0;
+  color: var(--dim);
+  font-size: 13px;
+  line-height: 1.7;
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  /* hover：產品被舉向燈光——輕輕浮起、自己的投影變遠變淡，地面上的接觸陰影
+     跟著縮小，頂光微微變亮。幅度小、時間長，進出用同一條緩曲線 */
+  .equip-card:hover .equip-img {
+    transform: translateY(-6px) scale(1.02);
+    filter: drop-shadow(0 20px 16px rgb(0 0 0 / 30%));
+  }
+  .equip-card:hover .equip-stage::after {
+    transform: translateX(-50%) scale(0.86);
+    opacity: 0.55;
+  }
+  .equip-card:hover .equip-stage::before {
+    opacity: 1;
+  }
+}
+/* layout: "grid" 的分組（周邊）：一排四格的小卡，上面展示區、下面文字 */
+.equip-grid.equip-grid--compact {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+/* 小卡不到 300px 寬，用外框那種 40px 大圓角太誇張，降一級 */
+.equip-grid--compact .equip-card {
+  flex-direction: column;
+  border-radius: var(--r-lg);
+}
+/* 5:4 加上 80% 寬的放圖範圍：橫的鍵盤剛好把寬高都用滿（不會上面空一大塊），
+   直的耳機、滑鼠、手錶都撐滿高度，四格看起來一樣高 */
+.equip-grid--compact .equip-stage {
+  --floor: 26px;
+  flex: none;
+  aspect-ratio: 5 / 4;
+}
+.equip-grid--compact .equip-img {
+  top: 34px;
+  left: 18%;
+  width: 64%;
+  height: calc(100% - 34px - var(--floor) - var(--equip-lift, 0px));
+}
+/* 名稱不佔位：疊在展示區底部，hover 時跟著產品浮起來一起淡入 */
+.equip-grid--compact .equip-body {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 30px 20px 16px;
+  background: linear-gradient(
+    to top,
+    rgb(0 0 0 / 70%),
+    rgb(0 0 0 / 35%) 55%,
+    transparent
+  );
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity 0.5s var(--equip-ease),
+    transform 0.7s var(--equip-ease);
+  pointer-events: none;
+}
+.equip-grid--compact .equip-card:hover .equip-body {
+  opacity: 1;
+  transform: none;
+}
+.equip-grid--compact .equip-name {
+  font-size: 15px;
+  color: #fff;
+  text-shadow: 0 1px 6px rgb(0 0 0 / 40%);
+}
+/* 不能 hover 的裝置（手機）：名稱一直顯示，不然根本看不到 */
+@media (hover: none) {
+  .equip-grid--compact .equip-body {
+    opacity: 1;
+    transform: none;
+  }
+}
+.equip-grid--compact .equip-spec {
+  font-size: 11px;
+}
+@media (max-width: 1080px) {
+  .equip-grid.equip-grid--compact {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* 手機太窄放不下左右排，改回上面展示區、下面文字（四格的分組維持兩欄） */
+@media (max-width: 760px) {
+  .equip-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .equip-grid.equip-grid--compact {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .equip-card {
+    flex-direction: column;
+  }
+  .equip-stage {
+    flex: none;
+    aspect-ratio: 16 / 9;
+  }
+  .equip-body {
+    padding: 14px 18px 16px;
+  }
+}
+
 /* ---- 友鏈頁最下面：自己的友鏈資料（LinksSelfCard.tsx） ---- */
 .links-self {
   margin-top: 28px;

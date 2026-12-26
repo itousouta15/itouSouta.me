@@ -3,6 +3,7 @@ import { localizePath, type Locale } from "../lib/i18n";
 import { likeCategoriesFor } from "../lib/localizedData";
 import Link from "next/link";
 import PageHead from "../components/PageHead";
+import EquipmentSection from "../components/about/EquipmentSection";
 import { MUSIC_ARTISTS } from "../data";
 import { likeThumb, cardBgThumb, artistAvatarThumb } from "../lib/imageThumb";
 import { getTopTracks } from "../lib/spotify";
@@ -234,6 +235,7 @@ export async function AboutView({ locale }: { locale: Locale }) {
           </span>
         </Link>
       </div>
+      <EquipmentSection locale={locale} />
     </section>
   );
 }
