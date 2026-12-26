@@ -78,48 +78,8 @@ export default function RootDocument({
           title="itouBLoGa articles (English)"
           href="/en/writing/feed.xml"
         />
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link
-          rel="preconnect"
-          href="https://fonts.gstatic.com"
-          crossOrigin="anonymous"
-        />
-        {/* These stylesheets are large (Google Fonts CJK weights + a homepage-only
-            webfont service) and were render-blocking ~3.8s of first paint.
-            They're fetched eagerly but applied via JS once the browser is idle
-            so initial paint isn't gated on them; existing font-stacks already
-            fall back to system fonts. ChenYuLuoYan 已自架子集（見 globals.css
-            的 @font-face），不再走 emfont。 */}
-        <link
-          rel="preload"
-          as="style"
-          href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+TC:wght@300;400;500;700;900&display=swap"
-        />
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `(function(){
-  var hrefs=["https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+TC:wght@300;400;500;700;900&display=swap"];
-  var homeFont="https://font.emtech.cc/css/LXGWHeartSerif";
-  if(location.pathname==="/"||location.pathname==="/en"){
-    var connect=document.createElement('link');connect.rel='preconnect';connect.href='https://font.emtech.cc';document.head.appendChild(connect);
-    var preload=document.createElement('link');preload.rel='preload';preload.as='style';preload.href=homeFont;preload.setAttribute('data-home-quote-font','');document.head.appendChild(preload);
-    hrefs.push(homeFont);
-  }
-  function apply(){hrefs.forEach(function(href){var l=document.createElement('link');l.rel='stylesheet';l.href=href;if(href===homeFont)l.setAttribute('data-home-quote-font','');document.head.appendChild(l);});}
-  if('requestIdleCallback' in window) requestIdleCallback(apply); else setTimeout(apply,0);
-})();`,
-          }}
-        />
-        <noscript>
-          <link
-            rel="stylesheet"
-            href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+TC:wght@300;400;500;700;900&display=swap"
-          />
-          <link
-            rel="stylesheet"
-            href="https://font.emtech.cc/css/LXGWHeartSerif"
-          />
-        </noscript>
+        {/* 字體全部自架（見 globals.css 的 @font-face）：LINE Seed TW、Logo 手寫字，
+            以及首頁引言的 LXGWHeartSerif 子集（由 HomeView 預載）；等寬字用系統字體。 */}
       </head>
       <body>
         {/* 「郭家睿 / 伊藤蒼太 / itouSouta 是同一個人」這件事，Google 只能靠

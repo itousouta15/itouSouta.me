@@ -8,7 +8,13 @@ import { localizePath } from "../../lib/i18n";
 import { useLocale } from "../../lib/useLocale";
 import MusicCard from "./MusicCard";
 
-export default function MusicSection({ tracks }: MusicSnapshot) {
+export default function MusicSection({
+  tracks,
+  fallback = false,
+}: MusicSnapshot & {
+  /** Spotify 沒資料、改用手動整理的代表曲目時為 true：這些不是排行，不顯示名次 */
+  fallback?: boolean;
+}) {
   const locale = useLocale();
   const rowRef = useRef<HTMLDivElement>(null);
   useHorizontalWheelScroll(rowRef);
@@ -36,6 +42,7 @@ export default function MusicSection({ tracks }: MusicSnapshot) {
             track={track}
             carousel
             priority={index < 2}
+            showRank={!fallback}
             locale={locale}
             key={track.id}
           />

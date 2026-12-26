@@ -11,3 +11,6 @@
 npm-debug.log*
 dev.log
 tsconfig.tsbuildinfo
+
+# LXGW Heart Serif 原檔（~10MB），scripts/subset-quote-font.py 會自動下載
+scripts/font-sources/LXGWHeartSerif.ttf

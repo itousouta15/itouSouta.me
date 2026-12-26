@@ -46,6 +46,10 @@ export function likesMetadata(locale: Locale): Metadata {
 
 export async function LikesView({ locale }: { locale: Locale }) {
   const music = await getMusicSnapshot({ limit: 12, timeRange: "long_term" });
+  // Spotify 沒資料（沒設定憑證或 API 失敗）時，跟 /likes/music 一樣改用手動整理的
+  // 代表曲目，音樂這一區才不會整個消失
+  const fallback = music.tracks.length === 0;
+  const tracks = fallback ? getFallbackTracks().slice(0, 12) : music.tracks;
 
   return (
     <section style={{ paddingBottom: 8 }}>
@@ -53,7 +57,9 @@ export async function LikesView({ locale }: { locale: Locale }) {
       {likeCategoriesFor(locale).map((cat, i) => (
         <LikeCategorySection cat={cat} key={cat.key} priorityImages={i === 0} />
       ))}
-      {music.tracks.length > 0 && <MusicSection {...music} />}
+      {tracks.length > 0 && (
+        <MusicSection tracks={tracks} fallback={fallback} />
+      )}
     </section>
   );
 }

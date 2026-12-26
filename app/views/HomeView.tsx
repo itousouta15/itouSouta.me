@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { preload } from "react-dom";
 import { localizePath, type Locale } from "../lib/i18n";
 import { ROLES, TILE_COLS } from "../data";
 import TileIcon from "../components/TileIcon";
@@ -11,7 +12,6 @@ import {
 } from "../components/status/LanyardCards";
 import AvatarEasterEgg from "../components/easter-eggs/AvatarEasterEgg";
 import HeroFace from "../components/home/HeroFace";
-import HomeQuoteFont from "../components/home/HomeQuoteFont";
 import BadgeShape from "../components/home/BadgeShape";
 import NameRotator from "../components/home/NameRotator";
 import ViewportAnimations from "../components/home/ViewportAnimations";
@@ -46,9 +46,15 @@ const TEXT = {
 } as const;
 
 export default function HomeView({ locale }: { locale: Locale }) {
+  // 引言字體只有 ~5KB，在 <head> 預載，第一次繪製就是正確的字型，不會閃字
+  preload("/assets/fonts/LXGWHeartSerif-quote.woff2", {
+    as: "font",
+    type: "font/woff2",
+    crossOrigin: "anonymous",
+  });
+
   return (
     <LanyardProvider>
-      <HomeQuoteFont />
       <HomeContent locale={locale} />
     </LanyardProvider>
   );

@@ -59,8 +59,8 @@ const C = {
 } as const;
 
 const SERIF = "'Shippori Mincho','Noto Serif TC',Georgia,serif";
-const SANS = "'Noto Sans TC',system-ui,-apple-system,'Segoe UI',sans-serif";
-const MONO = "'JetBrains Mono',Consolas,monospace";
+const SANS = "system-ui,-apple-system,'Segoe UI',sans-serif";
+const MONO = "ui-monospace,Consolas,monospace";
 
 function buildReplyEmail({
   replyNick,

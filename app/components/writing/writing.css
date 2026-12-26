@@ -68,9 +68,7 @@
   border-radius: 3px;
 }
 .writing-month-button > span:last-child {
-  font:
-    11px "JetBrains Mono",
-    monospace;
+  font: 11px var(--font-mono);
   opacity: 0.7;
 }
 .writing-month-button:hover {
@@ -95,9 +93,7 @@
   border-radius: var(--r-sm);
   background: transparent;
   color: var(--dim);
-  font:
-    700 14px "JetBrains Mono",
-    monospace;
+  font: 700 14px var(--font-mono);
   text-align: left;
   cursor: pointer;
 }
@@ -415,9 +411,7 @@
   letter-spacing: 0.04em;
 }
 .blog-toc-position {
-  font:
-    12px "JetBrains Mono",
-    monospace;
+  font: 12px var(--font-mono);
   color: var(--mute);
 }
 .blog-toc-list {
@@ -478,7 +472,7 @@
   display: none;
   /* Portalled to <body>, outside .root, so restate its text styles. */
   color: var(--tx);
-  font-family: "LINE Seed TW", "Noto Sans TC", system-ui, sans-serif;
+  font-family: "LINE Seed TW", system-ui, sans-serif;
 }
 .blog-bar-list a,
 .blog-rail-list a {
@@ -534,7 +528,7 @@
   content: "#";
   margin-right: 0.35em;
   color: var(--blue);
-  font-family: "JetBrains Mono", monospace;
+  font-family: var(--font-mono);
   font-size: 1.1em;
 }
 .blog-prose h3 {
@@ -588,7 +582,7 @@
   margin-bottom: 0;
 }
 .blog-prose code {
-  font-family: "JetBrains Mono", monospace;
+  font-family: var(--font-mono);
   font-size: 0.85em;
 }
 .blog-prose :not(pre) > code {
@@ -623,9 +617,7 @@
 }
 .blog-code-lang {
   color: var(--dim);
-  font:
-    12px "JetBrains Mono",
-    monospace;
+  font: 12px var(--font-mono);
   letter-spacing: 0.04em;
 }
 .blog-code-copy {
@@ -638,7 +630,6 @@
   cursor: pointer;
   font:
     12px "LINE Seed TW",
-    "Noto Sans TC",
     sans-serif;
   transition: color 0.15s ease;
 }
@@ -659,7 +650,7 @@
   padding: 16px 12px 16px 14px;
   border-right: 2px solid var(--bd);
   color: var(--mute);
-  font-family: "JetBrains Mono", monospace;
+  font-family: var(--font-mono);
   font-size: 0.85em;
   line-height: 1.75;
   text-align: right;
@@ -692,7 +683,6 @@
   cursor: pointer;
   font:
     13px "LINE Seed TW",
-    "Noto Sans TC",
     sans-serif;
 }
 .blog-code-expand:hover,
@@ -1104,9 +1094,7 @@
     min-width: 2.4ch;
     padding-top: 2px;
     color: var(--mute);
-    font:
-      12px "JetBrains Mono",
-      monospace;
+    font: 12px var(--font-mono);
     content: "·";
     text-align: center;
   }

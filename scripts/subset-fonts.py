@@ -2,8 +2,8 @@
 
 The full OTF (~3.4 MB per weight) is far larger than the site needs. This keeps
 ASCII, punctuation, Big5 level-1 (common) Traditional Chinese and every
-character that appears in app/ or content/. Rare glyphs fall back to Noto Sans
-TC through the CSS font stack.
+character that appears in app/ or content/. Rare glyphs fall back to the system
+font through the CSS font stack.
 
     pip install fonttools brotli
     python scripts/subset-fonts.py
