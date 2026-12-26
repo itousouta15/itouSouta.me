@@ -210,7 +210,7 @@ svg {
   /* Corner scale, after emtech's 1.875rem cards. Nested surfaces follow the
      concentric rule — inner radius = outer radius − the padding between them —
      floored at --r-sm so small paddings never produce sharp corners. */
-  --r-xl: 50px; /* outer corners (thjcc.org's large card radius) */
+  --r-xl: 40px; /* outer card corners */
   --r-lg: 28px;
   --r-md: 14px;
   --r-sm: 10px;
@@ -6601,7 +6601,7 @@ a.guestbook-nick:hover {
    this file; only the small-screen values are adjusted here. */
 @media (max-width: 760px) {
   :root {
-    --r-xl: 36px;
+    --r-xl: 30px;
     --r-lg: 22px;
     --header-float: 12px;
     --header-h: 68px; /* 11px + 46px buttons + 11px, see .header-inner below */
