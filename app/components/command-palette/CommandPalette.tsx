@@ -44,9 +44,7 @@ export default function CommandPalette() {
     returnFocus.current?.focus({ preventScroll: true });
   }, []);
 
-  useEffect(() => {
-    document.documentElement.classList.toggle("search-open", open);
-  }, [open]);
+  // html.search-open 由面板元件自己切換（見 CommandPaletteInner），才能跟面板動畫同一幀開始。
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {

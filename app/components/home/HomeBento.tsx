@@ -29,32 +29,27 @@ const TEXT = {
 const FRIEND_COUNT = 2;
 const PROJECT_COUNT = 3;
 
+/* 標題本身就是「看全部」的連結，後面跟一顆小圓箭頭；不再另外放一顆「全部」按鈕 */
 function PanelHead({
   title,
   href,
   meta,
-  all,
 }: {
   title: string;
   href: string;
   meta?: string;
-  all: string;
 }) {
   return (
     <div className="bento-panel-head">
-      <h2 className="bento-panel-title">{title}</h2>
-      <div className="bento-panel-actions">
-        {meta && <span className="bento-panel-meta">{meta}</span>}
-        <Link className="chip-btn" href={href}>
-          {all}
-          <span
-            className="chip-btn-arrow chip-btn-arrow--turn"
-            aria-hidden="true"
-          >
+      <h2 className="bento-panel-title">
+        <Link className="bento-panel-link" href={href}>
+          {title}
+          <span className="bento-panel-arrow" aria-hidden="true">
             →
           </span>
         </Link>
-      </div>
+      </h2>
+      {meta && <span className="bento-panel-meta">{meta}</span>}
     </div>
   );
 }
@@ -79,7 +74,7 @@ export default function HomeBento({ locale }: { locale: Locale }) {
   return (
     <div className="bento">
       <section className="bento-panel bento-writing">
-        <PanelHead title={t.writing} href={to("/writing")} all={t.all} />
+        <PanelHead title={t.writing} href={to("/writing")} />
         {latest && (
           // 封面沿用文章列表的 .writing-post-cover-frame：PageTransition 認這個
           // class，點下去會跑「封面飛進文章」的轉場。
@@ -141,7 +136,7 @@ export default function HomeBento({ locale }: { locale: Locale }) {
       />
 
       <section className="bento-panel bento-projects">
-        <PanelHead title={t.projects} href={to("/projects")} all={t.all} />
+        <PanelHead title={t.projects} href={to("/projects")} />
         <ul className="bento-project-row">
           {projects.map((project) => (
             <li key={project.slug}>

@@ -1,13 +1,16 @@
 "use client";
 
-import { Suspense, useEffect, useMemo, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import type { Like } from "../../data";
 import { sortLikesByRating } from "../../lib/sortLikes";
 import { useVtuberLiveStatus } from "../../hooks/useVtuberLiveStatus";
 import { useLocale } from "../../lib/useLocale";
 import LikeCard from "./LikeCard";
+import LikeBookModal from "./LikeBookModal";
 import LikeModalShell from "./LikeModalShell";
+
+type Selected = { like: Like; origin: HTMLElement | null };
 
 const TEXT = {
   zh: { search: "搜尋名稱...", all: "全部", empty: "沒有符合條件的項目" },
@@ -41,12 +44,16 @@ export default function LikeFilterGrid({
   layout,
 }: {
   items: Like[];
-  layout?: "circle" | "square";
+  layout?: "circle" | "square" | "book";
 }) {
   const text = TEXT[useLocale()];
   const [query, setQuery] = useState("");
   const [activeTag, setActiveTag] = useState<string | null>(null);
-  const [selectedLike, setSelectedLike] = useState<Like | null>(null);
+  const [selected, setSelected] = useState<Selected | null>(null);
+  const openFromQuery = useCallback(
+    (like: Like) => setSelected({ like, origin: null }),
+    []
+  );
   const useModal = layout !== "circle";
   const router = useRouter();
   const pathname = usePathname();
@@ -54,7 +61,7 @@ export default function LikeFilterGrid({
   const liveMap = useVtuberLiveStatus(layout === "circle");
 
   const closeModal = () => {
-    setSelectedLike(null);
+    setSelected(null);
     if (new URLSearchParams(window.location.search).has("like"))
       router.replace(pathname, { scroll: false });
   };
@@ -127,7 +134,18 @@ export default function LikeFilterGrid({
               layout={layout}
               priority={i < 2}
               key={l.href ?? l.title}
-              onClick={useModal ? () => setSelectedLike(l) : undefined}
+              onClick={
+                useModal
+                  ? (e) =>
+                      setSelected({
+                        like: l,
+                        origin:
+                          e.currentTarget.querySelector<HTMLElement>(
+                            "[data-like-book]"
+                          ),
+                      })
+                  : undefined
+              }
               live={l.href ? liveMap[l.href] : undefined}
             />
           ))}
@@ -135,12 +153,20 @@ export default function LikeFilterGrid({
       ) : (
         <div className="likes-empty">{text.empty}</div>
       )}
-      {useModal && selectedLike && (
-        <LikeModalShell like={selectedLike} onClose={closeModal} />
-      )}
+      {useModal &&
+        selected &&
+        (layout === "book" ? (
+          <LikeBookModal
+            like={selected.like}
+            origin={selected.origin}
+            onClose={closeModal}
+          />
+        ) : (
+          <LikeModalShell like={selected.like} onClose={closeModal} />
+        ))}
       {useModal && (
         <Suspense fallback={null}>
-          <LikeQueryOpener items={items} onOpen={setSelectedLike} />
+          <LikeQueryOpener items={items} onOpen={openFromQuery} />
         </Suspense>
       )}
     </>

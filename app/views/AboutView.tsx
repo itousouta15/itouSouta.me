@@ -93,34 +93,36 @@ export async function AboutView({ locale }: { locale: Locale }) {
           {locale === "zh" ? (
             <>
               <p className="about-p">
-                一個喜歡 VOCALOID 和寫扣的怪人。
-                會做點術曲和畫點插寫扣，偶爾寫點程式/ᐠ｡ꞈ｡ᐟ\
+                活躍於各大社群，投入軟體開發與資訊安全領域，平時致力於網站及工具開發，並積極參與程式設計與資安競賽。曾任第五屆中部高中電資社團聯合會議（SCAICT）會長及資訊組組長，負責跨校協調與技術交流，並與中部高中電資社團共同規劃及舉辦課程、營隊等活動，推動資訊教育與社群交流。
               </p>
               <p className="about-p">
                 其實好像也沒有甚麼好說的，反正我就是一個無聊的高中生
               </p>
               <p className="about-p">
-                目前就讀臺中市立大里高中，同時擔任校內資訊校隊隊長，也是第五屆
-                SCAICT
-                中部高中電資社團聯合會議會長。平常喜歡到處跑，順便認識一堆電到爆的人們
+                平常喜歡到處跑，順便認識一堆電到爆的人們
               </p>
             </>
           ) : (
             <>
               <p className="about-p">
-                A Student who loves VOCALOID and coding. I make a bit of
-                VOCALOID music, draw a little, and write code now and then.
+                Active across all kinds of communities, I work on software
+                development and information security. Most of my time goes into
+                building websites and tools, and I take part in programming and
+                security competitions. I was the president and head of the IT
+                team for the fifth term of SCAICT, the central Taiwan high school
+                computing clubs association, where I handled coordination and
+                technical exchange between schools, and worked with clubs across
+                central Taiwan to plan and run courses, camps and other events
+                that promote computing education and bring the community
+                together.
               </p>
               <p className="about-p">
-                Honestly there isn&apos;t much to say. I&apos;m just a boring
-                high school student.
+                Honestly there isn&apos;t much else to say. I&apos;m just a
+                boring high school student.
               </p>
               <p className="about-p">
-                I attend Taichung Municipal Dali Senior High School, where I
-                captain the computing team, and I&apos;m the president of the
-                fifth term of SCAICT, the central Taiwan high school computing
-                clubs association. I like running around and meeting people who
-                are ridiculously good at this stuff.
+                I like running around and meeting people who are ridiculously
+                good at this stuff.
               </p>
             </>
           )}

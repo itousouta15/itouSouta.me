@@ -15,7 +15,8 @@ export interface LikeCategory {
   key: string;
   label: string;
   en: string;
-  layout?: "circle";
+  /** circle：圓形頭像（VTuber）；book：立體書本＋翻開的書本 modal；不填是一般直式卡片 */
+  layout?: "circle" | "book";
   items: Like[];
 }
 
@@ -24,6 +25,7 @@ export const LIKE_CATEGORIES: LikeCategory[] = [
     key: "novel",
     label: "輕小說/輕文學",
     en: "NOVEL",
+    layout: "book",
     items: [
       {
         title: "義妹生活",
@@ -130,7 +132,7 @@ export const LIKE_CATEGORIES: LikeCategory[] = [
         tags: ["戀愛", "懸疑"],
         sub: "三秋縋",
         cover:
-          "https://bci.kinokuniya.com/jsp/images/book-img/97840/97840486/9784048661690.JPG",
+          "https://cdn.kdkw.jp/cover_1000/311978/311978700000.webp",
         personRating: 4.9,
         note: "與所愛之人一起度過的最後三天，詮釋生命與幸福。兩個無可救藥的笨蛋互相救贖的故事，不該以一個人的孤獨守候結尾。作者善於描寫心態成長，真實而美好的幻想有強烈的帶入感。大晚上的自己看到破防@@，真希望如果我賣掉三十年壽命也可以有如此絢麗的結局啊。",
       },
@@ -175,6 +177,7 @@ export const LIKE_CATEGORIES: LikeCategory[] = [
     key: "manga",
     label: "漫畫",
     en: "MANGA",
+    layout: "book",
     items: [
       {
         title: "關於鄰家的天使大人不知不覺把我慣成廢人這檔子事",

@@ -1223,10 +1223,12 @@ body.site-revealed .header {
 
 /* ---- Motion: the page eases aside as the panel glides in; results cascade
    in on every new query; the active row's arrow leans forward. ---- */
+/* 面板位移量＝自身寬度＋右側間距，剛好等於 .root 讓出的
+   padding-right（--search-w + --header-float），兩者的邊緣才會貼著一起走 */
 @keyframes search-panel-in {
   from {
     opacity: 0;
-    transform: translateX(calc(100% + 40px));
+    transform: translateX(calc(100% + var(--header-float)));
   }
   to {
     opacity: 1;
@@ -1240,7 +1242,7 @@ body.site-revealed .header {
   }
   to {
     opacity: 0;
-    transform: translateX(calc(100% + 40px));
+    transform: translateX(calc(100% + var(--header-float)));
   }
 }
 @keyframes search-item-in {
@@ -1254,7 +1256,13 @@ body.site-revealed .header {
   }
 }
 @media (prefers-reduced-motion: no-preference) {
+  /* 頁面讓位的時長／曲線必須跟面板動畫一致：打開 0.5s、關閉 0.4s，都用
+     --search-ease。transition 取的是「變化後」狀態上的設定，所以關閉用的寫在
+     .root、打開用的寫在 html.search-open .root。 */
   .root {
+    transition: padding-right 0.4s var(--search-ease);
+  }
+  html.search-open .root {
     transition: padding-right 0.5s var(--search-ease);
   }
   /* 搜尋面板開關時按鈕要跟著平移；這條會蓋掉上面的 transition，所以
@@ -1278,7 +1286,7 @@ body.site-revealed .header {
     animation: search-panel-in 0.5s var(--search-ease) both;
   }
   .search-panel.is-closing {
-    animation: search-panel-out 0.4s cubic-bezier(0.55, 0, 0.75, 0.2) both;
+    animation: search-panel-out 0.4s var(--search-ease) both;
   }
   .search-item {
     animation: search-item-in 0.35s var(--search-ease) both;
@@ -1549,6 +1557,400 @@ body.site-revealed .header {
 }
 
 /* ===========================================================================
+   Like book modal（LikeBookModal.tsx）
+   書從卡片位置飛到中央（.bm-stage 的 transform 由 JS 給），封面沿書脊翻開。
+   翻頁時長經由 --open-ms 從 JS 傳進來；phase 寫在 .bm[data-phase]。
+   紙張配色刻意不跟主題走：書頁在深色、淺色主題下都是紙。
+   =========================================================================== */
+.bm {
+  --paper: #f6f1e6;
+  --paper-inner: #efe7d7;
+  --ink: #2b2622;
+  --ink-dim: #6f6556;
+  --ink-mute: #9a8f7e;
+  --bm-ease: cubic-bezier(0.65, 0, 0.35, 1);
+  position: fixed;
+  inset: 0;
+  z-index: 400;
+}
+.bm-backdrop {
+  position: absolute;
+  inset: 0;
+  background-color: var(--modal-scrim);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+.bm[data-visible="true"] .bm-backdrop {
+  opacity: 1;
+}
+.bm-close {
+  position: fixed;
+  top: 18px;
+  right: 18px;
+  z-index: 2;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  background: rgba(10, 11, 14, 0.55);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: #fff;
+  font-size: 15px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.25s ease,
+    transform 0.15s ease,
+    border-color 0.2s ease;
+}
+.bm[data-phase="open"] .bm-close {
+  opacity: 1;
+  pointer-events: auto;
+}
+.bm-close:hover {
+  transform: rotate(90deg);
+  border-color: var(--control-accent);
+}
+.bm-stage {
+  position: fixed;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+/* 寬螢幕翻成跨頁後，整本往右挪半頁，讓左右兩頁一起置中 */
+.bm-shift {
+  position: absolute;
+  inset: 0;
+  transition: transform var(--open-ms) var(--bm-ease);
+}
+.bm.is-spread[data-phase="open"] .bm-shift {
+  transform: translateX(50%);
+}
+.bm-book {
+  position: absolute;
+  inset: 0;
+  perspective: 2400px;
+}
+
+/* ---- 右頁 ---- */
+.bm-page {
+  position: absolute;
+  inset: 0;
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 3px 8px 8px 3px;
+  overflow: hidden;
+  /* 右下角疊幾層，看起來像一疊紙的厚度 */
+  box-shadow:
+    1px 1px 0 #e6dfcf,
+    3px 3px 0 #dcd3c1,
+    5px 5px 0 #d0c6b2,
+    0 30px 60px rgba(0, 0, 0, 0.45);
+}
+.bm-page::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    rgba(70, 50, 25, 0.2),
+    rgba(70, 50, 25, 0.04) 6%,
+    transparent 12%
+  );
+  z-index: 1;
+}
+.bm-page-body {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  padding: 36px 30px 44px 36px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(70, 50, 25, 0.25) transparent;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+.bm[data-phase="open"] .bm-page-body {
+  opacity: 1;
+  transition: opacity 0.35s ease calc(var(--open-ms) * 0.5);
+}
+.bm-folio {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 18px;
+  text-align: center;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  color: var(--ink-mute);
+  pointer-events: none;
+}
+
+/* ---- 封面 ---- */
+.bm-cover {
+  position: absolute;
+  inset: 0;
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  transition: transform var(--open-ms) var(--bm-ease);
+}
+.bm[data-phase="open"] .bm-cover {
+  transform: rotateY(-180deg);
+}
+.bm-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  overflow: hidden;
+}
+.bm-front {
+  border-radius: 3px 8px 8px 3px;
+  background: #1d1b19;
+  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.45);
+}
+.bm-front img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.bm-front::after,
+.lb-cover::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  /* 書脊的壓痕 + 一點斜向反光 */
+  background:
+    linear-gradient(
+      90deg,
+      rgba(0, 0, 0, 0.38) 0,
+      rgba(255, 255, 255, 0.16) 2.5%,
+      rgba(0, 0, 0, 0.2) 5%,
+      transparent 9%
+    ),
+    linear-gradient(115deg, rgba(255, 255, 255, 0.12), transparent 42%);
+}
+.bm-front-title {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  text-align: center;
+  color: var(--paper);
+  font-size: 22px;
+  font-weight: 700;
+}
+/* 封面背面＝翻開後的左頁。自己先轉 180°，封面轉到 -180° 時剛好正過來；
+   此時它的左邊是書的外緣、右邊靠書脊，圓角和陰影都照這個方向畫 */
+.bm-inner {
+  transform: rotateY(180deg);
+  border-radius: 8px 3px 3px 8px;
+  background: var(--paper-inner);
+  color: var(--ink);
+  box-shadow:
+    -1px 1px 0 #e1d9c8,
+    -3px 3px 0 #d6cdba,
+    0 30px 60px rgba(0, 0, 0, 0.45);
+  padding: 32px 34px 28px 30px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  overflow-y: auto;
+}
+.bm-inner::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    270deg,
+    rgba(70, 50, 25, 0.24),
+    rgba(70, 50, 25, 0.05) 6%,
+    transparent 12%
+  );
+}
+.bm-inner-cover {
+  width: 34%;
+  max-width: 112px;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: 3px;
+  border: 4px solid #fff;
+  box-shadow: 0 10px 22px rgba(40, 25, 10, 0.28);
+  transform: rotate(-3deg);
+  flex: none;
+}
+
+/* ---- 文字 ---- */
+.bm-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+  width: 100%;
+}
+.bm.is-spread .bm-meta--page,
+.bm.is-single .bm-inner {
+  display: none;
+}
+.bm-meta--page {
+  padding-bottom: 24px;
+  margin-bottom: 24px;
+  border-bottom: 1px dashed rgba(70, 50, 25, 0.25);
+}
+.bm-title {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--ink);
+  word-break: break-word;
+}
+.bm-sub {
+  margin-top: -4px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 14px;
+  color: var(--ink-dim);
+  word-break: break-word;
+}
+.bm-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.bm-tag {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 12px;
+  color: var(--ink-dim);
+  border: 1px solid rgba(70, 50, 25, 0.22);
+  border-radius: 999px;
+  padding: 3px 10px;
+}
+.bm-rating {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.bm-label {
+  margin: 0;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--ink-mute);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+.bm .star-rating {
+  color: #d99a00;
+}
+.bm .star-score {
+  color: var(--ink-dim);
+}
+.bm-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  padding: 9px 16px;
+  border-radius: 4px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 14px;
+  text-decoration: none;
+  transition: background 0.2s ease;
+}
+.bm-link:hover {
+  background: #4a4038;
+}
+.bm-note-label {
+  margin-bottom: 10px;
+}
+/* 橫線筆記紙：線距跟 line-height 綁在一起 */
+.bm-note-text {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 28px;
+  color: var(--ink);
+  white-space: pre-wrap;
+  word-break: break-word;
+  background: linear-gradient(
+      to bottom,
+      transparent 27px,
+      rgba(110, 85, 50, 0.18) 27px
+    )
+    0 0 / 100% 28px;
+}
+.bm-note-text--empty {
+  color: var(--ink-mute);
+}
+
+/* ---- 窄螢幕：單頁，封面翻開時淡出 ---- */
+.bm.is-single .bm-cover {
+  transition:
+    transform var(--open-ms) var(--bm-ease),
+    opacity calc(var(--open-ms) * 0.3) ease;
+}
+.bm.is-single[data-phase="open"] .bm-cover {
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform var(--open-ms) var(--bm-ease),
+    opacity calc(var(--open-ms) * 0.35) ease calc(var(--open-ms) * 0.45);
+}
+.bm.is-single .bm-page-body {
+  padding: 28px 20px 44px 26px;
+}
+.bm.is-single .bm-title {
+  font-size: 19px;
+}
+
+.star-rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 17px;
+  letter-spacing: 0.03em;
+}
+.star-rating-glyphs {
+  position: relative;
+  display: inline-block;
+  line-height: 1;
+}
+.star-rating-track {
+  display: block;
+  white-space: nowrap;
+  color: currentColor;
+  opacity: 0.28;
+}
+.star-rating-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  overflow: hidden;
+  white-space: nowrap;
+  color: currentColor;
+}
+.star-score {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 13px;
+  color: var(--dim);
+  margin-left: 4px;
+}
+/* ===========================================================================
    Like detail modal
    =========================================================================== */
 .like-modal-overlay {
@@ -1720,39 +2122,8 @@ body.site-revealed .header {
   letter-spacing: 0.08em;
   white-space: nowrap;
 }
-.star-rating {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 17px;
-  letter-spacing: 0.03em;
-}
 .like-modal-stat .star-rating {
   color: #ffc107;
-}
-.star-rating-glyphs {
-  position: relative;
-  display: inline-block;
-  line-height: 1;
-}
-.star-rating-track {
-  display: block;
-  white-space: nowrap;
-  color: currentColor;
-  opacity: 0.28;
-}
-.star-rating-fill {
-  position: absolute;
-  inset: 0 auto 0 0;
-  overflow: hidden;
-  white-space: nowrap;
-  color: currentColor;
-}
-.star-score {
-  font-family: "JetBrains Mono", monospace;
-  font-size: 13px;
-  color: var(--dim);
-  margin-left: 4px;
 }
 .like-modal-action {
   margin: 26px 40px 0;
@@ -1809,6 +2180,7 @@ body.site-revealed .header {
     margin-right: 22px;
   }
 }
+
 
 /* ===========================================================================
    Back to top button
@@ -3054,11 +3426,37 @@ body.site-revealed .header {
   line-height: 1.25;
   color: var(--tx);
 }
-.bento-panel-actions {
-  flex-shrink: 0;
+.bento-panel-link {
   display: inline-flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
+  color: inherit;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+.bento-panel-arrow {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--inset);
+  color: var(--dim);
+  font-size: 14px;
+  font-weight: 400;
+  transition:
+    transform 0.2s ease,
+    background 0.2s ease,
+    color 0.2s ease;
+}
+@media (max-width: 760px) {
+  .bento-panel-arrow {
+    width: 30px;
+    height: 30px;
+    font-size: 15px;
+  }
 }
 .bento-panel-meta {
   font-family: var(--font-mono);
@@ -3213,13 +3611,19 @@ body.site-revealed .header {
   }
 }
 @media (hover: hover) and (pointer: fine) {
-  .bento-panel-head:hover .bento-panel-more,
+  .bento-panel-link:hover,
   .bento-post:hover .bento-post-title,
   .bento-project-row a:hover .bento-project-title {
     color: var(--blue);
   }
   .bento-friend-grid a:hover {
     background: var(--inset);
+  }
+  /* 跟原本「全部」按鈕一樣：箭頭圓變藍、→ 轉成 ↗ */
+  .bento-panel-link:hover .bento-panel-arrow {
+    background: var(--blue);
+    color: var(--bg);
+    transform: rotate(-45deg);
   }
   .bento-post:hover .bento-post-cover img {
     transform: scale(1.04);
@@ -4452,6 +4856,147 @@ body.site-revealed .header {
 }
 .like-card--square .like-sub {
   font-size: 12px;
+}
+/* 書本卡片（預設版型）：沒有卡片底，就是一本書立在那裡；hover 時封面微微掀開，
+   書名從書下方浮出來。點開後由 LikeBookModal 從 [data-like-book] 的位置接手。
+   全站卡片共用的底色／圓角／squircle 裁切規則都用 :not(.like-card--book) 排除掉了。 */
+.like-card.like-card--book {
+  position: relative;
+  background: transparent;
+  overflow: visible;
+}
+.like-book {
+  aspect-ratio: auto;
+  display: block;
+  overflow: visible;
+  background: none;
+  /* 封面掀開時因為透視，靠外側的邊會變高、往上下各凸出約 9px，右邊也會往外凸；
+     四周要留夠，不然在橫向捲動列（捲動容器會裁切）裡會被切掉 */
+  padding: 14px 16px 14px 6px;
+}
+.lb-book {
+  position: relative;
+  aspect-ratio: 2 / 3;
+  perspective: 900px;
+}
+.lb-pages {
+  position: absolute;
+  inset: 0;
+  border-radius: 2px 5px 5px 2px;
+  background:
+    linear-gradient(90deg, rgba(70, 50, 25, 0.22), transparent 14%),
+    #f4efe4;
+  box-shadow:
+    1px 1px 0 #e6dfcf,
+    2px 2px 0 #d9d0bd,
+    3px 3px 0 #cbc1ac,
+    4px 8px 16px rgba(0, 0, 0, 0.35);
+}
+.lb-cover {
+  position: absolute;
+  inset: 0;
+  border-radius: 2px 5px 5px 2px;
+  overflow: hidden;
+  background: var(--inset);
+  transform-origin: left center;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.lb-cover-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.lb-cover-empty {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  color: #fff;
+  letter-spacing: 0.15em;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .like-card--book:hover .lb-cover,
+  .like-card--book:focus-visible .lb-cover {
+    transform: rotateY(-26deg);
+  }
+}
+/* 書名：能 hover 的裝置平常藏起來，hover／鍵盤聚焦時從封面底部浮出（疊在封面上，
+   跟著封面一起掀開）。下方的 .like-body 只留給螢幕報讀器。 */
+.lb-caption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 40px 12px 12px 16px;
+  background: linear-gradient(
+    to top,
+    rgba(0, 0, 0, 0.85),
+    rgba(0, 0, 0, 0.55) 55%,
+    transparent
+  );
+  color: #fff;
+  text-align: left;
+  opacity: 0;
+  transform: translateY(10px);
+  transition:
+    opacity 0.25s ease,
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+.lb-caption-title {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+.lb-caption-sub {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  opacity: 0.75;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (hover: hover) {
+  .like-card--book:hover .lb-caption,
+  .like-card--book:focus-visible .lb-caption {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .like-card--book .like-body {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+/* 沒了卡片底，上下兩排書會貼在一起，行距拉開一點 */
+.likes-grid:has(.like-card--book) {
+  row-gap: 28px;
+}
+/* 手機等沒有 hover 的裝置看不到封面上的書名，維持在書下方直接顯示 */
+@media (hover: none) {
+  .lb-caption {
+    display: none;
+  }
+  .like-card--book .like-body {
+    padding: 10px 4px 0;
+  }
 }
 /* Music: Spotify 曲目資訊與常聽排行 */
 .music-card .like-title {
@@ -6507,8 +7052,8 @@ a.guestbook-nick:hover {
   .tiles-row-track,
   .page-transition,
   .proj-modal-overlay,
-  .proj-modal,
   .like-modal-overlay,
+  .proj-modal,
   .like-modal {
     animation: none !important;
   }
@@ -6634,7 +7179,7 @@ a.guestbook-nick:hover {
 .card,
 .profile-card,
 .mini-card,
-.like-card:not(.like-card--circle),
+.like-card:not(.like-card--circle, .like-card--book),
 .proj-card,
 .link-card,
 .thought-item,
@@ -6782,6 +7327,7 @@ a.guestbook-nick:hover {
 .social,
 .guestbook-btn,
 .like-modal-close,
+.bm-close,
 .proj-modal-close,
 .proj-modal-scroll-hint-arrow,
 #gravity-exit,
@@ -6972,7 +7518,7 @@ a:hover .notch-arrow {
   .card-likes,
   .about-main,
   .about-side,
-  .like-card:not(.like-card--circle),
+  .like-card:not(.like-card--circle, .like-card--book),
   .proj-card,
   .link-card,
   .thought-item,
@@ -7110,7 +7656,7 @@ a:hover .notch-arrow {
   .mini-card,
   .proj-card,
   .link-card,
-  .like-card:not(.like-card--circle),
+  .like-card:not(.like-card--circle, .like-card--book),
   .thought-item {
     transition:
       border-radius 0.5s var(--spring),
@@ -7140,7 +7686,7 @@ a:hover .notch-arrow {
   /* Stand-alone cards morph into a leaf: two corners tighten. */
   .proj-card:hover,
   .link-card:hover,
-  .like-card:not(.like-card--circle):hover,
+  .like-card:not(.like-card--circle, .like-card--book):hover,
   .thought-item:hover {
     border-radius: var(--r-xl) var(--r-sm) var(--r-xl) var(--r-sm);
   }

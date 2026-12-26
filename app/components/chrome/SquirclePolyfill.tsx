@@ -27,7 +27,7 @@ const SHAPES: { k: number; selector: string }[] = [
       ".card-likes",
       ".about-main",
       ".about-side",
-      ".like-card:not(.like-card--circle)",
+      ".like-card:not(.like-card--circle, .like-card--book)",
       ".proj-card",
       ".link-card",
       ".thought-item",
@@ -57,7 +57,7 @@ const ALL = SHAPES.map((shape) => shape.selector).join(",");
 
 /** hover 時圓角會變形的元素（對應 globals.css 的 hover 規則），目標圓角由權杖算。 */
 const HOVER_LEAF =
-  ".proj-card,.link-card,.like-card:not(.like-card--circle),.thought-item";
+  ".proj-card,.link-card,.like-card:not(.like-card--circle, .like-card--book),.thought-item";
 const HOVER_ROUND = ".about-grid > a";
 
 const POINTS = 16;

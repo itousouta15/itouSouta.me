@@ -9,6 +9,7 @@ import { sortLikesByRating } from "../../lib/sortLikes";
 import { localizePath } from "../../lib/i18n";
 import { useLocale } from "../../lib/useLocale";
 import LikeCard from "./LikeCard";
+import LikeBookModal from "./LikeBookModal";
 import LikeModalShell from "./LikeModalShell";
 
 // 首屏最多只能看到約 6 張卡片，先留 3 張預備捲動；其餘封面與字型等靠近時再載入。
@@ -27,7 +28,10 @@ export default function LikeCategorySection({
   const sentinelRef = useRef<HTMLDivElement>(null);
   useHorizontalWheelScroll(trackRef);
   const [visibleCount, setVisibleCount] = useState(INITIAL_COUNT);
-  const [selectedLike, setSelectedLike] = useState<Like | null>(null);
+  const [selected, setSelected] = useState<{
+    like: Like;
+    origin: HTMLElement | null;
+  } | null>(null);
 
   useEffect(() => {
     setVisibleCount(INITIAL_COUNT);
@@ -118,7 +122,18 @@ export default function LikeCategorySection({
             layout={cat.layout}
             priority={priorityImages && i < 2}
             key={`${cat.key}-${l.href ?? l.title}`}
-            onClick={useModal ? () => setSelectedLike(l) : undefined}
+            onClick={
+              useModal
+                ? (e) =>
+                    setSelected({
+                      like: l,
+                      origin:
+                        e.currentTarget.querySelector<HTMLElement>(
+                          "[data-like-book]"
+                        ),
+                    })
+                : undefined
+            }
             live={l.href ? liveMap[l.href] : undefined}
           />
         ))}
@@ -126,12 +141,20 @@ export default function LikeCategorySection({
           <div ref={sentinelRef} className="likes-track-sentinel" aria-hidden />
         )}
       </div>
-      {useModal && selectedLike && (
-        <LikeModalShell
-          like={selectedLike}
-          onClose={() => setSelectedLike(null)}
-        />
-      )}
+      {useModal &&
+        selected &&
+        (cat.layout === "book" ? (
+          <LikeBookModal
+            like={selected.like}
+            origin={selected.origin}
+            onClose={() => setSelected(null)}
+          />
+        ) : (
+          <LikeModalShell
+            like={selected.like}
+            onClose={() => setSelected(null)}
+          />
+        ))}
     </div>
   );
 }

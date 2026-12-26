@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { EXPERIENCE } from "../../data";
 import { projectPath } from "../../lib/projectUrls";
@@ -161,6 +161,18 @@ export default function CommandPaletteInner({
     });
     return [...pages, ...projects, ...likes, ...links, ...experience];
   }, [locale, t]);
+
+  // 頁面讓位（html.search-open → .root 的 padding transition）要跟面板自己的
+  // 進場／退場動畫在同一幀開始：面板是動態載入的，第一次打開時要等 chunk 下載完
+  // 才渲染，若由外層在按下當下就加 class，頁面會先縮、面板晚一拍才出現。
+  // 所以改在面板這裡切換，並用 layout effect 讓 class 跟 is-closing 同一次繪製生效。
+  useLayoutEffect(() => {
+    document.documentElement.classList.toggle("search-open", open);
+  }, [open]);
+  useLayoutEffect(
+    () => () => document.documentElement.classList.remove("search-open"),
+    []
+  );
 
   // On desktop the panel pushes the page aside and the page stays usable;
   // only on narrow screens, where the panel covers it, is scrolling locked.

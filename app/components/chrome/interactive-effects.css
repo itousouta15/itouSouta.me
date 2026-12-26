@@ -7,12 +7,12 @@
 @media (hover: hover) {
   .card-likes,
   .proj-card,
-  .like-card:not(.like-card--circle) {
+  .like-card:not(.like-card--circle, .like-card--book) {
     transition: background-color 0.2s ease;
   }
   .card-likes:hover,
   .proj-card:hover,
-  .like-card:not(.like-card--circle):hover {
+  .like-card:not(.like-card--circle, .like-card--book):hover {
     background: color-mix(in srgb, #fff 6%, var(--panel));
   }
 }
