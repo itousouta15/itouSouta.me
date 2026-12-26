@@ -6126,6 +6126,161 @@ body.site-revealed .header {
   font-size: 13px;
   line-height: 1.7;
 }
+/* 星座圖上 hover 到某位朋友時，下面對應的卡片跟著亮起（效果比照卡片 hover） */
+.link-card.is-linked {
+  background: color-mix(in srgb, #fff 6%, var(--panel));
+}
+.link-card.is-linked .link-avatar {
+  transform: scale(1.08);
+}
+.link-card.is-linked .link-name {
+  color: var(--blue);
+}
+
+/* ---- 友鏈星座圖（LinksConstellation.tsx）：節點位置每幀由 JS 寫 transform ---- */
+.links-sky {
+  position: relative;
+  height: clamp(320px, 36vw, 440px);
+  margin-bottom: 18px;
+  border-radius: var(--r-xl);
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 50% 50%, rgb(255 255 255 / 4%), transparent 60%),
+    radial-gradient(1px 1px at 12% 22%, rgb(255 255 255 / 35%), transparent),
+    radial-gradient(1px 1px at 78% 14%, rgb(255 255 255 / 30%), transparent),
+    radial-gradient(1px 1px at 64% 82%, rgb(255 255 255 / 30%), transparent),
+    radial-gradient(1px 1px at 28% 74%, rgb(255 255 255 / 25%), transparent),
+    radial-gradient(1px 1px at 90% 58%, rgb(255 255 255 / 25%), transparent),
+    radial-gradient(1px 1px at 44% 8%, rgb(255 255 255 / 20%), transparent),
+    var(--panel);
+  user-select: none;
+  -webkit-user-select: none;
+}
+.links-sky-lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.links-sky-lines line {
+  stroke: var(--bd2);
+  stroke-width: 1;
+  transition:
+    stroke 0.2s ease,
+    opacity 0.2s ease;
+}
+.links-sky-lines line.is-lit {
+  stroke: var(--blue);
+  stroke-width: 1.5;
+}
+.links-sky.has-hover .links-sky-lines line:not(.is-lit) {
+  opacity: 0.35;
+}
+.links-sky-node,
+.links-sky-me {
+  position: absolute;
+  left: 0;
+  top: 0;
+  will-change: transform;
+}
+.links-sky-node {
+  --node: 40px;
+  width: var(--node);
+  height: var(--node);
+  margin: calc(var(--node) / -2) 0 0 calc(var(--node) / -2);
+  border-radius: 50%;
+  /* 只有節點本身攔觸控，空白處滑動仍然能捲頁面 */
+  touch-action: none;
+  cursor: grab;
+  transition: opacity 0.2s ease;
+}
+.links-sky-node:active {
+  cursor: grabbing;
+}
+.links-sky-node.is-lit {
+  z-index: 2;
+}
+.links-sky.has-hover .links-sky-node:not(.is-lit) {
+  opacity: 0.5;
+}
+.links-sky-node img,
+.links-sky-initial {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--inset);
+  color: var(--dim);
+  font-weight: 700;
+  box-shadow:
+    0 0 0 2px var(--panel),
+    0 4px 12px rgb(0 0 0 / 35%);
+  transition:
+    transform 0.25s cubic-bezier(0.33, 1, 0.68, 1),
+    box-shadow 0.2s ease;
+}
+.links-sky-node.is-lit img,
+.links-sky-node.is-lit .links-sky-initial {
+  transform: scale(1.3);
+  box-shadow:
+    0 0 0 2px var(--blue),
+    0 6px 18px rgb(0 0 0 / 45%);
+}
+.links-sky-name {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 50%;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--panel2);
+  color: var(--tx);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, -4px);
+  transition:
+    opacity 0.15s ease,
+    transform 0.2s ease;
+}
+.links-sky-node.is-lit .links-sky-name {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+.links-sky-me {
+  --node: 72px;
+  width: var(--node);
+  height: var(--node);
+  margin: calc(var(--node) / -2) 0 0 calc(var(--node) / -2);
+  z-index: 1;
+  pointer-events: none;
+}
+.links-sky-me img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow:
+    0 0 0 3px var(--panel),
+    0 0 0 5px var(--blue),
+    0 0 32px color-mix(in srgb, var(--blue) 45%, transparent);
+}
+@media (max-width: 760px) {
+  .links-sky {
+    height: 340px;
+  }
+  .links-sky-node {
+    --node: 32px;
+  }
+  .links-sky-me {
+    --node: 56px;
+  }
+}
 
 /* Thoughts (雜談) */
 .thoughts-list {
