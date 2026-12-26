@@ -9,7 +9,7 @@ export const LIKES_EN: Record<
   }
 > = {
   novel: {
-    label: "Light Novels / Light Literature",
+    label: "Novels",
     items: {
       義妹生活: {
         title: "Days with My Stepsister",

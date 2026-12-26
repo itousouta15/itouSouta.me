@@ -405,9 +405,11 @@ export default function LikeBookModal({
               </div>
               <div className="bm-face bm-inner">
                 {like.cover && (
+                  /* 這裡最大才顯示 112px，用跟卡片同一張代理小圖就好（已經載過、
+                     也不受 CSP img-src 網域名單影響） */
                   <img
                     className="bm-inner-cover"
-                    src={like.cover}
+                    src={likeThumb(like.cover)}
                     alt={like.title}
                     decoding="async"
                   />

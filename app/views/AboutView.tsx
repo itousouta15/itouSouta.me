@@ -109,11 +109,11 @@ export async function AboutView({ locale }: { locale: Locale }) {
                 development and information security. Most of my time goes into
                 building websites and tools, and I take part in programming and
                 security competitions. I was the president and head of the IT
-                team for the fifth term of SCAICT, the central Taiwan high school
-                computing clubs association, where I handled coordination and
-                technical exchange between schools, and worked with clubs across
-                central Taiwan to plan and run courses, camps and other events
-                that promote computing education and bring the community
+                team for the fifth term of SCAICT, the central Taiwan high
+                school computing clubs association, where I handled coordination
+                and technical exchange between schools, and worked with clubs
+                across central Taiwan to plan and run courses, camps and other
+                events that promote computing education and bring the community
                 together.
               </p>
               <p className="about-p">

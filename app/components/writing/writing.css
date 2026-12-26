@@ -4,19 +4,36 @@
   gap: 28px;
   align-items: start;
 }
+/* 捲軸顏色要能 transition 才做得出淡入，所以註冊成 <color> 型別的自訂屬性 */
+@property --filters-thumb {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
 .writing-filters {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: 22px;
+  /* 右側少留一點，把空間讓給下面預留的捲軸位置，左右看起來才一樣寬 */
+  padding: 22px 14px 22px 22px;
   background: var(--panel);
   position: sticky;
   top: var(--sticky-top);
   min-width: 0;
   max-height: calc(100dvh / var(--site-zoom) - 124px);
   overflow-y: auto;
+  /* 事先留好捲軸的位置：展開年份讓內容變長、捲軸出現時，內容寬度不會被擠窄，
+     捲軸也不會蓋到內容 */
+  scrollbar-gutter: stable;
   scrollbar-width: thin;
-  scrollbar-color: var(--bd2) transparent;
+  /* 捲軸平常透明，滑鼠移進側欄或聚焦在裡面時才淡入 */
+  --filters-thumb: transparent;
+  scrollbar-color: var(--filters-thumb) transparent;
+  transition: --filters-thumb 0.3s ease;
+}
+.writing-filters:hover,
+.writing-filters:focus-within {
+  --filters-thumb: var(--bd2);
 }
 .writing-filters label,
 .writing-filter-label {
@@ -954,7 +971,7 @@
     gap: 20px;
   }
   .writing-filters {
-    padding: 16px;
+    padding: 16px 10px 16px 16px;
   }
   .writing-post-card-body {
     padding: 18px;
@@ -1240,6 +1257,8 @@
     position: static;
     max-height: none;
     overflow: visible;
+    /* 這裡不捲動、沒有捲軸位置，左右內距回到一樣 */
+    padding: 16px;
   }
   /* Years stay a vertical list; an opened year lays its months out as a
      row of pills instead of the desktop's dotted rail. */

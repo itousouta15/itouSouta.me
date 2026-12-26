@@ -1572,6 +1572,10 @@ body.site-revealed .header {
   position: fixed;
   inset: 0;
   z-index: 400;
+  /* 手機瀏覽器會自動放大段落字級（Android Chrome 的 font boosting、iOS 的
+     text-size-adjust），行高跟著變，筆記紙的橫線就會跟文字錯開 */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 .bm-backdrop {
   position: absolute;
@@ -1880,7 +1884,8 @@ body.site-revealed .header {
 .bm-note-label {
   margin-bottom: 10px;
 }
-/* 橫線筆記紙：線距跟 line-height 綁在一起 */
+/* 橫線筆記紙：線距跟 line-height 綁在一起。用 lh（＝實際算出的行高）畫線，
+   行高不管被什麼改掉，線都會對齊；不支援 lh 的瀏覽器退回上面的 28px 版本 */
 .bm-note-text {
   margin: 0;
   font-size: 14.5px;
@@ -1894,6 +1899,16 @@ body.site-revealed .header {
       rgba(110, 85, 50, 0.18) 27px
     )
     0 0 / 100% 28px;
+}
+@supports (height: 1lh) {
+  .bm-note-text {
+    background: linear-gradient(
+        to bottom,
+        transparent calc(1lh - 1px),
+        rgba(110, 85, 50, 0.18) calc(1lh - 1px)
+      )
+      0 0 / 100% 1lh;
+  }
 }
 .bm-note-text--empty {
   color: var(--ink-mute);
@@ -2180,7 +2195,6 @@ body.site-revealed .header {
     margin-right: 22px;
   }
 }
-
 
 /* ===========================================================================
    Back to top button
@@ -2777,7 +2791,23 @@ body.site-revealed .header {
   display: flex;
   justify-content: space-between;
   gap: 24px;
-  flex-wrap: wrap;
+  /* 右邊的表情放不下時直接藏起來，不換到第二行（見下面的 @container） */
+  flex-wrap: nowrap;
+  container: hero / inline-size;
+}
+/* 門檻＝主內容的 flex-basis＋gap 24px＋表情寬（約 247px）再留一點餘裕：
+   中文 320 + 24 + 247 ≈ 591，英文在窄版會把主內容放寬到 23rem（368px）≈ 639。 */
+/* 選擇器要寫成 .hero .hero-side：後面的 .hero-side { display: flex } 權重相同又比較晚，
+   只寫 .hero-side 會被蓋掉 */
+@container hero (max-width: 600px) {
+  .hero .hero-side {
+    display: none;
+  }
+}
+@container hero (max-width: 650px) {
+  .hero:lang(en) .hero-side {
+    display: none;
+  }
 }
 .hero-main {
   min-width: 260px;
@@ -3682,10 +3712,87 @@ body.site-revealed .header {
   cursor: pointer;
 }
 .github-day:hover,
-.github-day:focus-visible {
+.github-day:focus-visible,
+.github-day.is-selected {
   stroke: var(--tx);
   stroke-width: 2px;
   outline: none;
+}
+/* 十字準線（hover 那天的同一週＋同一個星期幾）和圖例篩選都靠把其他格子調淡 */
+.github-day {
+  transition: opacity 0.2s ease;
+}
+.github-day.is-dim {
+  opacity: 0.22;
+}
+.github-calendar-wrap {
+  position: relative;
+}
+.github-tip {
+  --tip-arrow: 0px;
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 7px 11px 8px;
+  border-radius: 10px;
+  background: var(--panel2);
+  box-shadow: 0 10px 24px rgb(0 0 0 / 35%);
+  color: var(--tx);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, calc(-100% - 10px)) scale(0.96);
+  transition:
+    opacity 0.15s ease,
+    transform 0.15s ease;
+}
+.github-tip[data-below="true"] {
+  transform: translate(-50%, 10px) scale(0.96);
+}
+.github-tip.is-visible {
+  opacity: 1;
+  transform: translate(-50%, calc(-100% - 10px));
+}
+.github-tip.is-visible[data-below="true"] {
+  transform: translate(-50%, 10px);
+}
+/* 小箭頭：被左右夾住時用 --tip-arrow 對回格子中心 */
+.github-tip::after {
+  content: "";
+  position: absolute;
+  left: calc(50% + var(--tip-arrow));
+  bottom: -5px;
+  width: 10px;
+  height: 10px;
+  background: inherit;
+  transform: translateX(-50%) rotate(45deg);
+  border-radius: 2px;
+}
+.github-tip[data-below="true"]::after {
+  bottom: auto;
+  top: -5px;
+}
+.github-tip-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.github-tip-count i {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background: var(--gh-color);
+}
+.github-tip-date {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  color: var(--dim);
 }
 .github-day,
 .github-snake,
@@ -3722,11 +3829,38 @@ body.site-revealed .header {
   align-items: center;
   gap: 4px;
 }
-.github-legend i {
-  width: 10px;
-  height: 10px;
-  border-radius: 2px;
+/* 圖例色塊是按鈕：點一下只亮那個等級，再點一次取消 */
+.github-legend-swatch {
+  width: 12px;
+  height: 12px;
+  padding: 0;
+  border: none;
+  border-radius: 3px;
   background: var(--gh-color);
+  cursor: pointer;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
+}
+.github-legend-swatch.is-active {
+  box-shadow:
+    0 0 0 2px var(--panel),
+    0 0 0 4px var(--tx);
+}
+@media (hover: hover) and (pointer: fine) {
+  .github-legend-swatch:hover {
+    transform: scale(1.25);
+  }
+}
+/* 手機上色塊太小不好點，放大一點 */
+@media (max-width: 760px) {
+  .github-legend {
+    gap: 6px;
+  }
+  .github-legend-swatch {
+    width: 16px;
+    height: 16px;
+  }
 }
 .github-calendar-state {
   min-height: 170px;
@@ -4884,8 +5018,7 @@ body.site-revealed .header {
   inset: 0;
   border-radius: 2px 5px 5px 2px;
   background:
-    linear-gradient(90deg, rgba(70, 50, 25, 0.22), transparent 14%),
-    #f4efe4;
+    linear-gradient(90deg, rgba(70, 50, 25, 0.22), transparent 14%), #f4efe4;
   box-shadow:
     1px 1px 0 #e6dfcf,
     2px 2px 0 #d9d0bd,
@@ -5529,16 +5662,20 @@ body.site-revealed .header {
   border-right: 6px solid transparent;
   border-bottom: 6px solid var(--blue);
 }
+/* 按鈕本身不能 overflow: hidden（上方選中的小三角形在框外會被切掉），
+   所以圖片自己帶圓角：外框圓角扣掉 2px 邊框，才會剛好貼齊 */
 .project-gallery-thumb img {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
+  border-radius: max(0px, calc(var(--r-sm) - 2px));
 }
 .project-gallery-thumb span {
   position: absolute;
   bottom: 4px;
   right: 4px;
+  border-radius: 4px;
   background: rgba(12, 15, 21, 0.85);
   color: #fff;
   padding: 2px 5px;
@@ -7208,8 +7345,7 @@ a.guestbook-nick:hover {
   --c-tr: var(--r-join);
   --c-br: var(--r-join);
   --c-bl: var(--r-join);
-  border-radius:
-    min(var(--c-tl), var(--card-preview-radius, var(--c-tl)))
+  border-radius: min(var(--c-tl), var(--card-preview-radius, var(--c-tl)))
     min(var(--c-tr), var(--card-preview-radius, var(--c-tr)))
     min(var(--c-br), var(--card-preview-radius, var(--c-br)))
     min(var(--c-bl), var(--card-preview-radius, var(--c-bl)));

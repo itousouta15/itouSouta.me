@@ -60,23 +60,23 @@ export default function LikeCard({
   const body = (
     <>
       {thumb ?? (
-      <div className="like-thumb">
-        <div className="like-thumb-clip">
-          {l.cover ? (
-            <img
-              className="like-thumb-img"
-              src={layout ? likeCircleThumb(l.cover) : likeThumb(l.cover)}
-              alt={l.title}
-              loading={priority ? "eager" : "lazy"}
-              fetchPriority={priority ? "high" : undefined}
-              decoding="async"
-            />
-          ) : (
-            <span>IMAGE</span>
-          )}
+        <div className="like-thumb">
+          <div className="like-thumb-clip">
+            {l.cover ? (
+              <img
+                className="like-thumb-img"
+                src={layout ? likeCircleThumb(l.cover) : likeThumb(l.cover)}
+                alt={l.title}
+                loading={priority ? "eager" : "lazy"}
+                fetchPriority={priority ? "high" : undefined}
+                decoding="async"
+              />
+            ) : (
+              <span>IMAGE</span>
+            )}
+          </div>
+          {live?.live && <span className="like-live-badge">LIVE</span>}
         </div>
-        {live?.live && <span className="like-live-badge">LIVE</span>}
-      </div>
       )}
       <div className="like-body">
         <div className="like-title-row">

@@ -131,8 +131,7 @@ export const LIKE_CATEGORIES: LikeCategory[] = [
         title: "三日間的幸福",
         tags: ["戀愛", "懸疑"],
         sub: "三秋縋",
-        cover:
-          "https://cdn.kdkw.jp/cover_1000/311978/311978700000.webp",
+        cover: "https://cdn.kdkw.jp/cover_1000/311978/311978700000.webp",
         personRating: 4.9,
         note: "與所愛之人一起度過的最後三天，詮釋生命與幸福。兩個無可救藥的笨蛋互相救贖的故事，不該以一個人的孤獨守候結尾。作者善於描寫心態成長，真實而美好的幻想有強烈的帶入感。大晚上的自己看到破防@@，真希望如果我賣掉三十年壽命也可以有如此絢麗的結局啊。",
       },
