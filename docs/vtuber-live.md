@@ -6,7 +6,6 @@ The VTuber live-status feature powers the live badges and live-first sorting in 
 
 - API route: `app/api/vtuber-live/route.ts`
 - Client hook: `app/hooks/useVtuberLiveStatus.ts`
-- Warmup component: `app/components/likes/VtuberLiveWarmup.tsx`
 - Sorting helper: `app/lib/sortLikes.ts`
 
 ## Data Flow
@@ -29,7 +28,7 @@ This avoids needing a YouTube Data API key or quota.
 
 The route uses a short revalidation interval so the UI stays reasonably fresh without hammering upstream pages.
 
-`VtuberLiveWarmup` fires an early request when `/likes` loads, which warms the cache before users open the VTuber category.
+The VTuber row on the `/likes` hub already calls the hook on load, which warms the cache before users open the VTuber category page.
 
 ## UI Behavior
 

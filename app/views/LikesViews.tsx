@@ -1,12 +1,10 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import PageHead from "../components/PageHead";
 import LikeCategorySection from "../components/likes/LikeCategorySection";
 import LikeFilterGrid from "../components/likes/LikeFilterGrid";
 import MusicGrid from "../components/likes/MusicGrid";
 import MusicSection from "../components/likes/MusicSection";
-import VtuberLiveWarmup from "../components/likes/VtuberLiveWarmup";
 import { localizePath, type Locale } from "../lib/i18n";
 import { likeCategoriesFor } from "../lib/localizedData";
 import { getFallbackTracks, getMusicSnapshot } from "../lib/music";
@@ -51,7 +49,6 @@ export async function LikesView({ locale }: { locale: Locale }) {
 
   return (
     <section style={{ paddingBottom: 8 }}>
-      <VtuberLiveWarmup />
       <PageHead title={TEXT[locale].title} />
       {likeCategoriesFor(locale).map((cat, i) => (
         <LikeCategorySection cat={cat} key={cat.key} priorityImages={i === 0} />
@@ -90,9 +87,7 @@ export function LikeCategoryView({
   return (
     <section style={{ paddingBottom: 8 }}>
       <PageHead title={cat.label} />
-      <Suspense fallback={null}>
-        <LikeFilterGrid items={cat.items} layout={cat.layout} />
-      </Suspense>
+      <LikeFilterGrid items={cat.items} layout={cat.layout} />
     </section>
   );
 }

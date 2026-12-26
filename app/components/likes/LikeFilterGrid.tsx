@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import type { Like } from "../../data";
 import { sortLikesByRating } from "../../lib/sortLikes";
@@ -13,6 +13,28 @@ const TEXT = {
   zh: { search: "搜尋名稱...", all: "全部", empty: "沒有符合條件的項目" },
   en: { search: "Search by name…", all: "All", empty: "No matching items" },
 };
+
+/**
+ * ?like=<index>（例如從全站搜尋導過來）時自動打開對應 modal。
+ * useSearchParams 獨立成這個不渲染任何東西的子元件並包自己的 Suspense：
+ * 靜態預渲染時只有它退回 client render，卡片列表仍然完整輸出在 HTML 裡。
+ */
+function LikeQueryOpener({
+  items,
+  onOpen,
+}: {
+  items: Like[];
+  onOpen: (like: Like) => void;
+}) {
+  const searchParams = useSearchParams();
+  useEffect(() => {
+    const idx = searchParams.get("like");
+    if (idx == null) return;
+    const item = items[Number(idx)];
+    if (item) onOpen(item);
+  }, [searchParams, items, onOpen]);
+  return null;
+}
 
 export default function LikeFilterGrid({
   items,
@@ -28,21 +50,13 @@ export default function LikeFilterGrid({
   const useModal = layout !== "circle";
   const router = useRouter();
   const pathname = usePathname();
-  const searchParams = useSearchParams();
   // circle layout 目前只有 vtuber 分類在用，開台偵測跟著這個條件掛載即可
   const liveMap = useVtuberLiveStatus(layout === "circle");
 
-  // ?like=<index>（例如從全站搜尋導過來）時自動打開對應 modal
-  useEffect(() => {
-    const idx = searchParams.get("like");
-    if (idx == null) return;
-    const item = items[Number(idx)];
-    if (item) setSelectedLike(item);
-  }, [searchParams, items]);
-
   const closeModal = () => {
     setSelectedLike(null);
-    if (searchParams.get("like")) router.replace(pathname, { scroll: false });
+    if (new URLSearchParams(window.location.search).has("like"))
+      router.replace(pathname, { scroll: false });
   };
 
   const tags = useMemo(() => {
@@ -123,6 +137,11 @@ export default function LikeFilterGrid({
       )}
       {useModal && selectedLike && (
         <LikeModalShell like={selectedLike} onClose={closeModal} />
+      )}
+      {useModal && (
+        <Suspense fallback={null}>
+          <LikeQueryOpener items={items} onOpen={setSelectedLike} />
+        </Suspense>
       )}
     </>
   );
