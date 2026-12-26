@@ -6619,6 +6619,17 @@ a.guestbook-nick:hover {
   --main-pad-top: 26px;
 }
 
+/* On browsers that need the polyfill, a smaller circular arc is closer to
+   the finished squircle. Keep the measurement clone at the original radius. */
+@supports not (corner-shape: squircle) {
+  :where(:not([data-sq], [data-sq-probe])) {
+    --card-preview-radius: 25px;
+  }
+  :where([data-sq], [data-sq-probe]) {
+    --card-preview-radius: initial;
+  }
+}
+
 /* Standalone surfaces: one big radius all round. */
 .card,
 .profile-card,
@@ -6633,7 +6644,7 @@ a.guestbook-nick:hover {
 .api-endpoint,
 .proj-modal,
 .like-modal {
-  border-radius: var(--r-xl);
+  border-radius: min(var(--r-xl), var(--card-preview-radius, var(--r-xl)));
 }
 .guestbook-panel,
 .project-detail-sidebar,
@@ -6652,7 +6663,11 @@ a.guestbook-nick:hover {
   --c-tr: var(--r-join);
   --c-br: var(--r-join);
   --c-bl: var(--r-join);
-  border-radius: var(--c-tl) var(--c-tr) var(--c-br) var(--c-bl);
+  border-radius:
+    min(var(--c-tl), var(--card-preview-radius, var(--c-tl)))
+    min(var(--c-tr), var(--card-preview-radius, var(--c-tr)))
+    min(var(--c-br), var(--card-preview-radius, var(--c-br)))
+    min(var(--c-bl), var(--card-preview-radius, var(--c-bl)));
 }
 /* Home, two columns: profile on the left, the stack on the right. */
 .home-grid .profile-card {

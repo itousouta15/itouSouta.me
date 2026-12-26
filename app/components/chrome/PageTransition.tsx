@@ -10,10 +10,9 @@ import { ReactNode, useEffect, useLayoutEffect, useState } from "react";
  *   to the centre of the screen while the page fades away, then, once the
  *   article has rendered, flies into the article's own cover and the article
  *   fades in around it.
- * - Other internal links run inside a View Transition: the old page fades out
- *   while the new one fades in and rises (itFade), whatever the direction.
- * - Back/forward buttons and browsers without View Transitions can't snapshot
- *   the old page, so only the incoming half plays — the same itFade.
+ * - Other internal links use a View Transition when supported: the old page
+ *   fades out while the new one fades in and rises (itFade).
+ * - Back/forward and links that skip snapshots play the incoming fade only.
  */
 
 /** How the next page arrives; read once when it mounts. */
@@ -237,6 +236,14 @@ export default function PageTransition({ children }: { children: ReactNode }) {
       }
 
       if (!("startViewTransition" in document)) return;
+      // Gecko can render the snapshots at the wrong scale when <html> uses
+      // CSS zoom. Let Next.js handle the link and play the incoming fade.
+      if (
+        CSS.supports("-moz-appearance: none") &&
+        parseFloat(getComputedStyle(document.documentElement).zoom) !== 1
+      )
+        return;
+
       event.preventDefault();
       busy = true;
       enterMode = "view-transition";
