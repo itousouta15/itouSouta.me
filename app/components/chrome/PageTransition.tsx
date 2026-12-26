@@ -254,9 +254,5 @@ export default function PageTransition({ children }: { children: ReactNode }) {
     return () => document.removeEventListener("click", onClick, true);
   }, [router]);
 
-  return (
-    <Page key={pathname}>
-      {children}
-    </Page>
-  );
+  return <Page key={pathname}>{children}</Page>;
 }

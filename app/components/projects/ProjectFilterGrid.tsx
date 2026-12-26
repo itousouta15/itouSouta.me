@@ -48,7 +48,14 @@ const TEXT = {
 /** 列表卡片與搜尋需要的欄位；其餘（截圖、連結、icon…）只有詳細頁會用到，不送到 client。 */
 export type ProjectCardItem = Pick<
   Project,
-  "slug" | "category" | "title" | "desc" | "cover" | "content" | "kicker" | "tags"
+  | "slug"
+  | "category"
+  | "title"
+  | "desc"
+  | "cover"
+  | "content"
+  | "kicker"
+  | "tags"
 >;
 
 type RepoInfoMap = Record<string, GithubRepoInfo | null>;
@@ -128,7 +135,9 @@ type GridProps = { items: ProjectCardItem[]; repoInfoBySlug: RepoInfoMap };
 export default function ProjectFilterGrid(props: GridProps) {
   return (
     <Suspense
-      fallback={<ProjectFilterGridView {...props} query="" designView={false} />}
+      fallback={
+        <ProjectFilterGridView {...props} query="" designView={false} />
+      }
     >
       <ProjectFilterGridWithParams {...props} />
     </Suspense>
@@ -168,7 +177,10 @@ function ProjectFilterGridView({
         }),
     [items, query, repoInfoBySlug]
   );
-  const inCategory = (p: ProjectCardItem, category: "development" | "design") =>
+  const inCategory = (
+    p: ProjectCardItem,
+    category: "development" | "design"
+  ) =>
     Array.isArray(p.category)
       ? p.category.includes(category)
       : p.category === category;

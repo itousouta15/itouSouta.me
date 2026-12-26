@@ -79,12 +79,13 @@ export async function AboutView({ locale }: { locale: Locale }) {
                 ? "ciallo～ 我是 itouSouta"
                 : "Ciallo～ I'm itouSouta"}
             </div>
-            <Link className="chip-btn" href={localizePath("/resume", locale)}>
-              {t.resume}
-              <span
-                className="chip-btn-arrow chip-btn-arrow--turn"
-                aria-hidden="true"
-              >
+            <Link
+              className="btn-ghost like-expand-btn"
+              href={localizePath("/resume", locale)}
+              style={{ textDecoration: "none" }}
+            >
+              {t.resume}{" "}
+              <span className="btn-arrow inset" aria-hidden="true">
                 →
               </span>
             </Link>

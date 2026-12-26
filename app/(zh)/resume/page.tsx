@@ -5,8 +5,7 @@ import { resumeLinks } from "../../views/resume/resumeLanguage";
 export const metadata = {
   ...pageMetadata({
     title: "履歷",
-    description:
-      "itouSouta 的履歷",
+    description: "itouSouta 的履歷",
     path: resumeLinks["zh-TW"],
   }),
   alternates: { canonical: resumeLinks["zh-TW"], languages: resumeLinks },

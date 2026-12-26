@@ -271,7 +271,7 @@ svg {
   transition:
     background 0.35s ease,
     color 0.35s ease;
-}/* ---- Fonts shorthand ---- */
+} /* ---- Fonts shorthand ---- */
 .serif {
   font-family: var(--font-sans);
 }
@@ -586,7 +586,7 @@ body.site-revealed .site-loader {
     display: none;
   }
 }
-/* 相同的紋理，淺色主題降低黑色顆粒、提高白色顆粒的 alpha。 *//* ===========================================================================
+/* 相同的紋理，淺色主題降低黑色顆粒、提高白色顆粒的 alpha。 */ /* ===========================================================================
    Header
    =========================================================================== */
 @keyframes itHeaderDrop {
@@ -755,9 +755,10 @@ body.site-revealed .header {
   inset: 0;
   z-index: 50;
   display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 96px 24px 40px;
+  flex-direction: column;
+  /* 頂端讓開浮動導覽列（約 68px 高）；左右跟頁面卡片同一個邊距。 */
+  padding: calc(var(--header-float) + 68px + 16px) var(--layout-gutter)
+    calc(24px + env(safe-area-inset-bottom));
   background:
     radial-gradient(1100px 560px at 72% -12%, var(--bg-glow), transparent 60%),
     var(--bg);
@@ -892,21 +893,34 @@ body.site-revealed .header {
   animation-delay: -10s;
 }
 
+/* 連結就是一排靠左的文字（像 apple.com 的手機選單）：沒有卡片、分隔線和編號，
+   靠字級、行距和左邊的留白撐出版面。目前所在頁的標題變紫。 */
 .nav-overlay-links {
+  position: relative;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: clamp(14px, 4vh, 28px);
+  gap: 4px;
+  /* 整組文字（內容靠左）放在畫面中間，再往下挪一點。 */
+  align-self: center;
+  margin-block: auto;
+  top: 4vh;
+  padding-inline: 12px;
 }
 .nav-overlay-link {
-  display: inline-flex;
-  align-items: baseline;
+  display: flex;
+  align-items: center;
   gap: 14px;
+  padding: 14px 0;
   font-family: var(--font-sans);
-  font-size: clamp(28px, 9vw, 44px);
+  font-size: clamp(22px, 6.6vw, 28px);
+  font-weight: 700;
+  line-height: 1.3;
+  /* 中文字距稍微放開一點。 */
+  letter-spacing: 0.03em;
   color: var(--tx);
+  text-decoration: none;
   opacity: 0;
-  transform: translateY(18px);
+  transform: translateY(12px);
   transition:
     opacity 0.35s ease,
     transform 0.35s ease,
@@ -915,17 +929,31 @@ body.site-revealed .header {
 .nav-overlay.is-open .nav-overlay-link {
   opacity: 1;
   transform: translateY(0);
-  transition-delay: calc(0.12s + var(--i) * 0.06s);
+  transition-delay: calc(0.1s + var(--i) * 0.05s);
 }
-.nav-overlay-index {
-  font-family: "JetBrains Mono", monospace;
-  font-size: 14px;
+/* 中文：兩個字的標題放大、字距拉開，英文名稱緊貼在右邊，每列的欄位上下對齊。 */
+.nav-overlay-label.is-cjk {
+  flex: none;
+  font-size: clamp(32px, 9.6vw, 40px);
+  letter-spacing: 0.12em;
+}
+.nav-overlay-sub {
+  font-size: 0.5em;
+  font-weight: 700;
   letter-spacing: 0.1em;
-  color: var(--purple);
+  text-transform: uppercase;
+  color: var(--mute);
+  transition: color 0.2s ease;
 }
-.nav-overlay-link:hover,
 .nav-overlay-link.active {
   color: var(--purple);
+}
+.nav-overlay-link.active .nav-overlay-sub {
+  color: color-mix(in srgb, var(--purple) 65%, var(--mute));
+}
+.nav-overlay.is-open .nav-overlay-link:active {
+  opacity: 0.55;
+  transition-delay: 0s;
 }
 .nav-overlay-link:focus {
   outline: none;
@@ -933,6 +961,16 @@ body.site-revealed .header {
 .nav-overlay-link:focus-visible {
   outline: 2px solid var(--purple);
   outline-offset: 4px;
+  border-radius: 6px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-overlay-link {
+    transform: none;
+    transition: opacity 0.2s ease;
+  }
+  .nav-overlay-face {
+    animation: none;
+  }
 }
 @media (min-width: 961px) {
   .nav-overlay {
@@ -1573,7 +1611,8 @@ body.site-revealed .header {
 .like-modal-close:hover {
   transform: rotate(90deg);
   border-color: var(--control-accent);
-}.like-modal-hero {
+}
+.like-modal-hero {
   position: relative;
   height: clamp(120px, 24vw, 190px);
   overflow: hidden;
@@ -1966,7 +2005,8 @@ body.site-revealed .header {
     rgba(141, 181, 200, 0.18) 0%,
     #20232a 100%
   );
-}.profile-banner img {
+}
+.profile-banner img {
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -2473,9 +2513,12 @@ body.site-revealed .header {
   color: var(--tx);
   border: 2px solid var(--bd2);
 }
-.btn-ghost:hover {
-  background: var(--inset);
-  border-color: var(--control-accent);
+/* hover 只給有滑鼠的裝置；觸控裝置長按或點一下會讓 :hover 卡住不放。 */
+@media (hover: hover) and (pointer: fine) {
+  .btn-ghost:hover {
+    background: var(--inset);
+    border-color: var(--control-accent);
+  }
 }
 .btn-arrow {
   width: 30px;
@@ -2490,15 +2533,17 @@ body.site-revealed .header {
     background 0.2s ease,
     color 0.2s ease;
 }
-.btn-primary:hover .btn-arrow {
-  transform: rotate(-45deg);
-  background: var(--control-accent-ink);
-  color: var(--control-accent);
-}
-.btn-ghost:hover .btn-arrow {
-  transform: rotate(-45deg);
-  background: var(--control-accent);
-  color: var(--control-accent-ink);
+@media (hover: hover) and (pointer: fine) {
+  .btn-primary:hover .btn-arrow {
+    transform: rotate(-45deg);
+    background: var(--control-accent-ink);
+    color: var(--control-accent);
+  }
+  .btn-ghost:hover .btn-arrow {
+    transform: rotate(-45deg);
+    background: var(--control-accent);
+    color: var(--control-accent-ink);
+  }
 }
 .btn-arrow.dark {
   background: rgba(0, 0, 0, 0.12);
@@ -2548,16 +2593,18 @@ body.site-revealed .header {
     background 0.2s ease,
     color 0.2s ease;
 }
-.chip-btn:hover {
-  background: color-mix(in srgb, var(--tx) 6%, var(--inset));
-}
-.chip-btn:hover .chip-btn-arrow {
-  background: var(--blue);
-  color: var(--bg);
-}
-/* 「→」轉成「↗」，跟 hero 按鈕一樣；本來就是 ↗ 的不轉。 */
-.chip-btn:hover .chip-btn-arrow--turn {
-  transform: rotate(-45deg);
+@media (hover: hover) and (pointer: fine) {
+  .chip-btn:hover {
+    background: color-mix(in srgb, var(--tx) 6%, var(--inset));
+  }
+  .chip-btn:hover .chip-btn-arrow {
+    background: var(--blue);
+    color: var(--bg);
+  }
+  /* 「→」轉成「↗」，跟 hero 按鈕一樣；本來就是 ↗ 的不轉。 */
+  .chip-btn:hover .chip-btn-arrow--turn {
+    transform: rotate(-45deg);
+  }
 }
 .chip-btn:active {
   transform: scale(0.96);
@@ -2935,7 +2982,8 @@ body.site-revealed .header {
 }
 .impressions-message--error {
   color: #ee8d8d;
-}@media (max-width: 760px) {
+}
+@media (max-width: 760px) {
   .impressions-card {
     padding: 20px 18px 16px;
   }
@@ -3369,7 +3417,7 @@ body.site-revealed .header {
 }
 
 /* Light mode: a hovered card gets a subtle dark overlay (dark mode brightens
-   instead, so this is scoped to the light theme only). *//* ---- Discord-style activity card (embedded in the profile sidebar) ---- */
+   instead, so this is scoped to the light theme only). */ /* ---- Discord-style activity card (embedded in the profile sidebar) ---- */
 .dc-status {
   margin-top: 14px;
 }
@@ -3805,6 +3853,34 @@ body.site-revealed .header {
   flex-wrap: wrap;
   gap: 10px 16px;
 }
+/* 電腦版維持按鈕在標題右側；手機版把按鈕移到介紹段落底下、寬度拉滿。
+   做法：標題列 display: contents 讓子元素變成 .about-main 的直接子項，
+   再用 order 排到段落之後、分隔線之前。 */
+@media (max-width: 760px) {
+  .about-main {
+    display: flex;
+    flex-direction: column;
+  }
+  .about-main-head {
+    display: contents;
+  }
+  .about-main .about-lead {
+    order: 0;
+  }
+  .about-main .about-p {
+    order: 0;
+  }
+  .about-main .about-main-head .like-expand-btn {
+    order: 1;
+    display: flex;
+    justify-content: space-between;
+    margin-top: 20px;
+  }
+  .about-main > .divider,
+  .about-main > .stat-grid {
+    order: 2;
+  }
+}
 .about-lead {
   font-family: var(--font-sans);
   font-size: 24px;
@@ -3831,7 +3907,7 @@ body.site-revealed .header {
 }
 .stat {
   background: var(--inset);
-  padding: 14px;
+  padding: 18px 22px;
 }
 .stat-k {
   font-family: "JetBrains Mono", monospace;
@@ -4032,7 +4108,7 @@ body.site-revealed .header {
 
 /* Light mode: neko.webp/nacho.webp are pale pastel art, so a normal blend at
    low opacity washes out against the light panel. Multiply keeps the
-   artwork's darker tones visible instead of fading to near-white. *//* Likes */
+   artwork's darker tones visible instead of fading to near-white. */ /* Likes */
 .like-category {
   margin-top: 34px;
 }
@@ -4041,7 +4117,7 @@ body.site-revealed .header {
 }
 .like-cat-head {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 12px;
   margin-bottom: 16px;
@@ -4056,9 +4132,24 @@ body.site-revealed .header {
 .like-expand-btn {
   flex: none;
 }
+.btn-ghost.like-expand-btn {
+  background: rgba(0, 0, 0, 0.28);
+}
+.like-expand-btn .btn-arrow.inset {
+  background: rgba(255, 255, 255, 0.02);
+}
+@media (hover: hover) and (pointer: fine) {
+  .btn-ghost.like-expand-btn:hover {
+    background: rgba(0, 0, 0, 0.38);
+  }
+  .btn-ghost.like-expand-btn:hover .btn-arrow {
+    background: var(--control-accent);
+    color: var(--control-accent-ink);
+  }
+}
 .like-cat-title {
   font-family: var(--font-sans);
-  font-size: 22px;
+  font-size: 28px;
   font-weight: 700;
   color: var(--tx);
   margin: 0;
@@ -6205,7 +6296,6 @@ a.guestbook-nick:hover {
   }
 }
 
-
 /* ===========================================================================
    Responsive
    =========================================================================== */
@@ -6482,8 +6572,6 @@ a.guestbook-nick:hover {
   }
 }
 
-
-
 /* ===========================================================================
    Shape, type and motion — after emtech (emtech.cc)
    Kept together at the end so every corner, heading weight and hover effect
@@ -6552,7 +6640,6 @@ a.guestbook-nick:hover {
 .api-endpoint {
   overflow: hidden;
 }
-
 
 /* ---- Bento joins: the home page and the about grid read as one slab cut
    into tiles. Every tile defaults to small join corners; only the corners on
@@ -6698,12 +6785,14 @@ a.guestbook-nick:hover {
 .guestbook-btn {
   background: color-mix(in srgb, var(--tx) 8%, transparent);
 }
-.btn-ghost:hover,
-.social:hover,
-.guestbook-btn:hover,
-.back-to-top:hover,
-.proj-modal-close:hover {
-  background: color-mix(in srgb, var(--tx) 15%, transparent);
+@media (hover: hover) and (pointer: fine) {
+  .btn-ghost:hover,
+  .social:hover,
+  .guestbook-btn:hover,
+  .back-to-top:hover,
+  .proj-modal-close:hover {
+    background: color-mix(in srgb, var(--tx) 15%, transparent);
+  }
 }
 .card-arrow-lg,
 .mini-arrow,
@@ -6853,10 +6942,14 @@ a:hover .notch-arrow {
   padding-right: 34px;
 }
 
-/* ---- Special corner shapes where corner-shape is supported (Chromium 139+):
-   superellipse "squircle" outlines for surfaces (a larger radius keeps them
-   as soft as the circular fallback), bevelled ticket tags and scooped data
-   stubs. Other browsers keep the circular corners above. ---- */
+/* ---- Special corner shapes: superellipse "squircle" outlines for surfaces,
+   bevelled ticket tags and scooped data stubs. Chromium 139+ draws them with
+   corner-shape; every other browser gets the same shapes from
+   SquirclePolyfill.tsx (it reads these radii and clips to the shape), so keep
+   the two selector lists in sync. ---- */
+.stat {
+  border-radius: 14px;
+}
 @supports (corner-shape: squircle) {
   .card,
   .profile-card,
@@ -6888,9 +6981,16 @@ a:hover .notch-arrow {
     corner-shape: bevel;
   }
   .stat {
-    border-radius: 14px;
     corner-shape: scoop;
   }
+}
+/* SquirclePolyfill.tsx marks elements with data-sq and sets --sq-clip. The
+   radius goes to zero so the background fills the box; clip-path then cuts the
+   corners. While keyboard-focused the element falls back to its normal radius,
+   so the focus outline isn't clipped away. */
+[data-sq]:not(:focus-visible):not(:has(:focus-visible)) {
+  border-radius: 0 !important;
+  clip-path: var(--sq-clip);
 }
 
 /* ---- Floating capsule header (thjcc.org): the bar no longer spans the
@@ -7065,18 +7165,6 @@ a:hover .notch-arrow {
   }
   .back-btn:active {
     scale: 1.2;
-  }
-
-  /* Arrow buttons: the arrow shoots off when pressed (emtech .about-rarr). */
-  .btn-ghost .btn-arrow {
-    transition:
-      transform 0.2s ease,
-      background 0.2s ease,
-      color 0.2s ease,
-      translate 0.3s ease;
-  }
-  .btn-ghost:active .btn-arrow {
-    translate: 10px 0;
   }
 
   /* Tags fill with the accent on hover (emtech .aside-tags). */

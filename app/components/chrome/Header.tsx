@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { navLinks } from "../../lib/navigation";
+import { NAV_LINKS, navLinks } from "../../lib/navigation";
 import {
   counterpartPath,
   localeFromPath,
@@ -220,19 +220,32 @@ export default function Header() {
             )}
           </div>
           <nav className="nav-overlay-links" aria-label={t.nav}>
-            {links.map((l, i) => (
-              <Link
-                key={l.canonical}
-                href={l.href}
-                className={`nav-overlay-link${canonical === l.canonical || canonical.startsWith(`${l.canonical}/`) ? " active" : ""}`}
-                style={{ "--i": i } as React.CSSProperties}
-              >
-                <span className="nav-overlay-index">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                {l.label}
-              </Link>
-            ))}
+            {links.map((l, i) => {
+              const active =
+                canonical === l.canonical ||
+                canonical.startsWith(`${l.canonical}/`);
+              return (
+                <Link
+                  key={l.canonical}
+                  href={l.href}
+                  className={`nav-overlay-link${active ? " active" : ""}`}
+                  aria-current={active ? "page" : undefined}
+                  style={{ "--i": i } as React.CSSProperties}
+                >
+                  <span
+                    className={`nav-overlay-label${locale === "zh" ? " is-cjk" : ""}`}
+                  >
+                    {l.label}
+                  </span>
+                  {/* 中文標籤都只有兩個字、排起來太短；旁邊補上小小的英文名稱。 */}
+                  {locale === "zh" && (
+                    <span className="nav-overlay-sub" lang="en">
+                      {NAV_LINKS.find((n) => n.href === l.canonical)?.en}
+                    </span>
+                  )}
+                </Link>
+              );
+            })}
           </nav>
         </div>
       )}

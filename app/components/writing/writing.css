@@ -137,7 +137,8 @@
       background 0.2s ease,
       color 0.2s ease;
   }
-}.writing-timeline-months {
+}
+.writing-timeline-months {
   list-style: none;
   padding: 0 0 0 10px;
   margin: 2px 0 8px 14px;
@@ -722,12 +723,14 @@
 }
 .blog-prose--deferred-highlight .cpp-directive {
   color: #ffa657;
-}.blog-prose [data-line] {
+}
+.blog-prose [data-line] {
   padding: 0 2px;
 }
 .blog-prose code[data-theme] span {
   color: var(--shiki-dark);
-}.blog-prose .katex {
+}
+.blog-prose .katex {
   font-size: 1.08em;
 }
 .blog-prose .katex-display {
@@ -860,7 +863,8 @@
   color: #fff;
   background: #ffffff12;
   cursor: pointer;
-}.blog-image-dialog > img {
+}
+.blog-image-dialog > img {
   flex: 1;
   min-height: 0;
   width: 100%;
@@ -1266,7 +1270,8 @@
   }
   .writing-year-button {
     min-height: 48px;
-  }  .writing-post-list {
+  }
+  .writing-post-list {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--card-gap);
   }
@@ -1580,7 +1585,8 @@
   max-width: calc(100% - 32px);
   /* The body has 22px of top padding; pull the tab up past it and out of the
      body by the rise. The bottom margin keeps the title where it was. */
-  margin: calc(-1 * (var(--tab-pad-top) + var(--tab-rise))) 0 12px calc(-1 * var(--tab-pad-x));
+  margin: calc(-1 * (var(--tab-pad-top) + var(--tab-rise))) 0 12px
+    calc(-1 * var(--tab-pad-x));
   padding: 14px 22px 12px var(--tab-pad-x);
   background: var(--panel);
   border-top-right-radius: var(--r-lg);

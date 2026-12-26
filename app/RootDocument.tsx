@@ -13,6 +13,7 @@ import SiteLoader from "./components/chrome/SiteLoader";
 import CommandPalette from "./components/command-palette/CommandPalette";
 import GravityModeLoader from "./components/easter-eggs/GravityModeLoader";
 import SmoothScroll from "./components/chrome/SmoothScroll";
+import SquirclePolyfill from "./components/chrome/SquirclePolyfill";
 import { NowPlayingProvider } from "./components/status/LanyardCards";
 import NowPlayingBar from "./components/status/NowPlayingBar";
 import NoiseOverlay from "./components/chrome/NoiseOverlay";
@@ -188,6 +189,7 @@ export default function RootDocument({
             <CommandPalette />
             <GravityModeLoader />
             <SmoothScroll />
+            <SquirclePolyfill />
             <NoiseOverlay />
             <DeferredMount name="konami" />
             <DeferredMount name="confetti" />

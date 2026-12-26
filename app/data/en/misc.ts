@@ -41,6 +41,9 @@ export const LINKS_EN: Record<string, { desc: string }> = {
   "https://samhacker.xyz": {
     desc: "An anonymous high-school slacker, surrounded by pros here",
   },
+  "https://lbc0841.github.io/": {
+    desc: "Sleeping early is healthy but joyless, staying up late is joyful but unhealthy; I'd rather die suddenly and cheerfully than live fit and depressed",
+  },
 };
 
 /** key = `${title}|${org ?? ""}` using the ORIGINAL Chinese strings exactly */

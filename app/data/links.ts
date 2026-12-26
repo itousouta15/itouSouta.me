@@ -146,7 +146,7 @@ export const LINKS: LinkItem[] = [
     handle: "sanxian-4348.github.io",
     href: "https://sanxian-4348.github.io/",
     desc: "考古學家",
-    avatar: "https://sanxian-4348.github.io/avatar/avatar.webp",
+    avatar: "https://sanxian-4348.github.io/images/profile.jpg",
   },
   {
     name: "g4o2",
@@ -219,6 +219,6 @@ export const LINKS: LinkItem[] = [
     handle: "lbc0841.github.io",
     href: "https://lbc0841.github.io/",
     desc: "早睡健康但不開心，熬夜開心但不健康，比起身強力壯的抑鬱，我偏好選擇活潑開朗的猝死",
-    avatar: "https://avatars.githubusercontent.com/lbc0841"
-  }
+    avatar: "https://avatars.githubusercontent.com/lbc0841",
+  },
 ];
