@@ -6137,6 +6137,342 @@ body.site-revealed .header {
   color: var(--blue);
 }
 
+/* ---- 友鏈頁最下面：自己的友鏈資料（LinksSelfCard.tsx） ---- */
+.links-self {
+  margin-top: 28px;
+  padding: 24px 26px;
+  border-radius: var(--r-xl);
+  background: var(--panel);
+}
+/* 標題＋說明在左，格式切換在右；放不下時切換列換到下一行 */
+.links-self-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+}
+.links-self-title {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--tx);
+}
+.links-self-hint {
+  margin: 6px 0 0;
+  color: var(--dim);
+  font-size: 13px;
+  line-height: 1.7;
+}
+.links-self-body {
+  display: grid;
+  /* 名片預覽｜四個欄位（最長的頭像網址 480px 就放得下）｜YAML 吃掉剩下的寬度 */
+  grid-template-columns: minmax(200px, 240px) minmax(0, 480px) minmax(
+      240px,
+      1fr
+    );
+  gap: 20px;
+  /* 預覽卡撐滿右邊四欄的高度，底下才不會空一塊 */
+  align-items: stretch;
+  margin-top: 18px;
+}
+.links-self-preview {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 20px 16px;
+  border-radius: var(--r-lg);
+  background: var(--inset);
+  text-align: center;
+}
+.links-self-preview img {
+  flex: none;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow:
+    0 0 0 3px var(--inset),
+    0 0 0 5px var(--blue);
+}
+.links-self-preview-name {
+  font-family: var(--font-sans);
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--tx);
+}
+.links-self-preview-desc {
+  margin-top: 4px;
+  color: var(--dim);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.links-self-fields {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  /* 整列被右邊的程式碼撐高時，四欄平均拉開，上下緣跟兩邊對齊；
+     gap 是最小間距 */
+  justify-content: space-between;
+  gap: 8px;
+}
+.links-self-field {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+}
+.links-self-field dt {
+  color: var(--mute);
+  font-size: 12px;
+}
+.links-self-field dd {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 6px 6px 6px 12px;
+  border-radius: var(--r-sm);
+  background: var(--inset);
+}
+.links-self-field code {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 12px;
+  color: var(--tx);
+}
+.links-self-copy {
+  flex: none;
+  padding: 4px 10px;
+  border: none;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--tx) 10%, var(--inset));
+  color: var(--tx);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .links-self-copy:hover {
+    background: var(--blue);
+    color: var(--bg);
+  }
+}
+.links-self-code {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 12px 12px 10px 16px;
+  border-radius: var(--r-lg);
+  background: var(--inset);
+}
+.links-self-code-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.links-self-code-label {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--mute);
+}
+/* 格式切換：卡片右上角的分段按鈕，選中的是實心 */
+.links-self-formats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--inset);
+}
+.links-self-format {
+  padding: 6px 12px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--mute);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 12px;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+}
+.links-self-format[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--tx) 12%, var(--inset));
+  color: var(--tx);
+}
+@media (hover: hover) and (pointer: fine) {
+  .links-self-format:hover {
+    color: var(--tx);
+  }
+}
+/* 捲軸顏色要能 transition 才淡入得起來，跟文章側欄同一招 */
+@property --code-thumb {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+.links-self-code-block {
+  /* 不用 flex: 1 撐滿：高度要是內容本身的高度，切換格式時的高度動畫才量得準 */
+  flex: none;
+  /* 高度動畫縮短途中不要冒出垂直捲軸 */
+  overflow-y: hidden;
+  margin: 10px 0 0;
+  padding-bottom: 8px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 12px;
+  line-height: 1.9;
+  color: var(--tx);
+  /* 不換行，太長就橫向捲動；捲軸平常透明，滑鼠移進來或聚焦時才淡入 */
+  white-space: pre;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  --code-thumb: transparent;
+  scrollbar-color: var(--code-thumb) transparent;
+  transition: --code-thumb 0.3s ease;
+  outline: none;
+}
+/* 換格式時新內容淡入 */
+.links-self-code-block code {
+  display: block;
+  animation: links-self-code-in 0.3s ease both;
+}
+@keyframes links-self-code-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .links-self-code-block code {
+    animation: none;
+  }
+}
+.links-self-code:hover .links-self-code-block,
+.links-self-code-block:focus-visible {
+  --code-thumb: var(--bd2);
+}
+/* Safari 等不吃 scrollbar-color 的瀏覽器：用 webkit 偽元素畫一樣的細捲軸 */
+.links-self-code-block::-webkit-scrollbar {
+  height: 6px;
+}
+.links-self-code-block::-webkit-scrollbar-track {
+  background: transparent;
+}
+.links-self-code-block::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: var(--code-thumb);
+}
+/* 跟每欄的「複製」小按鈕同一個風格，只是大一號 */
+.links-self-copy-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px 6px 8px;
+  border: none;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--tx) 10%, var(--inset));
+  color: var(--tx);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    transform 0.15s ease;
+}
+.links-self-copy-all-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--inset);
+  font-size: 12px;
+  transition: background 0.2s ease;
+}
+.links-self-copy-all.is-done,
+.links-self-copy-all.is-done .links-self-copy-all-icon {
+  background: var(--blue);
+  color: var(--bg);
+}
+.links-self-copy-all:active {
+  transform: scale(0.96);
+}
+@media (hover: hover) and (pointer: fine) {
+  .links-self-copy-all:hover {
+    background: var(--blue);
+    color: var(--bg);
+  }
+  .links-self-copy-all:hover .links-self-copy-all-icon {
+    background: color-mix(in srgb, var(--bg) 25%, transparent);
+  }
+}
+.links-self-status {
+  margin-top: 8px;
+  color: var(--dim);
+  font-size: 12px;
+}
+/* 三欄放不下時，YAML 換到下一行橫跨整寬（要寫在手機版那段前面，讓手機版能蓋過） */
+@media (max-width: 1180px) {
+  .links-self-body {
+    grid-template-columns: minmax(200px, 240px) minmax(0, 1fr);
+  }
+  .links-self-code {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 760px) {
+  .links-self {
+    padding: 20px 16px;
+  }
+  .links-self-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* 格式切換不折行（膠囊外框折成兩行很醜），放不下就左右滑 */
+  .links-self-formats {
+    flex-wrap: nowrap;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .links-self-formats::-webkit-scrollbar {
+    display: none;
+  }
+  .links-self-format {
+    flex: none;
+  }
+  /* 手機上下堆疊，不需要撐高，維持頭像在左的橫排 */
+  .links-self-preview {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 14px;
+    padding: 16px;
+    text-align: left;
+  }
+  .links-self-preview img {
+    width: 56px;
+    height: 56px;
+  }
+}
+
 /* ---- 友鏈星座圖（LinksConstellation.tsx）：節點位置每幀由 JS 寫 transform ---- */
 .links-sky {
   position: relative;

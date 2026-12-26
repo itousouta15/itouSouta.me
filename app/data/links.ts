@@ -8,13 +8,6 @@ export interface LinkItem {
 
 export const LINKS: LinkItem[] = [
   {
-    name: "D-Sketon",
-    handle: "d-sketon.github.io",
-    href: "https://d-sketon.github.io/",
-    desc: "一個車萬人",
-    avatar: "https://d-sketon.github.io/avatar/avatar.webp",
-  },
-  {
     name: "Small R",
     handle: "smallr-portfolio.vercel.app",
     href: "https://smallr-portfolio.vercel.app/en",
