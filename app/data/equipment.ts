@@ -65,7 +65,7 @@ export const EQUIPMENT: EquipmentGroup[] = [
         image: "/assets/equipment/nothing-ear-3.webp",
       },
       {
-        name: "SteelSeries Apex 7 TKL Ghost",
+        name: "SteelSeries Apex 7 TKL",
         image: "/assets/equipment/steelseries-apex-7-tkl.webp",
         lift: 18,
       },
