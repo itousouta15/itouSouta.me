@@ -133,9 +133,8 @@ export default function ArticleToc({ headings }: { headings: PostHeading[] }) {
       // the viewport, not only after it has scrolled under the header.
       offset = Math.max(
         // 量長條本體：.header 在水滴展開時底部多留了一塊空間，不能算進來。
-        (document
-          .querySelector(".header-inner")
-          ?.getBoundingClientRect().height ?? 80) + 48,
+        (document.querySelector(".header-inner")?.getBoundingClientRect()
+          .height ?? 80) + 48,
         viewport * 0.3
       );
       pageHeight = document.documentElement.scrollHeight;

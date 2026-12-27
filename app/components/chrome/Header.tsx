@@ -318,7 +318,9 @@ export default function Header() {
           <Link
             className={`header-drop${dropOpen ? " is-open" : ""}${dropWide ? " is-wide" : ""}`}
             // 觸控沒有 hover，點一下就直接返回，所以只認滑鼠／觸控筆
-            onPointerEnter={(e) => e.pointerType !== "touch" && setDropWide(true)}
+            onPointerEnter={(e) =>
+              e.pointerType !== "touch" && setDropWide(true)
+            }
             onPointerLeave={() => setDropWide(false)}
             onFocus={() => setDropWide(true)}
             onBlur={() => setDropWide(false)}

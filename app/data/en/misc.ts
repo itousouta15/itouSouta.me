@@ -1,6 +1,6 @@
 export const LINKS_EN: Record<string, { desc: string }> = {
   "https://d-sketon.github.io/": { desc: "A Touhou fanatic" },
-  "https://smallr-portfolio.vercel.app/en": { desc: "Full-stack wizard" },
+  "https://alaner652.com": { desc: "Full-stack wizard" },
   "https://peppersauce0712.github.io/": { desc: "A newbie on the coding road" },
   "https://yuzen9622.github.io/": { desc: "Frontend wizard" },
   "https://www.nangong5421.com/": { desc: "So good I can't even look up" },

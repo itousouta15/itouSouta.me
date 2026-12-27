@@ -898,10 +898,10 @@ body.site-revealed .header {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  /* 整組文字（內容靠左）放在畫面中間，再往下挪一點。 */
+  /* 整組文字（內容靠左）放在畫面中間，再往上挪一點。 */
   align-self: center;
   margin-block: auto;
-  top: 4vh;
+  top: -4vh;
   padding-inline: 12px;
 }
 .nav-overlay-link {
@@ -934,6 +934,11 @@ body.site-revealed .header {
   flex: none;
   font-size: clamp(32px, 9.6vw, 40px);
   letter-spacing: 0.12em;
+}
+/* 中文字級大，列跟列之間收緊一點（英文版維持原本的 14px） */
+.nav-overlay-link:has(.nav-overlay-label.is-cjk) {
+  padding-block: 8px;
+  line-height: 1.15;
 }
 .nav-overlay-sub {
   font-size: 0.5em;
@@ -3612,6 +3617,8 @@ body.site-revealed .header {
   font-size: 15px;
   font-weight: 700;
   color: var(--tx);
+  /* YetAnotherBusApp 這種長英文字在窄螢幕會凸出卡片，允許在字中間斷行 */
+  overflow-wrap: anywhere;
 }
 .bento-project-desc {
   display: -webkit-box;
@@ -6708,6 +6715,8 @@ a.guestbook-nick:hover {
   color: var(--blue);
 }
 .guestbook-reply-btn {
+  flex: none;
+  white-space: nowrap; /* 窄螢幕的巢狀回覆裡不要被擠成直排的「回／覆」 */
   background: none;
   border: none;
   padding: 2px 4px;
@@ -7109,6 +7118,18 @@ a.guestbook-nick:hover {
     padding-right: 12px;
   }
 }
+/* 375px 以下版權和造訪人數並排會擠在一起（字疊到彼此），改成上下兩行 */
+@media (max-width: 420px) {
+  .footer-meta {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 10px;
+  }
+  .footer-visitors {
+    grid-row: 3;
+    grid-column: 1;
+    padding: 0 0 0 12px;
+  }
+}
 
 @supports (corner-shape: squircle) {
   .footer {
@@ -7139,12 +7160,18 @@ a.guestbook-nick:hover {
    Responsive
    =========================================================================== */
 @media (max-width: 1080px) {
+  /* 單欄時拿掉桌機版的最小寬度：.profile 的 340px 會把整欄撐寬，
+     375px 以下的手機整頁就會橫向溢出（右欄也被一起撐到 340px）。 */
   .home-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .profile {
     position: static;
     max-width: none;
+    min-width: 0;
+  }
+  .right-col {
+    min-width: 0;
   }
 }
 
@@ -7930,9 +7957,7 @@ a:hover .notch-arrow {
   padding-left: calc(
     var(--drop-inset) + var(--drop-c) / 2 - var(--drop-icon) / 2
   );
-  padding-top: calc(
-    (var(--drop-gap) + var(--drop-c) / 2) * 2 - var(--drop-h)
-  );
+  padding-top: calc((var(--drop-gap) + var(--drop-c) / 2) * 2 - var(--drop-h));
   font-family: "LINE Seed TW", sans-serif;
   font-size: 14px;
   font-weight: 500;
@@ -8057,6 +8082,45 @@ a:hover .notch-arrow {
   }
   .nav-toggle.is-open .nav-toggle-bar:last-child {
     transform: translateY(-4.5px) rotate(-45deg);
+  }
+}
+/* 窄螢幕（iPhone mini/SE、Galaxy 小機）：Logo + 三顆 46px 按鈕約要 355px，
+   膠囊放不下時最右邊的按鈕會被擠出去。420px 以下 Logo、按鈕和間距跟著螢幕寬
+   一起縮；各值在 420px 剛好回到上面的原尺寸，比較寬的手機外觀不變。 */
+@media (max-width: 420px) {
+  .header-inner {
+    gap: clamp(8px, 3.3vw, 14px);
+    padding-left: clamp(14px, 5.8vw, 24px);
+    padding-right: clamp(7px, 2.6vw, 11px);
+  }
+  .logo {
+    font-size: clamp(30px, 9.6vw, 40px);
+  }
+  .header-right {
+    gap: clamp(4px, 1.9vw, 8px);
+  }
+  .header .theme-btn,
+  .header .nav-toggle {
+    width: clamp(38px, 11vw, 46px);
+    height: clamp(38px, 11vw, 46px);
+  }
+  /* 首頁 hero：桌機的 260px 最小寬度會把內容撐出卡片（副標被截、按鈕貼邊） */
+  .hero-main {
+    min-width: 0;
+  }
+  /* 副標的 line-height: 0.5 只適合一行；窄螢幕一定會斷行，兩行會疊在一起 */
+  .hero-sub {
+    line-height: 1.35;
+  }
+  /* 引言 30px 在 320px 寬會斷成三行（「は、」自己一行），跟著螢幕寬縮 */
+  .quote-text {
+    font-size: clamp(22px, 7.6vw, 30px);
+  }
+  /* 收藏頁分類標題旁邊還有「查看更多」，窄螢幕縮一點才不會斷成兩行 */
+  .like-cat-title {
+    font-size: clamp(20px, 6.2vw, 28px);
+    /* 真的放不下時平均斷成兩行（「輕小說/」「輕文學」），不會只剩一個字掉下去 */
+    text-wrap: balance;
   }
 }
 

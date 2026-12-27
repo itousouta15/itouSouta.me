@@ -258,6 +258,12 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+/* 窄螢幕的配件卡只剩約 135px 寬，常駐顯示的名稱會蓋掉大半張產品圖 */
+@media (max-width: 420px) {
+  .equip-grid--compact .equip-name {
+    font-size: 13px;
+  }
+}
 
 /* 手機太窄放不下左右排，改回上面展示區、下面文字（四格的分組維持兩欄） */
 @media (max-width: 760px) {

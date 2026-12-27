@@ -13,7 +13,7 @@ description: 這是一個廢物不想考學測跑來特選的故事
 
 ### 也許你想直接看備審？
 
-[itouSouta 公開版備審資料](https://drive.google.com/file/d/1LzSsdXt8wS6evhcrMs3Tyd4iY_SNmD9o/view?usp=sharing)
+[itouSouta 公開版備審資料](https://drive.google.com/file/d/1LzSsdXt8wS6evhcrMs3Tyd4iY_SNmD9o/view?usp=sharing "spin")
 
 此公開版備審資料由 itouSouta 設計與製作，以 [CC BY-NC 4.0 姓名標示─非商業性 4.0 國際授權](https://creativecommons.org/licenses/by-nc/4.0/deed.zh-hant) 釋出，供後輩們參考。轉貼時請標註來源，並請勿擅自作為商業使用。由於每間學校的要求不同，此公開版本由各學校的資料整合而成，且並非完整版本，請自行依照各校要求調整。
 
