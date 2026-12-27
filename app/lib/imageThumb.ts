@@ -58,6 +58,15 @@ export function projectCoverThumb(src: string) {
   return wsrvThumb(src, 640, 300);
 }
 
+// 專案圖庫主圖（最寬約 1000px）：本地圖給 640/1600px 兩種寬度讓瀏覽器依螢幕挑，
+// 不必載入 2000px 以上的原圖；全螢幕檢視才用原圖。外部圖回傳 undefined（維持原圖）。
+export const PROJECT_IMAGE_SIZES = "(max-width: 1080px) 100vw, 1000px";
+export function projectImageSrcSet(src: string) {
+  const local = /^\/assets\/projects\/([^/]+\.webp)$/.exec(src);
+  if (!local) return undefined;
+  return `/assets/projects/thumbs/${local[1]} 640w, /assets/projects/large/${local[1]} 1600w`;
+}
+
 // 卡片滿版背景圖（如 about 頁興趣卡片）：會被 CSS transform 放大鋪滿卡片，
 // 沿用小尺寸縮圖會被拉伸到模糊，所以抓比顯示尺寸大上不少的來源。
 export function cardBgThumb(src: string) {

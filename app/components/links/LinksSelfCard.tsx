@@ -1,5 +1,6 @@
 "use client";
 
+import "./links-self.css";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 export interface SelfLink {

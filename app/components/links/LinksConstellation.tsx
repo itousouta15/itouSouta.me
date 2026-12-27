@@ -1,5 +1,6 @@
 "use client";
 
+import "./links-constellation.css";
 import { useEffect, useMemo, useRef } from "react";
 import type { LinkItem } from "../../data/links";
 import { avatarThumb } from "../../lib/imageThumb";

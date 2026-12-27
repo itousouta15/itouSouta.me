@@ -28,3 +28,10 @@ jobs:
       - run: npm run format:check
       # 外部 API 缺 env 時各 lib 都會回 null/[]，所以 build 不需要任何 secret
       - run: npm run build
+      # 新內容用到 LINE Seed 切片沒有的字時只出警告（不擋 merge），
+      # 合併到 main 後由 fonts.yml 自動補上
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install fonttools brotli
+      - run: python scripts/subset-fonts.py --check

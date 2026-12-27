@@ -132,8 +132,10 @@ export default function ArticleToc({ headings }: { headings: PostHeading[] }) {
       // A section becomes current once its heading reaches the top ~30% of
       // the viewport, not only after it has scrolled under the header.
       offset = Math.max(
-        (document.querySelector(".header")?.getBoundingClientRect().height ??
-          80) + 48,
+        // 量長條本體：.header 在水滴展開時底部多留了一塊空間，不能算進來。
+        (document
+          .querySelector(".header-inner")
+          ?.getBoundingClientRect().height ?? 80) + 48,
         viewport * 0.3
       );
       pageHeight = document.documentElement.scrollHeight;
@@ -258,12 +260,7 @@ export default function ArticleToc({ headings }: { headings: PostHeading[] }) {
     <>
       {headings.length > 0 && (
         <section className="blog-toc">
-          <h2 className="blog-toc-title">
-            {t.toc}
-            <span className="blog-toc-position" aria-hidden="true">
-              {activeIndex + 1} / {headings.length}
-            </span>
-          </h2>
+          <h2 className="blog-toc-title">{t.toc}</h2>
           {links(desktopNav, "blog-toc-list")}
         </section>
       )}

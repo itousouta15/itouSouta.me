@@ -123,7 +123,7 @@ export const LIKE_CATEGORIES: LikeCategory[] = [
         tags: ["校園", "戀愛", "喜劇"],
         sub: "丸戶史明",
         cover:
-          "https://im1.book.com.tw/image/getImage?i=https://www.books.com.tw/img/001/069/97/0010699786.jpg&v=56a9edc1k&w=375&h=375",
+          "https://im1.book.com.tw/image/getImage?i=https://www.books.com.tw/img/001/069/97/0010699786.jpg&v=56a9edc1k",
         personRating: 4.7,
         note: "惠好婆",
       },

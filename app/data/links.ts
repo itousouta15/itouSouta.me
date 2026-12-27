@@ -9,8 +9,8 @@ export interface LinkItem {
 export const LINKS: LinkItem[] = [
   {
     name: "Small R",
-    handle: "smallr-portfolio.vercel.app",
-    href: "https://smallr-portfolio.vercel.app/en",
+    handle: "alaner652.com",
+    href: "https://alaner652.com",
     desc: "全端電佬一個",
     avatar: "/assets/likes/smallR.webp",
   },
@@ -26,7 +26,7 @@ export const LINKS: LinkItem[] = [
     handle: "yuzen9622.github.io",
     href: "https://yuzen9622.github.io/",
     desc: "前端電佬一個",
-    avatar: "/assets/likes/smallZ.webp",
+    avatar: "/assets/likes/smallZ-256.webp",
   },
   {
     name: "南宮柳信",

@@ -2,11 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { notFound, permanentRedirect } from "next/navigation";
+// 文章列表與文章頁專用的樣式：只打包進這兩個路由，不再全站載入
+import "katex/dist/katex.min.css";
+import "../components/writing/writing.css";
 import PageHead from "../components/PageHead";
 import ArticleToc from "../components/writing/ArticleToc";
 import BlogMarkdown from "../components/writing/BlogMarkdown";
 import BlogPreviewImage from "../components/writing/BlogPreviewImage";
-import WritingBackLink from "../components/writing/WritingBackLink";
 import WritingHub from "../components/writing/WritingHub";
 import GuestbookSection from "../components/guestbook/GuestbookSection";
 import { localizePath, type Locale } from "../lib/i18n";
@@ -208,22 +210,7 @@ export function PostView({ slug, locale }: { slug: string; locale: Locale }) {
           }}
         />
       )}
-      <Suspense
-        fallback={
-          <Link
-            className="back-link"
-            aria-label={t.back}
-            title={t.back}
-            style={{ textDecoration: "none" }}
-            href={localizePath("/writing", locale)}
-          >
-            <span className="back-btn">←</span>
-            <span className="back-label">{t.back}</span>
-          </Link>
-        }
-      >
-        <WritingBackLink />
-      </Suspense>
+      {/* 返回鍵在導覽列左邊的水滴裡（components/chrome/Header.tsx） */}
       <header className="blog-article-header">
         <div className="writing-card-tags blog-article-tags">
           {post.categories.map((item) => (
@@ -241,7 +228,7 @@ export function PostView({ slug, locale }: { slug: string; locale: Locale }) {
         <div className="blog-article-title">
           <h1>{post.title}</h1>
         </div>
-        <p>{post.description}</p>
+        {post.explicitDescription && <p>{post.description}</p>}
         <ul className="blog-article-info" aria-label={t.info}>
           <li>
             <svg {...META_ICON} role="img" aria-label={t.published}>

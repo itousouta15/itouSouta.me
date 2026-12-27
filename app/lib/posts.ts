@@ -137,6 +137,9 @@ function loadPost(slug: string, locale: Locale): BlogPost | undefined {
       (translation === undefined && typeof data.description === "string"
         ? data.description
         : inspected.description),
+    explicitDescription:
+      translation?.description !== undefined ||
+      (translation === undefined && typeof data.description === "string"),
     cover: blogImagePreview(originalCover),
     coverWidth: blogImage(originalCover)?.width,
     coverHeight: blogImage(originalCover)?.height,

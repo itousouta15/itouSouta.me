@@ -115,8 +115,8 @@ export const PROJECTS: Project[] = [
     tags: ["Python", "flask", "SCAICT"],
     icon: "scaict",
     href: "https://github.com/SCAICT/SCAICT-uwu",
-    cover:
-      "https://raw.githubusercontent.com/SCAICT/doc/main/static/img/charge-demo.gif",
+    // 原圖是 SCAICT/doc 的 charge-demo.gif（1.9MB），自架成動態 WebP 縮圖約 200KB
+    cover: "/assets/projects/SCAICT-uwu.webp",
     siteUrl: "https://dc.scaict.org",
   },
   {

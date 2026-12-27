@@ -1,8 +1,11 @@
 import Script from "next/script";
+import { preload } from "react-dom";
 import { Analytics } from "@vercel/analytics/react";
+import { LINE_SEED_PRELOAD } from "./line-seed.generated";
+import "./line-seed.generated.css";
 import "./globals.css";
-import "katex/dist/katex.min.css";
-import "./components/writing/writing.css";
+// 文章專用的 writing.css 與 KaTeX 只在文章頁載入（見 WritingViews.tsx）
+import "./components/writing/writing-shared.css";
 import "./components/chrome/interactive-effects.css";
 import ThemeProvider from "./components/ThemeProvider";
 import Header from "./components/chrome/Header";
@@ -39,6 +42,9 @@ export default function RootDocument({
   children: React.ReactNode;
 }) {
   const description = locale === "en" ? SITE_DESCRIPTION_EN : SITE_DESCRIPTION;
+  // LINE Seed 第 0 片每頁都會用到：不等 CSS 解析、排版算出用字才開始抓
+  for (const href of LINE_SEED_PRELOAD)
+    preload(href, { as: "font", type: "font/woff2", crossOrigin: "anonymous" });
   return (
     <html lang={HTML_LANG[locale]} suppressHydrationWarning>
       <head>

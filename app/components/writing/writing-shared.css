@@ -1,0 +1,59 @@
+/* writing.css 裡全站都會用到的部分，由 RootDocument 全站載入；其餘文章專用的
+   樣式（writing.css、KaTeX）只在文章列表與文章頁載入（見 WritingViews.tsx）。
+   - 文章封面：首頁 Bento 的文章卡片也用（HomeBento.tsx）。
+   - 留言板的舊留言：留言板每頁都有（Guestbook.tsx）。 */
+.writing-post-cover-frame {
+  width: 100%;
+  aspect-ratio: 18 / 9;
+  overflow: hidden;
+}
+.writing-post-cover {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.guestbook-history-badge {
+  color: var(--dim);
+  font-size: 10px;
+  padding: 1px 5px;
+  border: 2px solid var(--bd2);
+}
+.guestbook-history-body {
+  font-size: 14px;
+  line-height: 1.8;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.guestbook-history-body > :first-child {
+  margin-top: 0;
+}
+.guestbook-history-body > :last-child {
+  margin-bottom: 0;
+}
+.guestbook-history-body a {
+  color: var(--blue);
+}
+.guestbook-history-body img {
+  max-width: 100%;
+  max-height: 260px;
+}
+.guestbook-history-body pre {
+  overflow-x: auto;
+  padding: 12px;
+  background: var(--inset);
+}
+.guestbook-readonly-note {
+  font-size: 12px;
+  color: var(--dim);
+}
+/* No outlines around shapes either (see globals.css). */
+.guestbook-history-badge {
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--inset);
+}
+.guestbook-history-body pre {
+  border-radius: var(--r-sm);
+}

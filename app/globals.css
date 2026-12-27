@@ -46,22 +46,8 @@ html.lenis body {
   src: url("/assets/fonts/LXGWHeartSerif-quote.woff2") format("woff2");
 }
 
-@font-face {
-  font-family: "LINE Seed TW";
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  /* 常用字子集（scripts/subset-fonts.py 產生）；字集外的罕見字退回系統字體。 */
-  src: url("/assets/fonts/LINESeedTW_OTF_Rg.common.woff2") format("woff2");
-}
-
-@font-face {
-  font-family: "LINE Seed TW";
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-  src: url("/assets/fonts/LINESeedTW_OTF_Bd.common.woff2") format("woff2");
-}
+/* LINE Seed TW 的 @font-face 在 line-seed.generated.css：依 unicode-range 切片，
+   由 scripts/subset-fonts.py 產生，瀏覽器只下載頁面用到的切片。 */
 
 *,
 *::before,
@@ -6298,768 +6284,6 @@ body.site-revealed .header {
   color: var(--blue);
 }
 
-/* ---- 關於頁：裝備（EquipmentSection.tsx，資料在 data/equipment.ts） ---- */
-.equip {
-  /* hover 動畫共用的緩曲線：起步快、收尾很長，進出都不會「跳」 */
-  --equip-ease: cubic-bezier(0.25, 0.8, 0.25, 1);
-  margin-top: 28px;
-}
-.equip-head {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 4px 14px;
-  margin-bottom: 18px;
-}
-.equip-title {
-  margin: 0;
-  font-family: var(--font-sans);
-  font-size: 26px;
-  font-weight: 700;
-  color: var(--tx);
-}
-.equip-tagline {
-  margin: 0;
-  color: var(--dim);
-  font-size: 13px;
-}
-.equip-group + .equip-group {
-  margin-top: 26px;
-}
-.equip-group-label {
-  margin: 0 0 12px;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 500;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--mute);
-}
-/* auto-fit：項目少時（目前只有兩台）卡片平均撐滿整排，不會在右邊空一格；
-   之後裝備變多再自動排成三欄、四欄 */
-.equip-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
-  gap: 18px;
-}
-/* 橫向卡片：左邊展示區、右邊文字。撐滿整排時才不會變成一張巨大的直式卡片 */
-.equip-card {
-  position: relative;
-  display: flex;
-  align-items: stretch;
-  overflow: hidden;
-  border-radius: var(--r-xl);
-  background: var(--panel);
-  color: inherit;
-  text-decoration: none;
-}
-/*
- * 展示區照產品照的打光來畫：光從正上方打下來（頂端一道往下漸淡的聚光），
- * 產品站在一塊被照亮的地面上（底部微亮的橢圓），接觸陰影就落在產品正下方。
- * --floor 是地面線離底部的距離：產品圖貼齊這條線，陰影也對齊這條線。
- */
-.equip-stage {
-  --floor: 26px;
-  position: relative;
-  flex: 0 0 48%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  aspect-ratio: 4 / 3;
-  overflow: hidden;
-  background:
-    /* 頂光：從上方中央打下來，越往下越暗 */
-    radial-gradient(
-      ellipse 55% 75% at 50% -12%,
-      rgb(255 255 255 / 11%),
-      rgb(255 255 255 / 3%) 55%,
-      transparent 78%
-    ),
-    /* 地面：頂光落在桌面上的那一塊 */
-    radial-gradient(
-        ellipse 46% 16% at 50% calc(100% - var(--floor)),
-        rgb(255 255 255 / 6%),
-        transparent 70%
-      ),
-    /* 四周往外壓暗一點，視線集中在中間 */
-    radial-gradient(
-        ellipse 90% 90% at 50% 40%,
-        transparent 55%,
-        rgb(0 0 0 / 22%)
-      ),
-    var(--inset);
-}
-/* 接觸陰影：貼在地面線上，光在正上方，所以是扁扁的一圈在產品正下方 */
-.equip-stage::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  /* --equip-lift：個別產品往上抬時，陰影跟著抬，才不會跟產品脫節 */
-  bottom: calc(var(--floor) + var(--equip-lift, 0px) - 8px);
-  width: 46%;
-  height: 16px;
-  border-radius: 50%;
-  background: radial-gradient(
-    closest-side,
-    rgb(0 0 0 / 55%),
-    rgb(0 0 0 / 18%) 60%,
-    transparent
-  );
-  transform: translateX(-50%);
-  transition:
-    transform 0.7s var(--equip-ease),
-    opacity 0.7s var(--equip-ease);
-}
-/* 絕對定位填滿展示區（扣掉內距）再 contain：直式的手機圖才不會把展示區撐高。
-   圖貼齊底部的地面線（object-position 底部），像是放在桌上 */
-.equip-img {
-  position: absolute;
-  z-index: 1;
-  top: 22px;
-  bottom: calc(var(--floor) + var(--equip-lift, 0px));
-  left: 14%;
-  width: 72%;
-  height: calc(100% - 22px - var(--floor) - var(--equip-lift, 0px));
-  object-fit: contain;
-  object-position: 50% 100%;
-  /* 光在正上方，產品自己的影子往正下方落 */
-  filter: drop-shadow(0 12px 10px rgb(0 0 0 / 40%));
-  transition:
-    transform 0.7s var(--equip-ease),
-    filter 0.7s var(--equip-ease);
-}
-/* hover 時頂光微微變亮（疊一層一樣形狀的光，只動 opacity，比較順） */
-.equip-stage::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(
-    ellipse 55% 75% at 50% -12%,
-    rgb(255 255 255 / 7%),
-    transparent 70%
-  );
-  opacity: 0;
-  transition: opacity 0.7s var(--equip-ease);
-  pointer-events: none;
-}
-.equip-initial {
-  font-family: var(--font-sans);
-  font-size: 40px;
-  font-weight: 700;
-  color: var(--mute);
-}
-.equip-body {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding: 18px 22px;
-}
-.equip-name {
-  font-family: var(--font-sans);
-  font-size: 18px;
-  font-weight: 700;
-  color: var(--tx);
-}
-.equip-spec {
-  margin-top: 4px;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  line-height: 1.6;
-  color: var(--mute);
-}
-.equip-note {
-  margin: 10px 0 0;
-  color: var(--dim);
-  font-size: 13px;
-  line-height: 1.7;
-}
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  /* hover：產品被舉向燈光——輕輕浮起、自己的投影變遠變淡，地面上的接觸陰影
-     跟著縮小，頂光微微變亮。幅度小、時間長，進出用同一條緩曲線 */
-  .equip-card:hover .equip-img {
-    transform: translateY(-6px) scale(1.02);
-    filter: drop-shadow(0 20px 16px rgb(0 0 0 / 30%));
-  }
-  .equip-card:hover .equip-stage::after {
-    transform: translateX(-50%) scale(0.86);
-    opacity: 0.55;
-  }
-  .equip-card:hover .equip-stage::before {
-    opacity: 1;
-  }
-}
-/* layout: "grid" 的分組（周邊）：一排四格的小卡，上面展示區、下面文字 */
-.equip-grid.equip-grid--compact {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-}
-/* 小卡不到 300px 寬，用外框那種 40px 大圓角太誇張，降一級 */
-.equip-grid--compact .equip-card {
-  flex-direction: column;
-  border-radius: var(--r-lg);
-}
-/* 5:4 加上 80% 寬的放圖範圍：橫的鍵盤剛好把寬高都用滿（不會上面空一大塊），
-   直的耳機、滑鼠、手錶都撐滿高度，四格看起來一樣高 */
-.equip-grid--compact .equip-stage {
-  --floor: 26px;
-  flex: none;
-  aspect-ratio: 5 / 4;
-}
-.equip-grid--compact .equip-img {
-  top: 34px;
-  left: 18%;
-  width: 64%;
-  height: calc(100% - 34px - var(--floor) - var(--equip-lift, 0px));
-}
-/* 名稱不佔位：疊在展示區底部，hover 時跟著產品浮起來一起淡入 */
-.equip-grid--compact .equip-body {
-  position: absolute;
-  z-index: 2;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  padding: 30px 20px 16px;
-  background: linear-gradient(
-    to top,
-    rgb(0 0 0 / 70%),
-    rgb(0 0 0 / 35%) 55%,
-    transparent
-  );
-  opacity: 0;
-  transform: translateY(6px);
-  transition:
-    opacity 0.5s var(--equip-ease),
-    transform 0.7s var(--equip-ease);
-  pointer-events: none;
-}
-.equip-grid--compact .equip-card:hover .equip-body {
-  opacity: 1;
-  transform: none;
-}
-.equip-grid--compact .equip-name {
-  font-size: 15px;
-  color: #fff;
-  text-shadow: 0 1px 6px rgb(0 0 0 / 40%);
-}
-/* 不能 hover 的裝置（手機）：名稱一直顯示，不然根本看不到 */
-@media (hover: none) {
-  .equip-grid--compact .equip-body {
-    opacity: 1;
-    transform: none;
-  }
-}
-.equip-grid--compact .equip-spec {
-  font-size: 11px;
-}
-@media (max-width: 1080px) {
-  .equip-grid.equip-grid--compact {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-/* 手機太窄放不下左右排，改回上面展示區、下面文字（四格的分組維持兩欄） */
-@media (max-width: 760px) {
-  .equip-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .equip-grid.equip-grid--compact {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-  }
-  .equip-card {
-    flex-direction: column;
-  }
-  .equip-stage {
-    flex: none;
-    aspect-ratio: 16 / 9;
-  }
-  .equip-body {
-    padding: 14px 18px 16px;
-  }
-}
-
-/* ---- 友鏈頁最下面：自己的友鏈資料（LinksSelfCard.tsx） ---- */
-.links-self {
-  margin-top: 28px;
-  padding: 24px 26px;
-  border-radius: var(--r-xl);
-  background: var(--panel);
-}
-/* 標題＋說明在左，格式切換在右；放不下時切換列換到下一行 */
-.links-self-head {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 12px 24px;
-}
-.links-self-title {
-  margin: 0;
-  font-family: var(--font-sans);
-  font-size: 22px;
-  font-weight: 700;
-  color: var(--tx);
-}
-.links-self-hint {
-  margin: 6px 0 0;
-  color: var(--dim);
-  font-size: 13px;
-  line-height: 1.7;
-}
-.links-self-body {
-  display: grid;
-  /* 名片預覽｜四個欄位（最長的頭像網址 480px 就放得下）｜YAML 吃掉剩下的寬度 */
-  grid-template-columns: minmax(200px, 240px) minmax(0, 480px) minmax(
-      240px,
-      1fr
-    );
-  gap: 20px;
-  /* 預覽卡撐滿右邊四欄的高度，底下才不會空一塊 */
-  align-items: stretch;
-  margin-top: 18px;
-}
-.links-self-preview {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  padding: 20px 16px;
-  border-radius: var(--r-lg);
-  background: var(--inset);
-  text-align: center;
-}
-.links-self-preview img {
-  flex: none;
-  width: 72px;
-  height: 72px;
-  border-radius: 50%;
-  object-fit: cover;
-  box-shadow:
-    0 0 0 3px var(--inset),
-    0 0 0 5px var(--blue);
-}
-.links-self-preview-name {
-  font-family: var(--font-sans);
-  font-size: 17px;
-  font-weight: 700;
-  color: var(--tx);
-}
-.links-self-preview-desc {
-  margin-top: 4px;
-  color: var(--dim);
-  font-size: 12px;
-  line-height: 1.6;
-}
-.links-self-fields {
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  /* 整列被右邊的程式碼撐高時，四欄平均拉開，上下緣跟兩邊對齊；
-     gap 是最小間距 */
-  justify-content: space-between;
-  gap: 8px;
-}
-.links-self-field {
-  display: grid;
-  grid-template-columns: 56px minmax(0, 1fr);
-  align-items: center;
-  gap: 10px;
-}
-.links-self-field dt {
-  color: var(--mute);
-  font-size: 12px;
-}
-.links-self-field dd {
-  margin: 0;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-  padding: 6px 6px 6px 12px;
-  border-radius: var(--r-sm);
-  background: var(--inset);
-}
-.links-self-field code {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  color: var(--tx);
-}
-.links-self-copy {
-  flex: none;
-  padding: 4px 10px;
-  border: none;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--tx) 10%, var(--inset));
-  color: var(--tx);
-  font-size: 12px;
-  font-weight: 700;
-  cursor: pointer;
-  transition:
-    background 0.2s ease,
-    color 0.2s ease;
-}
-@media (hover: hover) and (pointer: fine) {
-  .links-self-copy:hover {
-    background: var(--blue);
-    color: var(--bg);
-  }
-}
-.links-self-code {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  padding: 12px 12px 10px 16px;
-  border-radius: var(--r-lg);
-  background: var(--inset);
-}
-.links-self-code-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-.links-self-code-label {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--mute);
-}
-/* 格式切換：卡片右上角的分段按鈕，選中的是實心 */
-.links-self-formats {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2px;
-  padding: 4px;
-  border-radius: 999px;
-  background: var(--inset);
-}
-.links-self-format {
-  padding: 6px 12px;
-  border: none;
-  border-radius: 999px;
-  background: transparent;
-  color: var(--mute);
-  font-family: var(--font-mono);
-  font-size: 12px;
-  cursor: pointer;
-  transition:
-    background 0.2s ease,
-    color 0.2s ease;
-}
-.links-self-format[aria-pressed="true"] {
-  background: color-mix(in srgb, var(--tx) 12%, var(--inset));
-  color: var(--tx);
-}
-@media (hover: hover) and (pointer: fine) {
-  .links-self-format:hover {
-    color: var(--tx);
-  }
-}
-/* 捲軸顏色要能 transition 才淡入得起來，跟文章側欄同一招 */
-@property --code-thumb {
-  syntax: "<color>";
-  inherits: true;
-  initial-value: transparent;
-}
-.links-self-code-block {
-  /* 不用 flex: 1 撐滿：高度要是內容本身的高度，切換格式時的高度動畫才量得準 */
-  flex: none;
-  /* 高度動畫縮短途中不要冒出垂直捲軸 */
-  overflow-y: hidden;
-  margin: 10px 0 0;
-  padding-bottom: 8px;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  line-height: 1.9;
-  color: var(--tx);
-  /* 不換行，太長就橫向捲動；捲軸平常透明，滑鼠移進來或聚焦時才淡入 */
-  white-space: pre;
-  overflow-x: auto;
-  scrollbar-width: thin;
-  --code-thumb: transparent;
-  scrollbar-color: var(--code-thumb) transparent;
-  transition: --code-thumb 0.3s ease;
-  outline: none;
-}
-/* 換格式時新內容淡入 */
-.links-self-code-block code {
-  display: block;
-  animation: links-self-code-in 0.3s ease both;
-}
-@keyframes links-self-code-in {
-  from {
-    opacity: 0;
-    transform: translateY(4px);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .links-self-code-block code {
-    animation: none;
-  }
-}
-.links-self-code:hover .links-self-code-block,
-.links-self-code-block:focus-visible {
-  --code-thumb: var(--bd2);
-}
-/* Safari 等不吃 scrollbar-color 的瀏覽器：用 webkit 偽元素畫一樣的細捲軸 */
-.links-self-code-block::-webkit-scrollbar {
-  height: 6px;
-}
-.links-self-code-block::-webkit-scrollbar-track {
-  background: transparent;
-}
-.links-self-code-block::-webkit-scrollbar-thumb {
-  border-radius: 999px;
-  background: var(--code-thumb);
-}
-/* 跟每欄的「複製」小按鈕同一個風格，只是大一號 */
-.links-self-copy-all {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 14px 6px 8px;
-  border: none;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--tx) 10%, var(--inset));
-  color: var(--tx);
-  font: inherit;
-  font-size: 13px;
-  font-weight: 700;
-  cursor: pointer;
-  transition:
-    background 0.2s ease,
-    color 0.2s ease,
-    transform 0.15s ease;
-}
-.links-self-copy-all-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: var(--inset);
-  font-size: 12px;
-  transition: background 0.2s ease;
-}
-.links-self-copy-all.is-done,
-.links-self-copy-all.is-done .links-self-copy-all-icon {
-  background: var(--blue);
-  color: var(--bg);
-}
-.links-self-copy-all:active {
-  transform: scale(0.96);
-}
-@media (hover: hover) and (pointer: fine) {
-  .links-self-copy-all:hover {
-    background: var(--blue);
-    color: var(--bg);
-  }
-  .links-self-copy-all:hover .links-self-copy-all-icon {
-    background: color-mix(in srgb, var(--bg) 25%, transparent);
-  }
-}
-.links-self-status {
-  margin-top: 8px;
-  color: var(--dim);
-  font-size: 12px;
-}
-/* 三欄放不下時，YAML 換到下一行橫跨整寬（要寫在手機版那段前面，讓手機版能蓋過） */
-@media (max-width: 1180px) {
-  .links-self-body {
-    grid-template-columns: minmax(200px, 240px) minmax(0, 1fr);
-  }
-  .links-self-code {
-    grid-column: 1 / -1;
-  }
-}
-@media (max-width: 760px) {
-  .links-self {
-    padding: 20px 16px;
-  }
-  .links-self-body {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  /* 格式切換不折行（膠囊外框折成兩行很醜），放不下就左右滑 */
-  .links-self-formats {
-    flex-wrap: nowrap;
-    max-width: 100%;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-  .links-self-formats::-webkit-scrollbar {
-    display: none;
-  }
-  .links-self-format {
-    flex: none;
-  }
-  /* 手機上下堆疊，不需要撐高，維持頭像在左的橫排 */
-  .links-self-preview {
-    flex-direction: row;
-    justify-content: flex-start;
-    gap: 14px;
-    padding: 16px;
-    text-align: left;
-  }
-  .links-self-preview img {
-    width: 56px;
-    height: 56px;
-  }
-}
-
-/* ---- 友鏈星座圖（LinksConstellation.tsx）：節點位置每幀由 JS 寫 transform ---- */
-.links-sky {
-  position: relative;
-  height: clamp(320px, 36vw, 440px);
-  margin-bottom: 18px;
-  border-radius: var(--r-xl);
-  overflow: hidden;
-  background:
-    radial-gradient(circle at 50% 50%, rgb(255 255 255 / 4%), transparent 60%),
-    radial-gradient(1px 1px at 12% 22%, rgb(255 255 255 / 35%), transparent),
-    radial-gradient(1px 1px at 78% 14%, rgb(255 255 255 / 30%), transparent),
-    radial-gradient(1px 1px at 64% 82%, rgb(255 255 255 / 30%), transparent),
-    radial-gradient(1px 1px at 28% 74%, rgb(255 255 255 / 25%), transparent),
-    radial-gradient(1px 1px at 90% 58%, rgb(255 255 255 / 25%), transparent),
-    radial-gradient(1px 1px at 44% 8%, rgb(255 255 255 / 20%), transparent),
-    var(--panel);
-  user-select: none;
-  -webkit-user-select: none;
-}
-.links-sky-lines {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-}
-.links-sky-lines line {
-  stroke: var(--bd2);
-  stroke-width: 1;
-  transition:
-    stroke 0.2s ease,
-    opacity 0.2s ease;
-}
-.links-sky-lines line.is-lit {
-  stroke: var(--blue);
-  stroke-width: 1.5;
-}
-.links-sky.has-hover .links-sky-lines line:not(.is-lit) {
-  opacity: 0.35;
-}
-.links-sky-node,
-.links-sky-me {
-  position: absolute;
-  left: 0;
-  top: 0;
-  will-change: transform;
-}
-.links-sky-node {
-  --node: 40px;
-  width: var(--node);
-  height: var(--node);
-  margin: calc(var(--node) / -2) 0 0 calc(var(--node) / -2);
-  border-radius: 50%;
-  /* 只有節點本身攔觸控，空白處滑動仍然能捲頁面 */
-  touch-action: none;
-  cursor: grab;
-  transition: opacity 0.2s ease;
-}
-.links-sky-node:active {
-  cursor: grabbing;
-}
-.links-sky-node.is-lit {
-  z-index: 2;
-}
-.links-sky.has-hover .links-sky-node:not(.is-lit) {
-  opacity: 0.5;
-}
-.links-sky-node img,
-.links-sky-initial {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
-  object-fit: cover;
-  background: var(--inset);
-  color: var(--dim);
-  font-weight: 700;
-  box-shadow:
-    0 0 0 2px var(--panel),
-    0 4px 12px rgb(0 0 0 / 35%);
-  transition:
-    transform 0.25s cubic-bezier(0.33, 1, 0.68, 1),
-    box-shadow 0.2s ease;
-}
-.links-sky-node.is-lit img,
-.links-sky-node.is-lit .links-sky-initial {
-  transform: scale(1.3);
-  box-shadow:
-    0 0 0 2px var(--blue),
-    0 6px 18px rgb(0 0 0 / 45%);
-}
-.links-sky-name {
-  position: absolute;
-  top: calc(100% + 10px);
-  left: 50%;
-  padding: 3px 9px;
-  border-radius: 999px;
-  background: var(--panel2);
-  color: var(--tx);
-  font-size: 12px;
-  font-weight: 700;
-  white-space: nowrap;
-  pointer-events: none;
-  opacity: 0;
-  transform: translate(-50%, -4px);
-  transition:
-    opacity 0.15s ease,
-    transform 0.2s ease;
-}
-.links-sky-node.is-lit .links-sky-name {
-  opacity: 1;
-  transform: translate(-50%, 0);
-}
-.links-sky-me {
-  --node: 72px;
-  width: var(--node);
-  height: var(--node);
-  margin: calc(var(--node) / -2) 0 0 calc(var(--node) / -2);
-  z-index: 1;
-  pointer-events: none;
-}
-.links-sky-me img {
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
-  object-fit: cover;
-  box-shadow:
-    0 0 0 3px var(--panel),
-    0 0 0 5px var(--blue),
-    0 0 32px color-mix(in srgb, var(--blue) 45%, transparent);
-}
-@media (max-width: 760px) {
-  .links-sky {
-    height: 340px;
-  }
-  .links-sky-node {
-    --node: 32px;
-  }
-  .links-sky-me {
-    --node: 56px;
-  }
-}
-
 /* Thoughts (雜談) */
 .thoughts-list {
   display: flex;
@@ -8656,6 +7880,124 @@ a:hover .notch-arrow {
 .header--compact .header-inner {
   max-width: none;
   padding: 10px 12px 10px 28px;
+}
+/* ---- 水滴返回鍵（做法來自 SITCON 2027 CFP 的 navbar） ----
+   導覽列的毛玻璃只有一塊：.header 底部多留一塊 --drop-h 高的空間，再用
+   clip-path: path() 切成「長條膠囊 + 往下長出的水滴」（Header.tsx 量尺寸、
+   見 lib/headerGlass.ts）。多出來的那塊用負 margin 抵銷，不會把頁面往下推。
+   切出形狀後 box-shadow 會被一起切掉，所以只有水滴存在時才用這個模式。 */
+.header--drop {
+  /* 平常：和長條分開的圓鈕（直徑 --drop-c、離長條 --drop-gap、離左緣 --drop-inset）；
+     hover／聚焦：長成連在長條左緣的水滴（寬 --drop-w-wide、往下凸出 --drop-h）。
+     水滴底部圓角直接取長條高度的一半，跟長條兩端一樣。
+     --drop-h 要 ≥ 圓鈕的 間距 + 直徑，圓鈕才不會被裁掉。 */
+  --drop-h: 58px;
+  /* 撐寬後的寬度由 Header.tsx 依文字實際寬度算：左 --drop-pad、右 --drop-pad-end，
+     中間是箭頭 + --drop-text-gap + 文字（這裡只是量好之前的預設值）。 */
+  --drop-w-wide: 156px;
+  --drop-pad: 18px;
+  /* 右邊要比左邊多留：右下的大圓角和內凹圓角會吃掉可見空間，數字相同看起來也偏緊 */
+  --drop-pad-end: 32px;
+  --drop-icon: 20px;
+  --drop-text-gap: 4px;
+  --drop-shoulder: 12px; /* 水滴與長條交接處的內凹圓角 */
+  --drop-c: 44px;
+  --drop-gap: 12px;
+  --drop-inset: 0px; /* 圓鈕左緣對齊導覽列左緣 */
+  padding-bottom: var(--drop-h);
+  margin-bottom: calc(var(--drop-h) * -1);
+  border-radius: 0;
+  box-shadow: none;
+  /* 多出來的空間不攔截點擊，只有導覽列本體和返回鍵能點 */
+  pointer-events: none;
+}
+.header--drop .header-inner {
+  pointer-events: auto;
+}
+.header-drop {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  /* 返回鍵本身一直是寬的，平常靠 .header 的 clip-path 只露出左邊的圓鈕。
+     被裁掉的地方滑鼠也點不到，所以 hover 範圍就是看得到的那塊。 */
+  width: var(--drop-w-wide);
+  height: var(--drop-h);
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--drop-text-gap);
+  /* 平常：圖示放在圓鈕正中央；撐寬成水滴時，圖示順著往右滑到「整組置中」的位置 */
+  padding-left: calc(
+    var(--drop-inset) + var(--drop-c) / 2 - var(--drop-icon) / 2
+  );
+  padding-top: calc(
+    (var(--drop-gap) + var(--drop-c) / 2) * 2 - var(--drop-h)
+  );
+  font-family: "LINE Seed TW", sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  /* 外形由 .header 的 clip-path 裁切，這裡不用再設圓角 */
+  color: var(--tx);
+  pointer-events: auto;
+  opacity: 0;
+  transition:
+    opacity 0.15s ease,
+    padding 0.44s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.2s ease;
+}
+/* 水滴長出一段之後，返回鍵才淡入 */
+.header-drop.is-open {
+  opacity: 1;
+  transition:
+    opacity 0.25s ease 0.2s,
+    padding 0.44s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.2s ease;
+}
+.header-drop.is-wide {
+  padding-left: var(--drop-pad);
+  /* 圓鈕時圖示在圓鈕中心（偏下）；撐寬成水滴後往上收一點，落在水滴可見範圍
+     的視覺中心（再多往上 2px，因為下緣有大圓角、看起來會偏低） */
+  padding-top: 0;
+  padding-bottom: 4px;
+}
+.header-drop svg {
+  flex: none;
+  width: var(--drop-icon);
+  height: var(--drop-icon);
+}
+/* 文字平常藏起來，水滴撐寬一段之後才淡入 */
+.header-drop-label {
+  opacity: 0;
+  /* 從圖示旁邊往右滑出來：水滴還沒撐開時文字先縮在圖示後面 */
+  transform: translateX(-12px);
+  transition:
+    opacity 0.12s ease,
+    transform 0.12s ease;
+}
+.header-drop.is-wide .header-drop-label {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.25s ease 0.12s,
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1) 0.1s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .header-drop-label {
+    transform: none;
+  }
+}
+.header-drop:hover,
+.header-drop:focus-visible {
+  color: var(--blue);
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* 只有開合／撐寬的那段時間才過渡 clip-path（Header.tsx 設 data-drop-anim）。 */
+  .header--drop[data-drop-anim] {
+    transition:
+      width 320ms cubic-bezier(0.22, 1, 0.36, 1),
+      clip-path 440ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
 }
 /* 進出經歷頁（header--compact）時，導覽列跟 .main 一起用同樣的節奏縮放寬度。
    頁尾不做：多欄 grid 加跑馬燈在寬度動畫中每幀重排，看起來很亂，直接跳到新寬度。 */

@@ -1,0 +1,53 @@
+name: fonts
+
+# 新文章或內容用到 LINE Seed 切片裡沒有的字時，自動補上新切片並 commit 回 main。
+# 只補缺字（scripts/subset-fonts.py --append-missing），既有切片檔名不變，不會讓
+# 整套字體重新產生；大部分 push 都沒有缺字，這個 job 什麼都不會改。
+# 想整體重新最佳化排序時，手動跑 `python scripts/subset-fonts.py`（--full）。
+# 用 GITHUB_TOKEN push 不會再觸發其他 workflow，所以不會無限循環；Vercel 照常部署。
+on:
+  push:
+    branches: [main]
+    paths:
+      - "content/**"
+      - "app/**"
+      - "!app/line-seed.generated.*"
+  workflow_dispatch:
+
+concurrency:
+  group: fonts
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  append-missing:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: npm ci
+      - run: pip install fonttools brotli
+      # 腳本靠 build 預先產生的頁面判斷實際用到哪些字
+      - run: npm run build
+      - run: python scripts/subset-fonts.py --append-missing
+      - name: Commit new slices
+        run: |
+          if [ -z "$(git status --porcelain app/line-seed.generated.css public/assets/fonts/line-seed)" ]; then
+            echo "No missing characters."
+            exit 0
+          fi
+          npx prettier --write app/line-seed.generated.css
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add app/line-seed.generated.css public/assets/fonts/line-seed
+          git commit -m "chore(fonts): 補上新內容用到的 LINE Seed 字"
+          git pull --rebase origin main
+          git push origin HEAD:main

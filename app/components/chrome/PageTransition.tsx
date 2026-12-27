@@ -236,6 +236,11 @@ export default function PageTransition({ children }: { children: ReactNode }) {
       }
 
       if (!("startViewTransition" in document)) return;
+      // Header 有水滴（返回鍵）時這次換頁不用 View Transition：水滴靠 clip-path
+      // 裁出外形，但 header 的 View Transition 快照不吃 clip-path，帶著水滴去拍，
+      // 換頁當下 navbar 會閃出一塊直角長方形。交給 Next 一般換頁加新頁面淡入，
+      // header 沒有快照，水滴就能一邊縮回去一邊換頁，不用等（見 Header.tsx）。
+      if (document.querySelector(".header--drop")) return;
       // Gecko can render the snapshots at the wrong scale when <html> uses
       // CSS zoom. Let Next.js handle the link and play the incoming fade.
       if (
@@ -247,6 +252,8 @@ export default function PageTransition({ children }: { children: ReactNode }) {
       event.preventDefault();
       busy = true;
       enterMode = "view-transition";
+      // Header 靠 data-vt 得知換頁動畫進行中（水滴要等它結束才長出來）。
+      document.documentElement.dataset.vt = "";
       const transition = document.startViewTransition(async () => {
         const committed = waitForCommit(VIEW_TRANSITION_WAIT);
         router.push(href);
@@ -255,6 +262,8 @@ export default function PageTransition({ children }: { children: ReactNode }) {
       void transition.finished.finally(() => {
         enterMode = null;
         busy = false;
+        delete document.documentElement.dataset.vt;
+        window.dispatchEvent(new Event("header:vt-end"));
       });
     };
     document.addEventListener("click", onClick, true);

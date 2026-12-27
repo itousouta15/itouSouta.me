@@ -340,3 +340,24 @@ test("every local project image has a pregenerated 640px thumbnail", () => {
     );
   }
 });
+
+test("every LINE Seed slice referenced by the generated CSS and preload list exists", () => {
+  // scripts/subset-fonts.py writes hashed slice files plus the CSS/TS that point at
+  // them; if they get out of sync (e.g. two runs racing), text silently falls back.
+  const { existsSync } = require("node:fs");
+  const root = path.join(__dirname, "..");
+  const refs = new Set();
+  for (const file of [
+    "app/line-seed.generated.css",
+    "app/line-seed.generated.ts",
+  ])
+    for (const m of readFileSync(path.join(root, file), "utf8").matchAll(
+      /\/assets\/fonts\/line-seed\/[\w.-]+\.woff2/g
+    ))
+      refs.add(m[0]);
+  assert.ok(refs.size > 2, "expected generated font slices");
+  const missing = [...refs].filter(
+    (ref) => !existsSync(path.join(root, "public", ref))
+  );
+  assert.deepEqual(missing, []);
+});

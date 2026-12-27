@@ -3,7 +3,11 @@
 import { useEffect, useId, useRef, useState } from "react";
 import type { KeyboardEvent, PointerEvent } from "react";
 import type { ProjectScreenshot } from "../../data/projects";
-import { projectCoverThumb } from "../../lib/imageThumb";
+import {
+  PROJECT_IMAGE_SIZES,
+  projectCoverThumb,
+  projectImageSrcSet,
+} from "../../lib/imageThumb";
 import { useLocale } from "../../lib/useLocale";
 
 const TEXT = {
@@ -189,6 +193,8 @@ export default function ProjectGallery({
           large ? "project-gallery-full-image" : "project-gallery-image"
         }
         src={image.src}
+        srcSet={large ? undefined : projectImageSrcSet(image.src)}
+        sizes={large ? undefined : PROJECT_IMAGE_SIZES}
         alt={image.alt}
         decoding="async"
         draggable={false}
@@ -205,6 +211,8 @@ export default function ProjectGallery({
         key={`previous-${index}-${previousImage.src}`}
         className={`${large ? "project-gallery-full-image" : "project-gallery-image"} project-gallery-outgoing`}
         src={previousImage.src}
+        srcSet={large ? undefined : projectImageSrcSet(previousImage.src)}
+        sizes={large ? undefined : PROJECT_IMAGE_SIZES}
         alt=""
         aria-hidden="true"
         draggable={false}

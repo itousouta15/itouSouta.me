@@ -1,3 +1,4 @@
+import "./equipment.css";
 import {
   EQUIPMENT,
   type EquipmentItem,

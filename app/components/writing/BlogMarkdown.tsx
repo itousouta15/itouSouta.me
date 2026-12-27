@@ -116,10 +116,14 @@ export default async function BlogMarkdown({
               );
             }
             const internal = href?.startsWith("/") && !href.startsWith("//");
+            // [文字](網址 "spin")：連結前面放一顆旋轉的頭像當裝飾，
+            // "spin" 只是標記，不當成 tooltip 顯示
+            const spin = title === "spin";
             return (
               <a
+                className={spin ? "blog-link-spin" : undefined}
                 href={href && internal ? localizePath(href, locale) : href}
-                title={title}
+                title={spin ? undefined : title}
                 target={/^https?:\/\//.test(href ?? "") ? "_blank" : undefined}
                 rel={
                   /^https?:\/\//.test(href ?? "")

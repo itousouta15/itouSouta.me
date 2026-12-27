@@ -242,17 +242,6 @@
 .writing-post-card--plain {
   display: block;
 }
-.writing-post-cover-frame {
-  width: 100%;
-  aspect-ratio: 18 / 9;
-  overflow: hidden;
-}
-.writing-post-cover {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
 .writing-post-card-body {
   flex: 1;
   min-width: 0;
@@ -410,10 +399,6 @@
   font-weight: 700;
   letter-spacing: 0.04em;
 }
-.blog-toc-position {
-  font: 12px var(--font-mono);
-  color: var(--mute);
-}
 .blog-toc-list {
   max-height: calc(100dvh / var(--site-zoom) - 170px);
   overflow-y: auto;
@@ -427,30 +412,60 @@
   margin: 0;
   padding: 0;
 }
-.blog-toc-list ol {
-  border-left: 2px solid var(--bd2);
+/* 卡片底，後面接 emtech 的做法：淡色小圓點當項目符號，目前章節放大、拉長圓點 */
+.blog-toc {
+  padding: 20px 18px 14px 20px;
+  border-radius: var(--r-lg);
+  background: var(--panel);
+}
+/* 圓點畫在連結自己身上、用 top: 50% 置中，才會永遠對齊文字
+   （不管字級、換行），不要用寫死的 px 去猜 */
+.blog-toc-list a::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 50%;
+  width: 5px;
+  height: 5px;
+  margin-top: -2.5px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--blue) 35%, transparent);
+  transition:
+    background-color 0.25s ease,
+    height 0.25s ease,
+    margin-top 0.25s ease;
+}
+.blog-toc-list a[aria-current="location"]::before {
+  height: 14px;
+  margin-top: -7px;
+  background: var(--blue);
 }
 .blog-toc-list a {
+  position: relative;
   display: block;
-  margin-left: -2px;
-  border-left: 3px solid transparent;
-  padding: 5px 4px 5px 14px;
-  color: var(--dim);
+  padding: 5px 4px 5px 20px;
+  color: color-mix(in srgb, var(--blue) 55%, var(--dim));
   font-size: 14px;
   line-height: 1.6;
   text-decoration: none;
   overflow-wrap: anywhere;
   transition:
     color 0.15s ease,
-    border-color 0.15s ease;
+    font-size 0.15s ease;
 }
 .blog-toc-list li[data-depth="3"] a {
-  padding-left: 26px;
+  padding-left: 32px;
   font-size: 13px;
 }
+.blog-toc-list li[data-depth="3"] a::before {
+  left: 14px;
+}
 .blog-toc-list li[data-depth="4"] a {
-  padding-left: 38px;
+  padding-left: 44px;
   font-size: 13px;
+}
+.blog-toc-list li[data-depth="4"] a::before {
+  left: 26px;
 }
 .blog-toc-list a:hover,
 .blog-toc-list a:focus-visible {
@@ -458,7 +473,6 @@
 }
 .blog-toc-list a[aria-current="location"] {
   color: var(--blue);
-  border-left-color: var(--blue);
   font-size: 16px;
   font-weight: 700;
 }
@@ -521,8 +535,6 @@
 .blog-prose h2 {
   font-family: var(--font-sans);
   font-size: 40px;
-  border-bottom: 3px solid color-mix(in srgb, var(--blue) 55%, transparent);
-  padding-bottom: 10px;
 }
 .blog-prose h2::before {
   content: "#";
@@ -533,8 +545,34 @@
 }
 .blog-prose h3 {
   font-size: 28px;
-  border-bottom: 2px solid color-mix(in srgb, var(--blue) 55%, transparent);
-  padding-bottom: 6px;
+}
+/* 標題底線，仿舊部落格（Reimu）：一條淡淡的細線，左端壓著一顆帶光暈的圓角小藥丸，
+   滑鼠移到標題上時藥丸從 1em 長到 3em。藥丸垂直置中在細線上。 */
+.blog-prose h1,
+.blog-prose h2,
+.blog-prose h3 {
+  position: relative;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--bd2);
+}
+.blog-prose h1::after,
+.blog-prose h2::after,
+.blog-prose h3::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -4px; /* 細線在 padding 邊外 1px，藥丸高 7px，所以中心對在線上 */
+  width: 1em;
+  height: 7px;
+  border-radius: 10px;
+  background: var(--blue);
+  box-shadow: 0 2px 12px color-mix(in srgb, var(--blue) 50%, transparent);
+  transition: width 0.3s ease;
+}
+.blog-prose h1:hover::after,
+.blog-prose h2:hover::after,
+.blog-prose h3:hover::after {
+  width: 3em;
 }
 .blog-prose h4 {
   font-size: 19px;
@@ -571,6 +609,41 @@
 }
 .blog-prose a:hover {
   color: var(--purple);
+}
+/* 特定連結前面的旋轉頭像裝飾：Markdown 寫 [文字](網址 "spin") */
+/* 連結的底線是 background 畫的、會鋪滿整個連結方塊。頭像若在方塊裡，底線就會
+   連頭像下面一起畫，所以改成：連結用 margin-left 讓出位置，頭像絕對定位在這個
+   空位上（在方塊外面），底線就只會在文字下面 */
+.blog-prose a.blog-link-spin {
+  position: relative;
+  margin-left: 1.8em;
+}
+.blog-prose a.blog-link-spin::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: -1.8em;
+  width: 1.4em;
+  height: 1.4em;
+  margin-top: -0.7em;
+  border-radius: 50%;
+  background: url("/assets/brand/avatar.webp") center / cover no-repeat;
+  /* 平常停住，hover 才轉；移開時暫停在當下角度，下次 hover 接著轉（同音樂卡片的 CD） */
+  animation: blog-link-spin 4s linear infinite paused;
+}
+.blog-prose a.blog-link-spin:hover::before,
+.blog-prose a.blog-link-spin:focus-visible::before {
+  animation-play-state: running;
+}
+@keyframes blog-link-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .blog-prose a.blog-link-spin::before {
+    animation: none;
+  }
 }
 .blog-prose blockquote {
   margin: 24px 0;
@@ -920,40 +993,6 @@
   font-weight: 500;
   line-height: 1.7;
   font-size: 15px;
-}
-.guestbook-history-badge {
-  color: var(--dim);
-  font-size: 10px;
-  padding: 1px 5px;
-  border: 2px solid var(--bd2);
-}
-.guestbook-history-body {
-  font-size: 14px;
-  line-height: 1.8;
-  white-space: normal;
-  overflow-wrap: anywhere;
-}
-.guestbook-history-body > :first-child {
-  margin-top: 0;
-}
-.guestbook-history-body > :last-child {
-  margin-bottom: 0;
-}
-.guestbook-history-body a {
-  color: var(--blue);
-}
-.guestbook-history-body img {
-  max-width: 100%;
-  max-height: 260px;
-}
-.guestbook-history-body pre {
-  overflow-x: auto;
-  padding: 12px;
-  background: var(--inset);
-}
-.guestbook-readonly-note {
-  font-size: 12px;
-  color: var(--dim);
 }
 @media (max-width: 960px) {
   .writing-layout {
@@ -1558,16 +1597,11 @@
 /* No outlines around shapes either (see globals.css). */
 .blog-code-block,
 .blog-untranslated,
-.guestbook-history-badge,
 .blog-rail {
   border: 0;
 }
 .blog-bar {
   border-bottom: 0;
-}
-.guestbook-history-badge {
-  border-radius: var(--r-pill);
-  background: var(--inset);
 }
 /* Room for the arrow notch in the card's bottom-right corner. */
 .writing-post-card .writing-card-tags {
@@ -1634,9 +1668,6 @@
 }
 .blog-prose :not(pre) > code {
   border-radius: var(--r-xs);
-}
-.guestbook-history-body pre {
-  border-radius: var(--r-sm);
 }
 @media (max-width: 960px) {
   .blog-rail {

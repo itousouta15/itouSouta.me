@@ -19,6 +19,8 @@ export function useVtuberLiveStatus(enabled: boolean) {
     let cancelled = false;
 
     const load = async () => {
+      // 背景分頁不打 API（同 LanyardCards 的輪詢）；切回前景時由 onVisible 立刻補一筆
+      if (document.visibilityState !== "visible") return;
       try {
         const res = await fetch("/api/vtuber-live");
         if (!res.ok) return;
@@ -31,9 +33,14 @@ export function useVtuberLiveStatus(enabled: boolean) {
 
     load();
     const id = setInterval(load, POLL_MS);
+    const onVisible = () => {
+      if (document.visibilityState === "visible") load();
+    };
+    document.addEventListener("visibilitychange", onVisible);
     return () => {
       cancelled = true;
       clearInterval(id);
+      document.removeEventListener("visibilitychange", onVisible);
     };
   }, [enabled]);
 
