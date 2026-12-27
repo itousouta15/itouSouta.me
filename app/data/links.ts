@@ -214,4 +214,11 @@ export const LINKS: LinkItem[] = [
     desc: "早睡健康但不開心，熬夜開心但不健康，比起身強力壯的抑鬱，我偏好選擇活潑開朗的猝死",
     avatar: "https://avatars.githubusercontent.com/lbc0841",
   },
+  {
+    name: "起司哥",
+    handle: "cheesege.com",
+    href: "https://cheesege.com/",
+    desc: "好吃",
+    avatar: "https://avatar.cheesege.com/"
+  }
 ];
