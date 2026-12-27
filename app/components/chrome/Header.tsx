@@ -296,7 +296,7 @@ export default function Header() {
               onClick={switchLanguage}
               hrefLang={t.switchLang}
               lang={t.switchLang}
-              aria-label={t.switchLabel}
+              aria-label={`${t.switchText} — ${t.switchLabel}`}
               title={t.switchLabel}
               style={{ textDecoration: "none" }}
             >

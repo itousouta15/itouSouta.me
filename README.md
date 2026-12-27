@@ -41,6 +41,7 @@ npm run dev
 Open <http://localhost:3000>. No credentials are needed to start the site or build it. To enable live features locally, add the relevant variables to an untracked `.env.local`:
 
 - `KV_REST_API_URL`, `KV_REST_API_TOKEN` — Vercel KV: thoughts, reactions, impressions, guestbook.
+- `VISITOR_COUNT_BASE` (optional) — historical visitors, default 1280. The footer adds a KV estimate of unique browser IDs stored in localStorage. Returning visitors from before migration count again once.
 - `GITHUB_TOKEN` — Authenticated GitHub API requests for projects and activity.
 - `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET`, `SPOTIFY_REFRESH_TOKEN` — Top tracks and now playing.
 - `GITHUB_OAUTH_CLIENT_ID`, `GITHUB_OAUTH_CLIENT_SECRET`, `GUESTBOOK_GH_SECRET` — Optional guestbook GitHub sign-in.

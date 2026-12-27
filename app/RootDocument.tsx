@@ -1,4 +1,3 @@
-import Script from "next/script";
 import { preload } from "react-dom";
 import { Analytics } from "@vercel/analytics/react";
 import { LINE_SEED_PRELOAD } from "./line-seed.generated";
@@ -164,10 +163,6 @@ export default function RootDocument({
             <ServiceWorkerRegistration />
           </NowPlayingProvider>
         </ThemeProvider>
-        <Script
-          src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"
-          strategy="lazyOnload"
-        />
         <Analytics />
       </body>
     </html>

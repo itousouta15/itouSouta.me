@@ -26,7 +26,6 @@ const TEXT = {
     lengthError: (max: number) => `印象需 1～${max} 字`,
     sendError: "留印失敗，請稍後再試",
     success: (tag: string) => `已留下「${tag}」，謝謝你來過！`,
-    title: "",
     cloudLabel: "大家留下的印象",
     loading: "印記載入中…",
     reload: "重新載入",
@@ -45,7 +44,6 @@ const TEXT = {
     lengthError: (max: number) => `An impression must be 1–${max} characters`,
     sendError: "Couldn't leave your impression. Please try again later.",
     success: (tag: string) => `Left “${tag}”. Thanks for stopping by!`,
-    title: "",
     cloudLabel: "Impressions left by visitors",
     loading: "Loading impressions…",
     reload: "Reload",
@@ -275,14 +273,13 @@ export default function VisitorImpressionsCard() {
       className="card impressions-card"
       aria-labelledby="impressions-title"
     >
-      <div className="impressions-heading">
-        <h2 id="impressions-title">{t.title}</h2>
-      </div>
+      <h2 className="sr-only" id="impressions-title">
+        {t.cloudLabel}
+      </h2>
 
       <div
         ref={cloudRef}
         className="impressions-cloud"
-        aria-label={t.cloudLabel}
         aria-busy={status === "loading"}
       >
         {status === "loading" ? (

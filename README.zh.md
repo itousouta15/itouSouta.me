@@ -41,6 +41,7 @@ npm run dev
 打開 <http://localhost:3000>。不設定憑證也可以啟動、建置網站；若要使用即時功能，請依需求在不納入版本控制的 `.env.local` 設定：
 
 - `KV_REST_API_URL`、`KV_REST_API_TOKEN`：Vercel KV，供碎碎念、按讚、留印牆與留言板使用。
+- `VISITOR_COUNT_BASE`（選填）：歷史訪客數，預設 1280。頁尾加上 KV 依瀏覽器本機隨機 ID 去重的訪客估計值；舊訪客首次回訪會重新計入。
 - `GITHUB_TOKEN`：專案資訊及動態的 GitHub API 授權請求。
 - `SPOTIFY_CLIENT_ID`、`SPOTIFY_CLIENT_SECRET`、`SPOTIFY_REFRESH_TOKEN`：常聽歌曲與目前播放曲目。
 - `GITHUB_OAUTH_CLIENT_ID`、`GITHUB_OAUTH_CLIENT_SECRET`、`GUESTBOOK_GH_SECRET`：留言板的選用 GitHub 登入。

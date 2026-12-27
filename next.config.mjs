@@ -35,7 +35,6 @@ const nextConfig = {
       "'self'",
       "'unsafe-inline'",
       ...(process.env.NODE_ENV === "development" ? ["'unsafe-eval'"] : []),
-      "https://busuanzi.ibruce.info",
       "https://va.vercel-scripts.com",
     ].join(" ");
 

@@ -242,8 +242,8 @@ svg {
   --bd2: rgba(255, 255, 255, 0.14);
   --dc-act-back: #131618;
   --tx: #e8ebf2;
-  --dim: #66686d;
-  --mute: #616872;
+  --dim: #9a9ca1;
+  --mute: #9098a3;
   --blue: #b8c4f8;
   --purple: #a1ade0;
   --btn: #94a6cc;
@@ -3243,20 +3243,6 @@ body.site-revealed .header {
 .impressions-card {
   padding: 24px 26px 20px;
   min-width: 0;
-}
-.impressions-heading {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 6px 14px;
-  margin-top: 8px;
-}
-.impressions-heading h2 {
-  margin: 0;
-  font-family: var(--font-sans);
-  font-size: 27px;
-  font-weight: 700;
 }
 .impressions-total {
   color: var(--dim);

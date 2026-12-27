@@ -34,6 +34,19 @@ export async function incrReaction(id: string): Promise<number> {
   return kv.hincrby(REACTION_KEY, id, 1);
 }
 
+// HyperLogLog 只保留基數估計，重複送出同一個瀏覽器 ID 不會累加。
+const VISITORS_KEY = `visitors:uv:${process.env.VERCEL_ENV || "development"}`;
+
+export async function getVisitorCount(id?: string): Promise<number> {
+  if (!id) return kv.pfcount(VISITORS_KEY);
+  const [, count] = await kv
+    .multi()
+    .pfadd(VISITORS_KEY, id)
+    .pfcount(VISITORS_KEY)
+    .exec<[number, number]>();
+  return count;
+}
+
 /* ---- 首頁訪客留印牆 ----
    所有訪客共用一個 hash；HINCRBY 原子累加，不會在同時送出時遺失計數。
    field 加前綴，使用者輸入的 __proto__ 等文字也只是一般的 Redis 欄位。 */

@@ -2,6 +2,6 @@
 
 移除不蒜子腳本及 CSP 來源。頁尾以同源 `/api/visitors` 讀取全站累計訪客估計值，中英文共用。瀏覽器首次造訪時產生隨機 UUID 存在 localStorage，以 POST 送到本站去重；不使用 Cookie、IP 或瀏覽器指紋。清除網站資料或換瀏覽器會重新計數。若本機儲存不可用，只讀取總數。
 
-沿用 Vercel KV 的 HyperLogLog，使用 PFADD 與 PFCOUNT 統計，不保存逐筆訪客清單。正式環境和測試環境分開計數。新計數從零開始，不匯入舊站統計。API 驗證 UUID，回應不快取，KV 無法使用時頁尾隱藏數字。
+沿用 Vercel KV 的 HyperLogLog，使用 PFADD 與 PFCOUNT 統計，不保存逐筆訪客清單。正式環境和測試環境分開計數。顯示值為舊站基數（預設 1,280，可用 VISITOR_COUNT_BASE 覆寫）加上新訪客估計值。舊訪客首次回訪會再計一次。API 驗證 UUID，回應不快取，KV 無法使用時頁尾隱藏數字。
 
 驗收：重複識別碼不增加人數，不同識別碼增加估計值，無效輸入不寫入；確認首頁不再載入第三方計數腳本，並複測 Lighthouse 的 Cookie 項目。
