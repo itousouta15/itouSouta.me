@@ -4227,15 +4227,19 @@ body.site-revealed .header {
 }
 /* 唱片感：整個封面繞著自己轉。轉的是 CrossfadeImage 的外層 wrapper，不是裡面
    兩張疊圖——疊圖各自在跑換歌的淡入，轉的動畫掛在同一層會互相蓋掉 transform。
-   暫停時停轉：見 .is-paused（狀態由 NowPlayingBar 給）。 */
+   首頁 Spotify 卡片和底部播放器共用旋轉與暫停樣式。 */
 .now-playing-art {
   width: 40px;
   height: 40px;
-  border-radius: 50%;
   object-fit: cover;
   flex: none;
+}
+.dc-act-spotify .dc-act-art,
+.now-playing-art {
+  border-radius: 50%;
   animation: now-playing-art-spin 8s linear infinite;
 }
+.dc-act-spotify .dc-act-art.is-paused,
 .now-playing-art.is-paused {
   animation-play-state: paused;
 }
@@ -4780,17 +4784,23 @@ body.site-revealed .header {
   scroll-snap-type: x proximity;
   scrollbar-width: none;
   padding-right: 32px;
-  /* 右側漸層提示有更多內容可滾動 */
-  mask-image: linear-gradient(
+}
+:is(.likes-track, .music-artist-row)[data-fade-left] {
+  --fade-left: 48px;
+}
+:is(.likes-track, .music-artist-row)[data-fade-right] {
+  --fade-right: 48px;
+}
+:is(.likes-track, .music-artist-row):is([data-fade-left], [data-fade-right]) {
+  --edge-mask: linear-gradient(
     to right,
-    black calc(100% - 48px),
+    transparent 0%,
+    black var(--fade-left, 0px),
+    black calc(100% - var(--fade-right, 0px)),
     transparent 100%
   );
-  -webkit-mask-image: linear-gradient(
-    to right,
-    black calc(100% - 48px),
-    transparent 100%
-  );
+  -webkit-mask-image: var(--edge-mask);
+  mask-image: var(--edge-mask);
 }
 /* Lenis 在電腦版把 prevent-wheel 的 overscroll 設成 contain；
    垂直滾輪仍要能鏈到外層頁面，手機版也維持原生鏈接。 */
@@ -5340,16 +5350,6 @@ body.site-revealed .header {
   scrollbar-width: none;
   padding-bottom: 4px;
   padding-right: 32px;
-  mask-image: linear-gradient(
-    to right,
-    black calc(100% - 48px),
-    transparent 100%
-  );
-  -webkit-mask-image: linear-gradient(
-    to right,
-    black calc(100% - 48px),
-    transparent 100%
-  );
 }
 .music-artist-row[data-lenis-prevent-wheel] {
   overscroll-behavior: auto;

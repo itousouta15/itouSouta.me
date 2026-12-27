@@ -2,115 +2,131 @@
 
 import { RefObject, useEffect } from "react";
 
-// 把垂直滾輪轉成水平捲動，帶一點平滑但以跟手為優先。
-//
-// LERP 的意思是「60fps 下每影格吃掉剩餘差距的比例」，有依實際影格間隔做
-// 時間正規化，60/120/144Hz 螢幕上衰減曲線一致。0.5 = 首影格就走完一半、
-// 三四個影格（~60ms）內幾乎到位 —— 體感即時，只留極短的緩衝尾巴消除
-// 硬跳感。（0.1~0.3 的殘餘距離拖得夠久，會被感知成輸入延遲。）
-// delta 不做上限截斷 —— 之前把單齒夾在 ±160 會讓快速滾動被限速。
-const LERP = 0.5;
-const WHEEL_MULTIPLIER = 1; // 橫向距離維持 1:1，跟手較直觀
-const FRAME_MS = 1000 / 60;
+// 臨界阻尼：單次滾動約 150ms 走完 95%，不超過目標位置。
+const OMEGA = 0.032; // ms⁻¹
+const EPSILON = 0.5;
+
+function canScrollInside(event: WheelEvent, row: HTMLElement) {
+  let node = event.target instanceof Element ? event.target : null;
+  while (node && node !== row) {
+    const max = node.scrollHeight - node.clientHeight;
+    if (
+      max > 0 &&
+      (event.deltaY > 0 ? node.scrollTop < max - 1 : node.scrollTop > 0)
+    ) {
+      const { overflowY } = getComputedStyle(node);
+      if (overflowY === "auto" || overflowY === "scroll") return true;
+    }
+    node = node.parentElement;
+  }
+  return false;
+}
 
 export function useHorizontalWheelScroll(ref: RefObject<HTMLElement | null>) {
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
 
-    // CSS scroll-snap 會跟平滑捲動的小步位移打架：每一步都遠低於 proximity
-    // 門檻，瀏覽器會立刻把位置吸回最近的 snap 點。滾輪一碰到這個元素就
-    // 永久關掉 snap；純觸控滑動（不發 wheel 事件）維持原生 snap 行為。
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const originalSnap = el.style.scrollSnapType;
-
-    // current 用自己的浮點數追蹤，不每影格從 el.scrollLeft 讀回：scrollLeft
-    // 賦值會被四捨五入成整數 px，小數步伐可能讀回原值，造成永不收斂的震盪。
-    let current = el.scrollLeft;
-    let target = current;
-    let raf: number | null = null;
+    let frame: number | null = null;
     let lastTime = 0;
+    let position = 0;
+    let target = 0;
+    let velocity = 0;
 
-    const maxScroll = () => el.scrollWidth - el.clientWidth;
+    function stop() {
+      if (frame !== null) cancelAnimationFrame(frame);
+      frame = null;
+      velocity = 0;
+    }
 
     const step = (now: number) => {
-      const dt = lastTime === 0 ? FRAME_MS : Math.min(now - lastTime, 100);
+      // 用實際幀距解阻尼方程，保留浮點位置，避免 scrollLeft 取整累積誤差。
+      // 載入下一批卡片若遇到長幀，不一次補完所有位移。
+      const dt = Math.min(32, Math.max(0, now - lastTime));
       lastTime = now;
+      const offset = position - target;
+      const slope = velocity + OMEGA * offset;
+      const decay = Math.exp(-OMEGA * dt);
+      position = target + (offset + slope * dt) * decay;
+      velocity = (velocity - OMEGA * slope * dt) * decay;
 
-      // 時間正規化的 lerp：dt 恰為一影格(60fps)時 alpha 就是 LERP 本身。
-      const alpha = 1 - Math.pow(1 - LERP, dt / FRAME_MS);
-      current += (target - current) * alpha;
-
-      if (Math.abs(target - current) < 0.5) {
-        current = target;
-        el.scrollLeft = current;
-        raf = null;
-        lastTime = 0;
+      if (Math.abs(target - position) < EPSILON) {
+        el.scrollLeft = target;
+        frame = null;
         return;
       }
-      el.scrollLeft = current;
-      raf = requestAnimationFrame(step);
+      el.scrollLeft = position;
+      frame = requestAnimationFrame(step);
     };
 
-    const onWheel = (e: WheelEvent) => {
-      if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) {
-        // 真正的水平手勢（觸控板橫掃等）交給瀏覽器原生捲動，但一樣要關
-        // snap，不然每一小步都被吸回原點、要到手勢結束才動得了。
+    const onWheel = (event: WheelEvent) => {
+      if (event.ctrlKey || event.defaultPrevented || !event.cancelable) return;
+      const { deltaMode, deltaX, deltaY } = event;
+      if (event.shiftKey || Math.abs(deltaX) >= Math.abs(deltaY)) {
+        stop();
         el.style.scrollSnapType = "none";
         return;
       }
+      if (canScrollInside(event, el)) return;
 
-      // 卡片內部若有自己的垂直捲動區（例如歌單），在它還捲得動時讓它原生
-      // 處理，外層不搶。只有 overflow-y 真的是 auto/scroll 的才算 ——
-      // overflow:hidden 也可能因次像素進位出現 scrollHeight > clientHeight。
-      let node = e.target as HTMLElement | null;
-      while (node && node !== el) {
-        const overflowY = getComputedStyle(node).overflowY;
-        const isScrollable = overflowY === "auto" || overflowY === "scroll";
-        if (isScrollable && node.scrollHeight > node.clientHeight) {
-          const canScrollDown =
-            e.deltaY > 0 &&
-            node.scrollTop + node.clientHeight < node.scrollHeight - 1;
-          const canScrollUp = e.deltaY < 0 && node.scrollTop > 0;
-          if (canScrollDown || canScrollUp) return;
-          break;
-        }
-        node = node.parentElement;
-      }
+      const max = el.scrollWidth - el.clientWidth;
+      const left = el.scrollLeft;
+      // 反向時從畫面上的位置重新起步，丟掉上一方向尚未走完的距離。
+      if (frame !== null && (target - position) * deltaY < 0) stop();
+      if (deltaY > 0 ? left >= max - EPSILON : left <= EPSILON) return;
 
-      // 動畫沒在跑時，位置可能被觸控拖動或程式捲動改過，先從真實位置同步。
-      if (raf == null) {
-        current = el.scrollLeft;
-        target = current;
-      }
-
-      const nextTarget = Math.max(
-        0,
-        Math.min(maxScroll(), target + e.deltaY * WHEEL_MULTIPLIER)
-      );
-      // 到達左右邊界後讓垂直滾輪繼續捲動頁面，避免卡在橫向卡片上。
-      if (nextTarget === target && raf == null) return;
-
-      e.preventDefault();
+      const unit =
+        deltaMode === WheelEvent.DOM_DELTA_PAGE
+          ? el.clientWidth
+          : deltaMode === WheelEvent.DOM_DELTA_LINE
+            ? parseFloat(getComputedStyle(el).lineHeight) || 16
+            : 1;
+      event.preventDefault();
       el.style.scrollSnapType = "none";
-      // 防禦性覆蓋：若元素被（重新）設了 scroll-behavior: smooth，每影格的
-      // scrollLeft 賦值會被瀏覽器轉成自己的緩動動畫疊在這裡的緩動上，
-      // 造成嚴重延遲。程式驅動期間強制即時賦值。
-      el.style.scrollBehavior = "auto";
-
-      target = nextTarget;
-      if (raf == null) raf = requestAnimationFrame(step);
+      if (frame === null) {
+        position = target = left;
+        velocity = 0;
+        lastTime = performance.now();
+      }
+      target = Math.max(0, Math.min(max, target + deltaY * unit));
+      if (reducedMotion.matches) {
+        stop();
+        el.scrollLeft = target;
+      } else if (frame === null) {
+        frame = requestAnimationFrame(step);
+      }
     };
 
-    // 只處理 wheel。真正的觸控螢幕滑動手勢不會發出 wheel 事件（那是滑鼠／
-    // 觸控板專屬），所以這個 hook 對觸控完全不插手，交給瀏覽器原生處理——
-    // 水平拖曳這排卡片、垂直手勢照樣鏈給頁面捲動，兩者都不需要自訂 JS。
-    el.addEventListener("wheel", onWheel, { passive: false });
+    const onPointerDown = (event: PointerEvent) => {
+      stop();
+      if (event.pointerType === "touch") el.style.scrollSnapType = originalSnap;
+    };
 
+    // 原生手勢、程式捲動與分批載入卡片都會改變兩側可捲動的距離。
+    const updateEdges = () => {
+      const left = el.scrollLeft;
+      const remaining = el.scrollWidth - el.clientWidth - left;
+      el.toggleAttribute("data-fade-left", left > 1);
+      el.toggleAttribute("data-fade-right", remaining > 1);
+    };
+    const resize = new ResizeObserver(updateEdges);
+    const items = new MutationObserver(updateEdges);
+    resize.observe(el);
+    items.observe(el, { childList: true });
+    updateEdges();
+    el.addEventListener("scroll", updateEdges, { passive: true });
+    el.addEventListener("wheel", onWheel, { passive: false });
+    el.addEventListener("pointerdown", onPointerDown);
     return () => {
+      stop();
       el.style.scrollSnapType = originalSnap;
-      el.style.scrollBehavior = "";
+      resize.disconnect();
+      items.disconnect();
+      el.removeEventListener("scroll", updateEdges);
       el.removeEventListener("wheel", onWheel);
-      if (raf != null) cancelAnimationFrame(raf);
+      el.removeEventListener("pointerdown", onPointerDown);
     };
   }, [ref]);
 }

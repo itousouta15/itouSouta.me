@@ -141,6 +141,7 @@ function useNowPlayingPoll(): NowPlayingState {
       if (document.visibilityState !== "visible") return;
       try {
         const res = await fetch("/api/now-playing", { cache: "no-store" });
+        if (!res.ok) throw new Error(`Now playing: ${res.status}`);
         const json = await res.json();
         if (!alive) return;
         if (!json) {
@@ -215,6 +216,7 @@ const STATUS_TEXT = {
     offline: "離線",
     fallbackVerb: "狀態",
     listening: "正在聽 Spotify",
+    paused: "已暫停",
     idleTitle: "這個人不知道跑哪去了。",
     idleSub: "大概是在睡覺吧Zzzz",
   },
@@ -225,6 +227,7 @@ const STATUS_TEXT = {
     offline: "Offline",
     fallbackVerb: "Status",
     listening: "Listening to Spotify",
+    paused: "Paused",
     idleTitle: "Not sure where this person went.",
     idleSub: "Probably asleep. Zzzz",
   },
@@ -353,14 +356,14 @@ export function ProfileStatus() {
   const spotifyCard = spotify ? (
     <div className="dc-act dc-act-spotify" key="spotify">
       <CrossfadeImage
-        className="dc-act-art"
+        className={`dc-act-art${spotify.isPlaying ? "" : " is-paused"}`}
         src={discordArtThumb(spotify.albumArt)}
         alt={spotify.album}
       />
       <div className="dc-act-meta">
         <div className="dc-act-kicker">
           <SpotifyGlyph />
-          {t.listening}
+          {spotify.isPlaying ? t.listening : t.paused}
         </div>
         <div className="dc-act-title" title={spotify.song}>
           {spotify.song}
