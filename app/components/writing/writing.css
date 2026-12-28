@@ -371,10 +371,11 @@
   top: var(--sticky-top);
   min-width: 0;
 }
-.blog-pinned {
-  margin-left: 4px;
+.writing-pin-icon,
+.blog-article-info .writing-pin-icon {
+  flex: none;
+  align-self: center;
   color: var(--blue);
-  font-size: 13px;
 }
 .blog-translations {
   gap: 10px;

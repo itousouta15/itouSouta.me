@@ -6,6 +6,12 @@ const articleRoutes = createRequire(import.meta.url)(
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  images: {
+    remotePatterns: [
+      { protocol: "https", hostname: "i.scdn.co", pathname: "/image/*" },
+    ],
+    minimumCacheTTL: 86400,
+  },
   // dev / build 分開；額外的測試 dev 也必須指定自己的目錄，避免不同 port
   // 的 webpack compiler 互相刪除或覆寫同名 chunks。
   distDir:
@@ -49,7 +55,7 @@ const nextConfig = {
               `script-src ${scriptSrc}`,
               "style-src 'self' 'unsafe-inline'",
               "font-src 'self' data:",
-              // 站上圖片幾乎全走 wsrv.nl 代理；少數直接放行的網域（收藏封面、
+              // 部分外部圖片走 wsrv.nl 代理；其他直接放行的網域（例如
               // Threads 媒體、Waline 頭像）逐一列出。技術 icon（TileIcon）與
               // footer 社群 icon 已自架到 /assets/icons，不再需要 jsdelivr /
               // simpleicons 兩個第三方 origin

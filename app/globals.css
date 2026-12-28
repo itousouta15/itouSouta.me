@@ -262,7 +262,7 @@ svg {
 .root {
   min-height: 100vh;
   color: var(--tx);
-  font-family: "LINE Seed TW", system-ui, sans-serif;
+  font-family: var(--font-sans);
   background:
     radial-gradient(1100px 560px at 72% -12%, var(--bg-glow), transparent 60%),
     var(--bg);
@@ -567,15 +567,13 @@ body.site-revealed .site-loader {
    全都罩在同一層質感裡，卡片與文字不會突兀地「太乾淨」。pointer-events: none
    不擋任何互動。
 
-   紋理的 SVG 在光柵化時把灰階轉成帶 alpha 的黑／白顆粒，深淺主題分別校準
-   強度。一般透明合成取代全螢幕 mix-blend-mode，不需要隨捲動讀取背景混色。
-   240px 的靜態 tile 用 stitchTiles 保持接縫連續。 */
+   noise-dark.svg 預先光柵化為無損 WebP，省去首屏的 feTurbulence 運算。 */
 .noise-overlay {
   position: fixed;
   inset: 0;
   z-index: 9999;
   pointer-events: none;
-  background-image: url("/assets/brand/noise-dark.svg");
+  background-image: url("/assets/brand/grain.webp");
   background-size: 240px 240px;
 }
 /* 手機維持省略噪點層，減少全螢幕透明合成。 */
@@ -2361,6 +2359,9 @@ body.site-revealed .header {
   margin: 0 auto;
   padding: var(--main-pad-top) var(--layout-gutter) 0;
 }
+.root:has(.home-grid) {
+  --font-sans: "LINE Seed Home", "LINE Seed TW", system-ui, sans-serif;
+}
 .home-grid {
   display: grid;
   grid-template-columns: 360px 1fr;
@@ -3262,7 +3263,7 @@ body.site-revealed .header {
 .impressions-word {
   position: absolute;
   display: block;
-  font-family: "LINE Seed TW", system-ui, sans-serif;
+  font-family: var(--font-sans);
   font-size: var(--impression-size);
   font-weight: 700;
   line-height: 1.1;

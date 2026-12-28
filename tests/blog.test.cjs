@@ -37,6 +37,7 @@ const { tokenizeCpp } = require("../app/components/writing/cppHighlight.ts");
 const migration = require("../content/blog/migration.json");
 const redirects = require("../content/blog/redirects.json");
 const images = require("../content/blog/images.json");
+const localImages = require("../content/blog/local-images.json");
 const history = require("../content/blog/legacy-comments.json");
 
 test("migrated posts load with canonical paths and summaries", () => {
@@ -135,7 +136,7 @@ test("headings use AST IDs, skip code and preserve reading/search distinctions",
 
 test("all referenced local article images and their responsive variants exist", () => {
   assert.equal(Object.keys(images).length, migration.imageCount);
-  for (const [src, image] of Object.entries(images)) {
+  for (const [src, image] of Object.entries({ ...images, ...localImages })) {
     assert.ok(image.width > 0 && image.height > 0);
     assert.ok(existsSync(path.join(process.cwd(), "public", src)), src);
     for (const variant of image.variants)

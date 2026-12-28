@@ -163,7 +163,7 @@ export default function RootDocument({
             <ServiceWorkerRegistration />
           </NowPlayingProvider>
         </ThemeProvider>
-        <Analytics />
+        {process.env.VERCEL === "1" && <Analytics />}
       </body>
     </html>
   );

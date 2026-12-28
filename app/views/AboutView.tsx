@@ -5,8 +5,8 @@ import Link from "next/link";
 import PageHead from "../components/PageHead";
 import EquipmentSection from "../components/about/EquipmentSection";
 import { MUSIC_ARTISTS } from "../data";
-import { likeThumb, cardBgThumb, artistAvatarThumb } from "../lib/imageThumb";
-import { getTopTracks } from "../lib/spotify";
+import { cardBgThumb } from "../lib/imageThumb";
+import { getMusicSnapshot } from "../lib/music";
 import { pageMetadata } from "../lib/seo";
 
 // ===== 卡片背景圖入口：想換背景改這兩行 =====
@@ -64,7 +64,11 @@ export function aboutMetadata(locale: Locale): Metadata {
 export async function AboutView({ locale }: { locale: Locale }) {
   const t = TEXT[locale];
   const anime = likeCategoriesFor(locale);
-  const topAlbums = await getTopTracks({ limit: 4, timeRange: "short_term" });
+  const { tracks } = await getMusicSnapshot({
+    limit: 4,
+    timeRange: "short_term",
+  });
+  const topAlbums = tracks.length ? tracks : null;
   const ANIME_PREVIEW = (anime.find((c) => c.key === "anime")?.items ?? [])
     .slice()
     .sort((a, b) => (b.personRating ?? 0) - (a.personRating ?? 0))
@@ -177,7 +181,7 @@ export async function AboutView({ locale }: { locale: Locale }) {
                 key={item.title}
                 className="mini-interest-stack-img"
                 style={{ "--i": i } as React.CSSProperties}
-                src={likeThumb(item.cover!)}
+                src={item.cover}
                 alt={item.title}
                 loading="lazy"
                 decoding="async"
@@ -223,7 +227,7 @@ export async function AboutView({ locale }: { locale: Locale }) {
                     key={a.name}
                     className="mini-music-avatar"
                     style={{ "--i": i } as React.CSSProperties}
-                    src={artistAvatarThumb(a.avatar!)}
+                    src={a.avatar}
                     alt={a.name}
                     loading="lazy"
                     decoding="async"

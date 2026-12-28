@@ -1,6 +1,7 @@
 import Link from "next/link";
 import DecorativeImage from "../DecorativeImage";
 import BentoFriends from "./BentoFriends";
+import BentoProjectCover from "./BentoProjectCover";
 import BlogPreviewImage from "../writing/BlogPreviewImage";
 import { projectCoverThumb } from "../../lib/imageThumb";
 import { localizePath, type Locale } from "../../lib/i18n";
@@ -112,8 +113,7 @@ export default function HomeBento({ locale }: { locale: Locale }) {
         <DecorativeImage
           className="card-likes-img"
           src="/assets/likes/art-miku.webp"
-          loading="eager"
-          fetchPriority="high"
+          loading="lazy"
         />
         <div className="card-body">
           <div className="card-title-lg">
@@ -141,15 +141,7 @@ export default function HomeBento({ locale }: { locale: Locale }) {
           {projects.map((project) => (
             <li key={project.slug}>
               <Link href={to(projectPath(project))}>
-                <span className="bento-project-cover">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={projectCoverThumb(project.cover)}
-                    alt=""
-                    loading="lazy"
-                    decoding="async"
-                  />
-                </span>
+                <BentoProjectCover src={projectCoverThumb(project.cover)} />
                 <span className="bento-project-title">{project.title}</span>
                 <span className="bento-project-desc">{project.desc}</span>
               </Link>

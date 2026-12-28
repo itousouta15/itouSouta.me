@@ -10,6 +10,7 @@ import ArticleToc from "../components/writing/ArticleToc";
 import BlogMarkdown from "../components/writing/BlogMarkdown";
 import BlogPreviewImage from "../components/writing/BlogPreviewImage";
 import WritingHub from "../components/writing/WritingHub";
+import WritingPinIcon from "../components/writing/WritingPinIcon";
 import GuestbookSection from "../components/guestbook/GuestbookSection";
 import { localizePath, type Locale } from "../lib/i18n";
 import {
@@ -105,7 +106,7 @@ export function WritingView({ locale }: { locale: Locale }) {
                 <div className="writing-post-card-body">
                   <div className="writing-post-meta">
                     <time dateTime={post.dateISO}>{post.date}</time>
-                    {post.pinned && <span>{t.pinned}</span>}
+                    {post.pinned && <WritingPinIcon label={t.pinned} />}
                     <span>{t.words(post.wordCount)}</span>
                     <span>{t.minutes(post.readingMinutes)}</span>
                   </div>
@@ -236,7 +237,7 @@ export function PostView({ slug, locale }: { slug: string; locale: Locale }) {
               <path d="M16 3v4M8 3v4M3 10h18" />
             </svg>
             <time dateTime={post.dateISO}>{post.date}</time>
-            {post.pinned && <span className="blog-pinned">{t.pinned}</span>}
+            {post.pinned && <WritingPinIcon label={t.pinned} />}
           </li>
           <li>
             <svg {...META_ICON} aria-hidden="true">

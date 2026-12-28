@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { useLenis } from "lenis/react";
 import type { PostSummary } from "../../lib/postTypes";
 import BlogPreviewImage from "./BlogPreviewImage";
+import WritingPinIcon from "./WritingPinIcon";
 import { localizePath } from "../../lib/i18n";
 import { useLocale } from "../../lib/useLocale";
 
@@ -363,7 +364,7 @@ export default function WritingHub({ posts }: { posts: PostSummary[] }) {
                 <div className="writing-post-card-body">
                   <div className="writing-post-meta">
                     <time dateTime={post.dateISO}>{post.date}</time>
-                    {post.pinned && <span>{t.pinned}</span>}
+                    {post.pinned && <WritingPinIcon label={t.pinned} />}
                     <span>{t.words(post.wordCount)}</span>
                     <span>{t.minutes(post.readingMinutes)}</span>
                   </div>

@@ -11,7 +11,6 @@ import {
 import { createPortal } from "react-dom";
 import { useLenis } from "lenis/react";
 import { Like } from "../../data";
-import { likeThumb } from "../../lib/imageThumb";
 import { StarRating } from "../../lib/ratingStars";
 import { useLocale } from "../../lib/useLocale";
 
@@ -394,22 +393,16 @@ export default function LikeBookModal({
             <div className="bm-cover">
               <div className="bm-face bm-front">
                 {like.cover ? (
-                  <>
-                    {/* 卡片已經載過的小圖墊底，原圖還沒下載完的時候飛行中才不會一片空白 */}
-                    <img src={likeThumb(like.cover)} alt="" />
-                    <img src={like.cover} alt="" decoding="async" />
-                  </>
+                  <img src={like.cover} alt="" decoding="async" />
                 ) : (
                   <span className="bm-front-title">{like.title}</span>
                 )}
               </div>
               <div className="bm-face bm-inner">
                 {like.cover && (
-                  /* 這裡最大才顯示 112px，用跟卡片同一張代理小圖就好（已經載過、
-                     也不受 CSP img-src 網域名單影響） */
                   <img
                     className="bm-inner-cover"
-                    src={likeThumb(like.cover)}
+                    src={like.cover}
                     alt={like.title}
                     decoding="async"
                   />

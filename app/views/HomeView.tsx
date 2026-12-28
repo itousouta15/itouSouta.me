@@ -1,4 +1,5 @@
 import Link from "next/link";
+import "../home-fonts.generated.css";
 import { preload } from "react-dom";
 import { localizePath, type Locale } from "../lib/i18n";
 import { ROLES, TILE_COLS } from "../data";
@@ -77,6 +78,8 @@ function HomeContent({ locale }: { locale: Locale }) {
           <div className="profile-banner">
             <img
               src="/assets/brand/banner-hd.webp"
+              srcSet="/assets/brand/banner-480.webp 480w, /assets/brand/banner-hd.webp 768w"
+              sizes="(max-width: 1080px) calc(100vw - 32px), (min-width: 1700px) 50vw, 432px"
               width={768}
               height={432}
               alt=""

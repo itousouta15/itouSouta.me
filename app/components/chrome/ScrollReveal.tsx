@@ -64,13 +64,17 @@ export default function ScrollReveal() {
     );
 
     const scan = () => {
+      const below: HTMLElement[] = [];
+      const cutoff = window.innerHeight * 0.98;
       document.querySelectorAll<HTMLElement>(SELECTOR).forEach((el) => {
         if (el.hasAttribute(SEEN)) return;
         el.setAttribute(SEEN, "");
         // 巢狀的只動最外層，避免卡片裡又套一層動畫。
         if (el.parentElement?.closest(SELECTOR)) return;
         const rect = el.getBoundingClientRect();
-        if (rect.height === 0 || rect.top < window.innerHeight * 0.98) return;
+        if (rect.height > 0 && rect.top >= cutoff) below.push(el);
+      });
+      below.forEach((el) => {
         el.classList.add("reveal-pending");
         pending.add(el);
         io.observe(el);
@@ -82,8 +86,10 @@ export default function ScrollReveal() {
     let scrollFrame = 0;
     const flushAbove = () => {
       scrollFrame = 0;
-      pending.forEach((el) => {
-        if (el.getBoundingClientRect().bottom > 0) return;
+      const above = Array.from(pending).filter(
+        (el) => el.getBoundingClientRect().bottom <= 0
+      );
+      above.forEach((el) => {
         io.unobserve(el);
         pending.delete(el);
         el.classList.remove("reveal-pending");

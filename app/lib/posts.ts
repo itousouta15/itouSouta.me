@@ -1,7 +1,8 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import matter from "gray-matter";
-import images from "../../content/blog/images.json";
+import importedImages from "../../content/blog/images.json";
+import localImages from "../../content/blog/local-images.json";
 import { inspectMarkdown } from "./blogMarkdown";
 import { formatDate, type Locale } from "./i18n";
 import type { BlogPost, PostSummary } from "./postTypes";
@@ -18,6 +19,11 @@ export interface BlogImageData {
   height: number;
   variants: { src: string; width: number }[];
 }
+// import-blog 會重建 images.json，後續新增文章的縮圖另存。
+const images: Record<string, BlogImageData> = {
+  ...importedImages,
+  ...localImages,
+};
 export function blogImage(src: string): BlogImageData | undefined {
   let key = src;
   try {
@@ -25,7 +31,7 @@ export function blogImage(src: string): BlogImageData | undefined {
   } catch {
     /* An external URL need not be decoded. */
   }
-  return (images as Record<string, BlogImageData>)[key];
+  return images[key];
 }
 export function blogImagePreview(src: string, width = 960): string {
   const variants = blogImage(src)?.variants ?? [];

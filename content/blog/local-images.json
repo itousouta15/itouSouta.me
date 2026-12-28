@@ -1,0 +1,20 @@
+{
+  "/assets/blog/originals/sta/sta.webp": {
+    "width": 1920,
+    "height": 1080,
+    "variants": [
+      {
+        "src": "/assets/blog/images/sta-480.webp",
+        "width": 480
+      },
+      {
+        "src": "/assets/blog/images/sta-960.webp",
+        "width": 960
+      },
+      {
+        "src": "/assets/blog/originals/sta/sta.webp",
+        "width": 1920
+      }
+    ]
+  }
+}

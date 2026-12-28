@@ -1,5 +1,4 @@
 import type { MusicTrack } from "../../lib/music";
-import { likeCircleThumb } from "../../lib/imageThumb";
 import type { Locale } from "../../lib/i18n";
 
 export default function MusicCard({
@@ -25,7 +24,7 @@ export default function MusicCard({
       <div className="like-thumb">
         <img
           className="like-thumb-img"
-          src={likeCircleThumb(track.cover)}
+          src={track.cover}
           alt=""
           loading={priority ? "eager" : "lazy"}
           fetchPriority={priority ? "high" : undefined}
@@ -34,7 +33,7 @@ export default function MusicCard({
         {/* 底部毛玻璃：同一張封面模糊後疊上去，再用遮罩漸層淡出到上方的清晰封面 */}
         <img
           className="music-blur"
-          src={likeCircleThumb(track.cover)}
+          src={track.cover}
           alt=""
           aria-hidden="true"
           loading={priority ? "eager" : "lazy"}
@@ -53,7 +52,7 @@ export default function MusicCard({
           <span className="music-disc">
             <img
               className="music-disc-face"
-              src={likeCircleThumb(track.cover)}
+              src={track.cover}
               alt=""
               loading="lazy"
               decoding="async"

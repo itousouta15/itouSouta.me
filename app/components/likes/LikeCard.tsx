@@ -1,5 +1,4 @@
 import { Like } from "../../data";
-import { likeThumb, likeCircleThumb } from "../../lib/imageThumb";
 import type { LiveInfo } from "../../hooks/useVtuberLiveStatus";
 
 export default function LikeCard({
@@ -39,7 +38,7 @@ export default function LikeCard({
           {l.cover ? (
             <img
               className="lb-cover-img"
-              src={likeThumb(l.cover)}
+              src={l.cover}
               alt={l.title}
               loading={priority ? "eager" : "lazy"}
               fetchPriority={priority ? "high" : undefined}
@@ -65,7 +64,7 @@ export default function LikeCard({
             {l.cover ? (
               <img
                 className="like-thumb-img"
-                src={layout ? likeCircleThumb(l.cover) : likeThumb(l.cover)}
+                src={l.cover}
                 alt={l.title}
                 loading={priority ? "eager" : "lazy"}
                 fetchPriority={priority ? "high" : undefined}
