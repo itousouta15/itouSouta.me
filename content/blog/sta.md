@@ -39,12 +39,14 @@ description: 這是一個廢物不想考學測跑來特選的故事
 
 ### 休息室
 
-原本跟 [@台貓](https://twcat0503.org) 約早餐，結果這人說他被他家人纏上就爽約了 ~~然後我爽約 [Yuan](https://yuan-tw.net)~~，~~結果到最後我一整天都沒吃東西拉完了~~
+原本跟 [@台貓](https://twcat0503.org) 約早餐，結果這人說他被他家人纏上就爽約了 ~~然後我爽約 [@Yuan](https://yuan-tw.net)~~，~~結果到最後我一整天都沒吃東西拉完了~~
 
 ![應該大概是在這裡](/assets/blog/originals/sta/niu-3.webp)
 ![電機資訊二館上去二樓](/assets/blog/originals/sta/niu-2.webp)
 
 ![帥氣的台貓](/assets/blog/originals/sta/niu-4.webp)
+
+
 
 
 ## 結論
