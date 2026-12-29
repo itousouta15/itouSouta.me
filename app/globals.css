@@ -1358,6 +1358,28 @@ body.site-revealed .header {
     transform: translateY(20px) scale(0.95);
   }
 }
+@media (prefers-reduced-motion: no-preference) {
+  .proj-modal-overlay,
+  .like-modal-overlay,
+  .blog-image-dialog[open] {
+    animation: modal-overlay-fade 0.18s ease both;
+  }
+  .proj-modal-overlay.is-closing,
+  .like-modal-overlay.is-closing,
+  .blog-image-dialog.is-closing {
+    animation: modal-overlay-fade-out 0.16s ease both;
+  }
+  .proj-modal,
+  .like-modal,
+  .blog-image-dialog[open] > img {
+    animation: modal-pop 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .proj-modal.is-closing,
+  .like-modal.is-closing,
+  .blog-image-dialog.is-closing > img {
+    animation: modal-pop-out 0.16s cubic-bezier(0.4, 0, 1, 1) both;
+  }
+}
 .proj-modal-overlay {
   position: fixed;
   inset: 0;
@@ -1368,10 +1390,6 @@ body.site-revealed .header {
   padding: clamp(16px, 4vh, 48px) 16px;
   background-color: var(--modal-scrim);
   backdrop-filter: blur(6px);
-  animation: modal-overlay-fade 0.18s ease both;
-}
-.proj-modal-overlay.is-closing {
-  animation: modal-overlay-fade-out 0.16s ease both;
 }
 .proj-modal {
   /* 底部留白刻意不寫在 padding-bottom，而是由 .proj-modal-scroll-hint 的
@@ -1390,10 +1408,6 @@ body.site-revealed .header {
   padding: 0 32px;
   scrollbar-width: none;
   will-change: transform, opacity;
-  animation: modal-pop 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-.proj-modal.is-closing {
-  animation: modal-pop-out 0.16s cubic-bezier(0.4, 0, 1, 1) both;
 }
 .proj-modal::-webkit-scrollbar {
   display: none;
@@ -1979,10 +1993,6 @@ body.site-revealed .header {
   padding: clamp(16px, 4vh, 48px) 16px;
   background-color: var(--modal-scrim);
   backdrop-filter: blur(6px);
-  animation: modal-overlay-fade 0.18s ease both;
-}
-.like-modal-overlay.is-closing {
-  animation: modal-overlay-fade-out 0.16s ease both;
 }
 .like-modal {
   position: relative;
@@ -1996,10 +2006,6 @@ body.site-revealed .header {
   padding-bottom: 44px;
   scrollbar-width: none;
   will-change: transform, opacity;
-  animation: modal-pop 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-.like-modal.is-closing {
-  animation: modal-pop-out 0.16s cubic-bezier(0.4, 0, 1, 1) both;
 }
 .like-modal::-webkit-scrollbar {
   display: none;

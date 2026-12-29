@@ -89,6 +89,8 @@ export default function HomeBento({ locale }: { locale: Locale }) {
                 <BlogPreviewImage
                   className="writing-post-cover"
                   src={latest.cover}
+                  srcSet={latest.coverSrcSet}
+                  sizes="auto, (max-width: 760px) 100vw, 480px"
                   alt=""
                   width={latest.coverWidth}
                   height={latest.coverHeight}

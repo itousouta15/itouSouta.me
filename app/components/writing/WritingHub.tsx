@@ -354,6 +354,8 @@ export default function WritingHub({ posts }: { posts: PostSummary[] }) {
                     <BlogPreviewImage
                       className="writing-post-cover"
                       src={post.cover}
+                      srcSet={post.coverSrcSet}
+                      sizes="auto, (max-width: 760px) 100vw, 520px"
                       alt=""
                       width={post.coverWidth}
                       height={post.coverHeight}

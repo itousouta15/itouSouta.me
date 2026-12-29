@@ -66,6 +66,16 @@ export default function BlogImage({
   const [open, setOpen] = useState(false);
   const caption = imageCaption(alt, title);
   const dialog = useRef<HTMLDialogElement>(null);
+
+  async function closeViewer() {
+    const element = dialog.current;
+    if (!element?.open || element.classList.contains("is-closing")) return;
+    element.classList.add("is-closing");
+    const animations = element.getAnimations({ subtree: true });
+    await Promise.allSettled(animations.map((animation) => animation.finished));
+    if (element.open) element.close();
+  }
+
   useEffect(() => {
     if (!open || !dialog.current) return;
     const element = dialog.current;
@@ -89,7 +99,7 @@ export default function BlogImage({
         <img
           src={src}
           srcSet={srcSet}
-          sizes="(max-width: 760px) calc(100vw - 40px), 850px"
+          sizes="(max-width: 760px) calc(100vw - 40px), 520px"
           alt={alt}
           title={title}
           width={width}
@@ -105,19 +115,21 @@ export default function BlogImage({
             ref={dialog}
             className="blog-image-dialog"
             aria-label={alt || t.image}
-            onClose={() => setOpen(false)}
+            onClose={(event) => {
+              if (!event.currentTarget.open) setOpen(false);
+            }}
+            onCancel={(event) => {
+              event.preventDefault();
+              closeViewer();
+            }}
             onClick={(event) => {
-              if (event.target === event.currentTarget) setOpen(false);
+              if (event.target === event.currentTarget) closeViewer();
             }}
             data-lenis-prevent
           >
             <div className="blog-image-dialog-head">
               <span>{alt}</span>
-              <button
-                type="button"
-                aria-label={t.close}
-                onClick={() => setOpen(false)}
-              >
+              <button type="button" aria-label={t.close} onClick={closeViewer}>
                 ✕
               </button>
             </div>

@@ -14,7 +14,6 @@ import WritingPinIcon from "../components/writing/WritingPinIcon";
 import GuestbookSection from "../components/guestbook/GuestbookSection";
 import { localizePath, type Locale } from "../lib/i18n";
 import {
-  blogImage,
   getAllPosts,
   getPostBySlug,
   getPostSummaries,
@@ -181,7 +180,6 @@ export function PostView({ slug, locale }: { slug: string; locale: Locale }) {
   const post = getPostBySlug(slug, locale);
   if (!post) notFound();
   if (post.slug !== slug) permanentRedirect(post.path);
-  const cover = blogImage(post.originalCover);
   const posts = getAllPosts(false, locale);
   const index = posts.findIndex((item) => item.slug === post.slug);
   const previous = index >= 0 ? posts[index - 1] : undefined;
@@ -268,14 +266,10 @@ export function PostView({ slug, locale }: { slug: string; locale: Locale }) {
               className="blog-article-cover"
               src={post.cover}
               alt=""
-              width={cover?.width ?? 960}
-              height={cover?.height ?? 540}
+              width={post.coverWidth ?? 960}
+              height={post.coverHeight ?? 540}
               loading="eager"
-              srcSet={
-                cover?.variants
-                  .map((variant) => `${variant.src} ${variant.width}w`)
-                  .join(", ") || undefined
-              }
+              srcSet={post.coverSrcSet}
               sizes="(max-width: 760px) calc(100vw - 40px), 1200px"
             />
           </div>

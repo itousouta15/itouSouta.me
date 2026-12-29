@@ -121,6 +121,12 @@ function loadPost(slug: string, locale: Locale): BlogPost | undefined {
   const body = translation?.content ?? content;
   const inspected = inspectMarkdown(body);
   const originalCover = typeof data.cover === "string" ? data.cover : "";
+  const cover = blogImage(originalCover);
+  // 卡片轉場會放大封面，從 960px 起選圖；最大尺寸直接用原檔，避免再壓縮。
+  const coverSources = cover?.variants
+    .filter(({ width }) => width >= 960 && width < cover.width)
+    .map(({ src, width }) => `${src} ${width}w`);
+  if (cover) coverSources?.push(`${originalCover} ${cover.width}w`);
   return {
     slug: canonical,
     path:
@@ -147,8 +153,9 @@ function loadPost(slug: string, locale: Locale): BlogPost | undefined {
       translation?.description !== undefined ||
       (translation === undefined && typeof data.description === "string"),
     cover: blogImagePreview(originalCover),
-    coverWidth: blogImage(originalCover)?.width,
-    coverHeight: blogImage(originalCover)?.height,
+    coverSrcSet: coverSources?.join(", "),
+    coverWidth: cover?.width,
+    coverHeight: cover?.height,
     originalCover,
     pinned: data.pinned === true,
     unlisted: data.unlisted === true,
@@ -196,10 +203,10 @@ export function getPostSummaries(locale: Locale = "zh"): PostSummary[] {
     ({
       content: _content,
       headings: _headings,
-      originalCover,
+      originalCover: _originalCover,
       deferredHighlight: _deferredHighlight,
       ...summary
-    }) => ({ ...summary, cover: blogImagePreview(originalCover, 480) })
+    }) => summary
   );
 }
 

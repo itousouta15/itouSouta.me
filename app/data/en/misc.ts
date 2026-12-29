@@ -1,4 +1,5 @@
 export const LINKS_EN: Record<string, { desc: string }> = {
+  "https://cheesege.com/": { desc: "Tasty!" },
   "https://d-sketon.github.io/": { desc: "A Touhou fanatic" },
   "https://alaner652.com": { desc: "Full-stack wizard" },
   "https://peppersauce0712.github.io/": { desc: "A newbie on the coding road" },

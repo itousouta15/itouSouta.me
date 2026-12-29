@@ -21,6 +21,7 @@ export interface PostSummary {
    *  自動抓的只給 SEO 與列表用，文章頁標題區不顯示，避免跟內文第一段重複。 */
   explicitDescription: boolean;
   cover: string;
+  coverSrcSet?: string;
   coverWidth?: number;
   coverHeight?: number;
   pinned: boolean;
