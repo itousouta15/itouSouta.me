@@ -19,6 +19,7 @@ import SquirclePolyfill from "./components/chrome/SquirclePolyfill";
 import { NowPlayingProvider } from "./components/status/LanyardCards";
 import NowPlayingBar from "./components/status/NowPlayingBar";
 import NoiseOverlay from "./components/chrome/NoiseOverlay";
+import WatercolorSelection from "./components/chrome/WatercolorSelection";
 import ServiceWorkerRegistration from "./components/chrome/ServiceWorkerRegistration";
 import GuestbookSection from "./components/guestbook/GuestbookSection";
 import ChapterNavigation from "./components/chrome/ChapterNavigation";
@@ -163,6 +164,7 @@ export default function RootDocument({
             <ServiceWorkerRegistration />
           </NowPlayingProvider>
         </ThemeProvider>
+        <WatercolorSelection />
         {process.env.VERCEL === "1" && <Analytics />}
       </body>
     </html>
