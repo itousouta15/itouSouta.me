@@ -7,7 +7,7 @@
 ## 1. 打開範例網站
 
 1. 安裝 [Node.js](https://nodejs.org/)（建議 24 LTS，含套件管理工具 npm）和 [VS Code](https://code.visualstudio.com/)（編輯檔案）。若已安裝，重開 VS Code 後再檢查版本。
-2. [下載 v1.2.0 ZIP](https://github.com/itousouta15/itouSouta.me/archive/refs/tags/v1.2.0.zip)。Windows 右鍵「解壓縮全部」，macOS 連按兩下。把解壓後含 `package.json` 的資料夾改名為 `my-site`。不要在壓縮檔內直接編輯。會用 Git 的人也可以執行 `git clone --branch template --single-branch https://github.com/itousouta15/itouSouta.me.git my-site` 取得分支最新版。`main` 是作者網站。
+2. [下載 v1.2.1 ZIP](https://github.com/itousouta15/itouSouta.me/archive/refs/tags/v1.2.1.zip)。Windows 右鍵「解壓縮全部」，macOS 連按兩下。把解壓後含 `package.json` 的資料夾改名為 `my-site`。不要在壓縮檔內直接編輯。會用 Git 的人也可以執行 `git clone --branch template --single-branch https://github.com/itousouta15/itouSouta.me.git my-site` 取得分支最新版。`main` 是作者網站。
 3. VS Code → 檔案 → 開啟資料夾 → `my-site`。左邊第一層要看見 `app`、`content`、`public` 和 `package.json`。選「終端機 → 新增終端機」。這是輸入指令的地方，以下每行打完按 Enter，等上一行結束再打下一行。
 
 Windows PowerShell 和 macOS 終端機都可以用：

@@ -48,7 +48,7 @@ export default function LinksView({ locale }: { locale: Locale }) {
                 <img
                   className="link-avatar"
                   src={avatarThumb(l.avatar)}
-                  alt={l.name}
+                  alt=""
                   width={48}
                   height={48}
                   loading="lazy"

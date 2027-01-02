@@ -2,7 +2,7 @@
 
 [繁體中文](README.zh.md) · English
 
-**First website?** [Download v1.2.0](https://github.com/itousouta15/itouSouta.me/archive/refs/tags/v1.2.0.zip) → [Install, customize and publish](docs/integrations.md) → [Switches and services](docs/integrations.md#switch-reference). The demo needs no accounts, domain or API keys.
+**First website?** [Download v1.2.1](https://github.com/itousouta15/itouSouta.me/archive/refs/tags/v1.2.1.zip) → [Install, customize and publish](docs/integrations.md) → [Switches and services](docs/integrations.md#switch-reference). The demo needs no accounts, domain or API keys.
 
 This is the reusable template for [itousouta.me](https://itousouta.me), built with Next.js 14. It includes a homepage, about page, timeline, projects, likes, Markdown articles, links, and dark/light themes. The `template` branch has replaceable sample content; the original site's content lives on `main`.
 

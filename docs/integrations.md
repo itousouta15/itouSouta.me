@@ -7,7 +7,7 @@ Steps 1–3 run on your computer. No account, custom domain or API key is requir
 ## 1. Run the sample
 
 1. Install [Node.js](https://nodejs.org/) (24 LTS recommended, includes the npm package manager) and [VS Code](https://code.visualstudio.com/) for editing files. Restart VS Code after installation.
-2. [Download v1.2.0 ZIP](https://github.com/itousouta15/itouSouta.me/archive/refs/tags/v1.2.0.zip). Right-click → Extract All on Windows or double-click on macOS. Rename the extracted folder containing `package.json` to `my-site`. Do not edit inside the ZIP. Git users can get the latest template with `git clone --branch template --single-branch https://github.com/itousouta15/itouSouta.me.git my-site`. The upstream `main` branch is the author's site.
+2. [Download v1.2.1 ZIP](https://github.com/itousouta15/itouSouta.me/archive/refs/tags/v1.2.1.zip). Right-click → Extract All on Windows or double-click on macOS. Rename the extracted folder containing `package.json` to `my-site`. Do not edit inside the ZIP. Git users can get the latest template with `git clone --branch template --single-branch https://github.com/itousouta15/itouSouta.me.git my-site`. The upstream `main` branch is the author's site.
 3. In VS Code choose File → Open Folder → `my-site`. You should see `app`, `public`, `content` and `package.json` at the top level. Choose Terminal → New Terminal. This is where commands go. Enter the following lines one at a time in Windows PowerShell or macOS Terminal, pressing Enter after each:
 
 ```sh

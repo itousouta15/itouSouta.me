@@ -78,6 +78,7 @@ export function linksFor(locale: Locale): LinkItem[] {
     ? LINKS
     : LINKS.map((link) => ({
         ...link,
+        name: LINKS_EN[link.href]?.name ?? link.name,
         desc: LINKS_EN[link.href]?.desc ?? link.desc,
       }));
 }

@@ -1,10 +1,8 @@
 /** English copy for links, keyed by href. */
-export const LINKS_EN: Record<string, { desc: string }> = {
+export const LINKS_EN: Record<string, { name?: string; desc: string }> = {
   "https://example.com": {
+    name: "Example site",
     desc: "Replace this with a friend or site you recommend.",
-  },
-  "https://samhacker.xyz": {
-    desc: "A nameless high school slacker among a crowd of experts",
   },
 };
 

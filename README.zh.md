@@ -2,7 +2,7 @@
 
 [English](README.md) · 繁體中文
 
-**第一次架站？** [下載 v1.2.0 ZIP](https://github.com/itousouta15/itouSouta.me/archive/refs/tags/v1.2.0.zip) → [從安裝到上線，跟著做](docs/integrations.zh.md) → [功能開關與服務串接](docs/integrations.zh.md#開關總表)。範例不需要帳號、網域或 API 金鑰。
+**第一次架站？** [下載 v1.2.1 ZIP](https://github.com/itousouta15/itouSouta.me/archive/refs/tags/v1.2.1.zip) → [從安裝到上線，跟著做](docs/integrations.zh.md) → [功能開關與服務串接](docs/integrations.zh.md#開關總表)。範例不需要帳號、網域或 API 金鑰。
 
 這是 [itousouta.me](https://itousouta.me) 的網站模板，使用 Next.js 14 製作。包含首頁、關於、經歷、作品、收藏、Markdown 文章、友鏈和深淺色主題。`template` 分支放的是可替換的示例資料；原站內容則保留在 `main` 分支。
 
