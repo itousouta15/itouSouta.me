@@ -160,6 +160,13 @@ svg {
   -webkit-touch-callout: none;
 }
 
+/* Shared geometry stays independent of the template color palette. */
+:root {
+  --layout-gutter: 20px;
+  --layout-max-width: 1180px;
+  --layout-compact-max-width: calc(54rem + 2 * var(--layout-gutter));
+}
+
 /* ---- Fonts shorthand ---- */
 .serif {
   font-family: "Shippori Mincho", "Noto Serif TC", serif;

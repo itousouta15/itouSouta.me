@@ -1,6 +1,7 @@
 /* Template colors. Change these tokens without editing the component styles. */
 :root {
   --bg: #18191c;
+  --bg-glow: rgba(141, 181, 200, 0.11);
   --panel: #232426;
   --panel2: #232426;
   --panel2-a: rgba(36, 37, 41, 0.82);
@@ -17,11 +18,18 @@
   --btn: #94a6cc;
   --btntx: #24272c;
   --shadow: rgba(0, 0, 0, 0.45);
+  --control-accent: #8f9dc9;
+  --control-accent-ink: #21252b;
+  --modal-scrim: rgba(0, 0, 0, 0.55);
+  --viewer-bg: #111318;
+  --viewer-ink: #e8ebf2;
+  --viewer-scrim: rgba(0, 0, 0, 0.9);
   background: var(--bg);
 }
 
 :root[data-theme="light"] {
   --bg: #dadadd;
+  --bg-glow: rgba(92, 124, 191, 0.07);
   --panel: #f0f0f5;
   --panel2: #f0f0f5;
   --panel2-a: rgba(227, 228, 233, 0.82);
@@ -38,6 +46,12 @@
   --btn: #2b2f36;
   --btntx: #f2f4f9;
   --shadow: rgba(60, 70, 90, 0.16);
+  --control-accent: var(--btn);
+  --control-accent-ink: var(--btntx);
+  --modal-scrim: rgba(20, 24, 40, 0.22);
+  --viewer-bg: var(--bg);
+  --viewer-ink: var(--tx);
+  --viewer-scrim: var(--modal-scrim);
 }
 
 .root {
@@ -45,11 +59,7 @@
   color: var(--tx);
   font-family: "LINE Seed TW", "Noto Sans TC", system-ui, sans-serif;
   background:
-    radial-gradient(
-      1100px 560px at 72% -12%,
-      rgba(141, 181, 200, 0.11),
-      transparent 60%
-    ),
+    radial-gradient(1100px 560px at 72% -12%, var(--bg-glow), transparent 60%),
     var(--bg);
   transition:
     background 0.35s ease,
