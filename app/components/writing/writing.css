@@ -294,11 +294,6 @@
   background: var(--inset);
   text-decoration: none;
 }
-.blog-article {
-  min-width: 0;
-  max-width: 980px;
-  margin-inline: auto;
-}
 .blog-article-header {
   margin: 28px 0 36px;
 }
@@ -403,6 +398,7 @@
   letter-spacing: 0.04em;
 }
 .blog-toc-list {
+  position: relative;
   flex: 1;
   min-height: 0;
   overflow-y: auto;
@@ -428,7 +424,8 @@
 }
 /* 圓點畫在連結自己身上、用 top: 50% 置中，才會永遠對齊文字
    （不管字級、換行），不要用寫死的 px 去猜 */
-.blog-toc-list a::before {
+.blog-toc-list a::before,
+.project-tech-title::before {
   content: "";
   position: absolute;
   left: 2px;
@@ -443,12 +440,14 @@
     height 0.25s ease,
     margin-top 0.25s ease;
 }
-.blog-toc-list a[aria-current="location"]::before {
+.blog-toc-list a[aria-current="location"]::before,
+.project-detail-sidebar:is(:hover, :focus-within) .project-tech-title::before {
   height: 14px;
   margin-top: -7px;
   background: var(--blue);
 }
-.blog-toc-list a {
+.blog-toc-list a,
+.project-tech-title {
   position: relative;
   display: block;
   padding: 5px 4px 5px 20px;
@@ -479,7 +478,8 @@
 .blog-toc-list a:focus-visible {
   color: var(--tx);
 }
-.blog-toc-list a[aria-current="location"] {
+.blog-toc-list a[aria-current="location"],
+.project-detail-sidebar:is(:hover, :focus-within) .project-tech-title {
   color: var(--blue);
   font-size: 16px;
   font-weight: 700;
@@ -1418,6 +1418,9 @@
     transition: none;
   }
   .blog-toc-list a,
+  .blog-toc-list a::before,
+  .project-tech-title,
+  .project-tech-title::before,
   .blog-code-copy {
     transition: none;
   }
@@ -1496,7 +1499,8 @@
   }
 
   /* Desktop contents: the current entry grows, as in emtech's sidebar. */
-  .blog-toc-list a {
+  .blog-toc-list a,
+  .project-tech-title {
     transition:
       color 0.3s ease,
       border-color 0.3s ease,

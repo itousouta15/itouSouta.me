@@ -1,9 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { Suspense } from "react";
 import { notFound, permanentRedirect } from "next/navigation";
 import PageHead from "../components/PageHead";
-import ProjectBackLink from "../components/projects/ProjectBackLink";
 import ProjectDetailBody from "../components/projects/ProjectDetailBody";
 import ProjectFilterGrid, {
   type ProjectCardItem,
@@ -19,13 +16,11 @@ const TEXT = {
   zh: {
     title: "一些專案們",
     description: "itouSouta 做過的專案們 (◍•ᴗ•◍)ゝ",
-    back: "返回上一頁",
     cover: (title: string) => `${title} 專案封面`,
   },
   en: {
     title: "Projects",
     description: "Projects built by itouSouta (◍•ᴗ•◍)ゝ",
-    back: "Back",
     cover: (title: string) => `${title} project cover`,
   },
 } as const;
@@ -108,22 +103,6 @@ export function ProjectDetailView({
 
   return (
     <article className="project-detail-page">
-      <Suspense
-        fallback={
-          <Link
-            href={localizePath("/projects", locale)}
-            className="back-link"
-            aria-label={TEXT[locale].back}
-            title={TEXT[locale].back}
-            style={{ textDecoration: "none" }}
-          >
-            <span className="back-btn">←</span>
-            <span className="back-label">{TEXT[locale].back}</span>
-          </Link>
-        }
-      >
-        <ProjectBackLink />
-      </Suspense>
       <header className="project-detail-heading">
         <h1 className="page-title">{project.title}</h1>
         <p>{project.desc}</p>

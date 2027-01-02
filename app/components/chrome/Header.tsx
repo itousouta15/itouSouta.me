@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { NAV_LINKS, navLinks } from "../../lib/navigation";
+import { projectSearchPath } from "../../lib/projectUrls";
 import { dropOutline } from "../../lib/headerGlass";
 import {
   counterpartPath,
@@ -71,33 +72,49 @@ export default function Header() {
     setOpen(false);
   }, [pathname]);
 
-  // ---- 水滴返回鍵：在文章頁從導覽列左邊往下長出一顆水滴，裡面放返回鍵 ----
+  // 二級頁面從導覽列左側展開水滴，返回同語言的上層列表。
   const headerRef = useRef<HTMLElement>(null);
-  const backable = /^\/writing\/[^/]+$/.test(canonical);
+  const parent = canonical.match(
+    /^(\/(?:writing|projects|likes))\/[^/]+\/?$/
+  )?.[1];
+  const backable = Boolean(parent);
   const [dropMounted, setDropMounted] = useState(false);
   const [dropOpen, setDropOpen] = useState(false);
   // 平常只有一顆箭頭圓鈕，hover／鍵盤聚焦時水滴才撐寬、顯示文字。
   const [dropWide, setDropWide] = useState(false);
-  const [backSearch, setBackSearch] = useState("");
+  const [backPath, setBackPath] = useState("/");
 
-  // 返回時帶回列表原本的搜尋／標籤／月份篩選。這裡不用 useSearchParams，
+  // 返回時帶回各列表的篩選條件。這裡不用 useSearchParams，
   // 因為它放在全站的 Header 會讓所有靜態頁面都被迫改成 client render。
   useEffect(() => {
-    if (!backable) return;
+    if (!parent) return;
     const current = new URLSearchParams(window.location.search);
+    if (parent === "/projects") {
+      setBackPath(
+        projectSearchPath(
+          current.get("q") ?? "",
+          current.get("view") === "design" ? "design" : undefined
+        )
+      );
+      return;
+    }
+    if (parent !== "/writing") {
+      setBackPath(parent);
+      return;
+    }
     const keep = new URLSearchParams();
     for (const key of ["q", "tag", "month"]) {
       const value = current.get(key);
       if (value) keep.set(key, value);
     }
-    setBackSearch(keep.toString());
-  }, [backable, pathname]);
+    setBackPath(keep.size ? `${parent}?${keep}` : parent);
+  }, [parent, pathname]);
 
   // 先以收起的狀態掛上，等兩個 frame 後再展開，才看得到長出來的動畫；
-  // 離開文章頁時先收起，等動畫播完才卸載。
+  // 離開二級頁面時先收起，等動畫播完才卸載。
   // 水滴靠 clip-path 裁出外形，但 header 在 View Transition 裡的獨立快照不吃
-  // clip-path，會閃出一塊直角長方形。所以：離開文章頁時 PageTransition 不用 View
-  // Transition（見那邊），水滴照一般的收起動畫縮回去；進文章頁若是靠 View
+  // clip-path，會閃出一塊直角長方形。所以：離開二級頁面時 PageTransition 不用 View
+  // Transition（見那邊），水滴照一般的收起動畫縮回去；進二級頁面若是靠 View
   // Transition 進來的，要等它結束才掛上水滴，不然新頁面的快照又會閃方塊。
   // 每次換頁（pathname 變）都重新判斷，從文章跳到另一篇文章也會再長出來。
   useEffect(() => {
@@ -324,10 +341,7 @@ export default function Header() {
             onPointerLeave={() => setDropWide(false)}
             onFocus={() => setDropWide(true)}
             onBlur={() => setDropWide(false)}
-            href={
-              localizePath("/writing", locale) +
-              (backSearch ? `?${backSearch}` : "")
-            }
+            href={localizePath(backPath, locale)}
             tabIndex={dropOpen ? undefined : -1}
             style={{ textDecoration: "none" }}
           >

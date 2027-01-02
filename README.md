@@ -2,7 +2,7 @@
 
 English · [繁體中文](README.zh.md)
 
-![Screenshot of itouSouta.me](public/assets/projects/itousouta15.webp)
+![Screenshot of itouSouta.me](public/assets/projects/itousoutame.webp)
 
 The source for [itousouta.me](https://itousouta.me), the personal website of itouSouta / 伊藤蒼太 / 郭家睿. It brings together projects, writing, favorite things, and small interactive details in one place.
 

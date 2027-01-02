@@ -2,7 +2,7 @@
 
 [English](README.md) · 繁體中文
 
-![itouSouta.me 網站截圖](public/assets/projects/itousouta15.webp)
+![itouSouta.me 網站截圖](public/assets/projects/itousoutame.webp)
 
 這是 [itousouta.me](https://itousouta.me) 的原始碼，也是 itouSouta／伊藤蒼太／郭家睿的個人網站。專案、文章、喜歡的東西，還有一些互動小細節，都放在這裡。
 

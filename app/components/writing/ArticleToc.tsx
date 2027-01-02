@@ -93,8 +93,10 @@ export default function ArticleToc({ headings }: { headings: PostHeading[] }) {
   // changes; scrolling does a binary search and re-renders only on change.
   useEffect(() => {
     if (!headings.length) return;
-    const article = document.querySelector(".blog-article");
+    const article = desktopNav.current?.closest("article");
     if (!article) return;
+    const headingSelector =
+      ":is(.blog-prose, .project-markdown) :is(h2,h3,h4,h5,h6)[id]";
     let stopped = false;
     let frame = 0;
     let dirty = true;
@@ -116,11 +118,9 @@ export default function ArticleToc({ headings }: { headings: PostHeading[] }) {
     };
     const measure = () => {
       const nodes = new Map(
-        [
-          ...article.querySelectorAll<HTMLElement>(
-            ".blog-prose h2[id], .blog-prose h3[id], .blog-prose h4[id], .blog-prose h5[id], .blog-prose h6[id]"
-          ),
-        ].map((element) => [element.id, element])
+        [...article.querySelectorAll<HTMLElement>(headingSelector)].map(
+          (element) => [element.id, element]
+        )
       );
       positions = headings.flatMap(({ id }) => {
         const element = nodes.get(id);
@@ -156,11 +156,7 @@ export default function ArticleToc({ headings }: { headings: PostHeading[] }) {
     const observer = new ResizeObserver(resize);
     const transition = article.closest(".page-transition");
     const connect = () => {
-      if (
-        connected ||
-        !article.querySelector(".blog-prose h2[id], .blog-prose h3[id]")
-      )
-        return;
+      if (connected || !article.querySelector(headingSelector)) return;
       connected = true;
       measure();
       observer.observe(article);
