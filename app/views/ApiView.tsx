@@ -150,7 +150,7 @@ export default function ApiView({ locale }: { locale: Locale }) {
   const t = TEXT[locale];
   return (
     <section style={{ paddingBottom: 8 }}>
-      <PageHead title={t.title} desc={t.lead} locale={locale} />
+      <PageHead title={t.title} />
 
       {ENDPOINTS.filter((e) => e.enabled !== false).map((e) => (
         <div className="api-endpoint" key={`${e.method}-${e.path}`}>

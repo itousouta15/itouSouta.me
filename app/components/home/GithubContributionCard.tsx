@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import {
-  CONTRIBUTION_USER,
   readContributionDays,
   type ContributionDay,
 } from "../../lib/contributions";
@@ -105,15 +104,6 @@ export default function GithubContributionCard() {
       aria-label={t.label}
       aria-busy={!days && !error}
     >
-      <a
-        className="github-calendar-heading"
-        href={`https://github.com/${CONTRIBUTION_USER}`}
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        GitHub · {CONTRIBUTION_USER}
-        <span aria-hidden="true">↗</span>
-      </a>
       {days ? (
         <ContributionCalendar days={days} />
       ) : (

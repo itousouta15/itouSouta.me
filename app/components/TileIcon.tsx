@@ -1,6 +1,5 @@
 "use client";
 
-import { useTheme } from "./ThemeProvider";
 import { TILE_ICON_META } from "./tileIconMeta";
 
 export default function TileIcon({
@@ -10,16 +9,14 @@ export default function TileIcon({
   kind: string;
   size?: number;
 }) {
-  const { theme } = useTheme();
-  const isDark = theme === "dark";
   const icon = TILE_ICON_META[kind];
 
   if (!icon) {
     return null;
   }
 
-  const bg = isDark ? icon.bg : icon.bgLight;
-  const imgFilter = isDark ? icon.filter : undefined;
+  const bg = icon.bg;
+  const imgFilter = icon.filter;
 
   return (
     <div

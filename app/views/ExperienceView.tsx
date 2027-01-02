@@ -31,7 +31,7 @@ export default function ExperienceView({ locale }: { locale: Locale }) {
   const t = TEXT[locale];
   return (
     <section>
-      <PageHead title={t.title} desc={t.desc} locale={locale} />
+      <PageHead title={t.title} />
       <ExperienceList locale={locale} />
     </section>
   );

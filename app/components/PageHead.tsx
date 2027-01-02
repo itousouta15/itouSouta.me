@@ -1,35 +1,24 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
-import { localizePath, type Locale } from "../lib/i18n";
 
 interface PageHeadProps {
   title: string;
-  desc?: string;
-  back?: string;
+  /** 頁面右上角的功能連結（例如履歷、RSS）。沒有就不畫這一列。 */
   action?: ReactNode;
-  locale?: Locale;
 }
 
-export default function PageHead({
-  title,
-  desc,
-  back = "/",
-  action,
-  locale = "zh",
-}: PageHeadProps) {
+/**
+ * 分頁不再畫標題列與返回鈕（回上一層走導覽列）。標題只留給螢幕閱讀器和
+ * 搜尋引擎當 h1；有 action 的頁面（關於、經歷、文章）才在右上角放那顆連結。
+ */
+export default function PageHead({ title, action }: PageHeadProps) {
   return (
-    <div className="page-head">
-      <Link
-        className="back-btn"
-        href={localizePath(back, locale)}
-        aria-label={locale === "en" ? "Back" : "back"}
-        style={{ textDecoration: "none" }}
-      >
-        ←
-      </Link>
-      <h1 className="page-title">{title}</h1>
-      {desc && <p className="page-head-desc">{desc}</p>}
-      {action && <div className="page-head-action">{action}</div>}
-    </div>
+    <>
+      <h1 className="sr-only">{title}</h1>
+      {action && (
+        <div className="page-head">
+          <div className="page-head-action">{action}</div>
+        </div>
+      )}
+    </>
   );
 }

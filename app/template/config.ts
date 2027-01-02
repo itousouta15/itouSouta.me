@@ -47,6 +47,8 @@ export const site = {
   discordUserId: "",
   /** Only true modules are shown or queried. Credentials stay in .env.local. */
   features: {
+    watercolorSelection: true,
+    vercelAnalytics: false,
     github: false,
     discord: false,
     spotify: false,

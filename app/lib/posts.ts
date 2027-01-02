@@ -1,7 +1,8 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import matter from "gray-matter";
-import images from "../../content/blog/images.json";
+import importedImages from "../../content/blog/images.json";
+import localImages from "../../content/blog/local-images.json";
 import { inspectMarkdown } from "./blogMarkdown";
 import { formatDate, type Locale } from "./i18n";
 import type { BlogPost, PostSummary } from "./postTypes";
@@ -18,6 +19,11 @@ export interface BlogImageData {
   height: number;
   variants: { src: string; width: number }[];
 }
+// import-blog 會重建 images.json，後續新增文章的縮圖另存。
+const images: Record<string, BlogImageData> = {
+  ...importedImages,
+  ...localImages,
+};
 export function blogImage(src: string): BlogImageData | undefined {
   let key = src;
   try {
@@ -25,7 +31,7 @@ export function blogImage(src: string): BlogImageData | undefined {
   } catch {
     /* An external URL need not be decoded. */
   }
-  return (images as Record<string, BlogImageData>)[key];
+  return images[key];
 }
 export function blogImagePreview(src: string, width = 960): string {
   const variants = blogImage(src)?.variants ?? [];
@@ -68,12 +74,27 @@ export function hasEnglishTranslation(slug: string): boolean {
   );
 }
 
+/* 建置／正式環境的內容不會變動：快取檔案清單與解析結果，
+   避免每篇文章渲染時都重新解析全部文章（O(N²)）。開發環境不快取，才能即時看到修改。 */
+const CACHE = process.env.NODE_ENV === "production";
+let fileCache: string[] | undefined;
+const postCache = new Map<string, BlogPost | undefined>();
+const listFiles = () =>
+  CACHE ? (fileCache ??= readdirSync(directory)) : readdirSync(directory);
+
 export function getPostBySlug(
   slug: string,
   locale: Locale = "zh"
 ): BlogPost | undefined {
+  if (!CACHE) return loadPost(slug, locale);
+  const key = `${locale}:${slug.toLowerCase()}`;
+  if (!postCache.has(key)) postCache.set(key, loadPost(slug, locale));
+  return postCache.get(key);
+}
+
+function loadPost(slug: string, locale: Locale): BlogPost | undefined {
   if (!SLUG.test(slug)) return undefined;
-  const filename = readdirSync(directory).find(
+  const filename = listFiles().find(
     (file) =>
       file.endsWith(".md") &&
       file.slice(0, -3).toLowerCase() === slug.toLowerCase()
@@ -100,6 +121,12 @@ export function getPostBySlug(
   const body = translation?.content ?? content;
   const inspected = inspectMarkdown(body);
   const originalCover = typeof data.cover === "string" ? data.cover : "";
+  const cover = blogImage(originalCover);
+  // 卡片轉場會放大封面，從 960px 起選圖；最大尺寸直接用原檔，避免再壓縮。
+  const coverSources = cover?.variants
+    .filter(({ width }) => width >= 960 && width < cover.width)
+    .map(({ src, width }) => `${src} ${width}w`);
+  if (cover) coverSources?.push(`${originalCover} ${cover.width}w`);
   return {
     slug: canonical,
     path:
@@ -122,9 +149,13 @@ export function getPostBySlug(
       (translation === undefined && typeof data.description === "string"
         ? data.description
         : inspected.description),
+    explicitDescription:
+      translation?.description !== undefined ||
+      (translation === undefined && typeof data.description === "string"),
     cover: blogImagePreview(originalCover),
-    coverWidth: blogImage(originalCover)?.width,
-    coverHeight: blogImage(originalCover)?.height,
+    coverSrcSet: coverSources?.join(", "),
+    coverWidth: cover?.width,
+    coverHeight: cover?.height,
     originalCover,
     pinned: data.pinned === true,
     unlisted: data.unlisted === true,
@@ -153,7 +184,7 @@ export function getAllPosts(
   includeUnlisted = false,
   locale: Locale = "zh"
 ): BlogPost[] {
-  return readdirSync(directory)
+  return listFiles()
     .filter((file) => file.endsWith(".md"))
     .flatMap((file) => {
       const post = getPostBySlug(file.slice(0, -3), locale);
@@ -172,10 +203,10 @@ export function getPostSummaries(locale: Locale = "zh"): PostSummary[] {
     ({
       content: _content,
       headings: _headings,
-      originalCover,
+      originalCover: _originalCover,
       deferredHighlight: _deferredHighlight,
       ...summary
-    }) => ({ ...summary, cover: blogImagePreview(originalCover, 480) })
+    }) => summary
   );
 }
 

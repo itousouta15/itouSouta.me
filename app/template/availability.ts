@@ -25,6 +25,9 @@ export const available = {
     features.reactions &&
     Boolean(process.env.KV_REST_API_URL && process.env.KV_REST_API_TOKEN),
   vtuberLive: features.vtuberLive,
+  visitorCounter:
+    features.visitorCounter &&
+    Boolean(process.env.KV_REST_API_URL && process.env.KV_REST_API_TOKEN),
   publicApi: features.publicApi,
 } as const;
 

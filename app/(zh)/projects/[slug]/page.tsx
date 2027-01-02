@@ -1,3 +1,4 @@
+import "../../../components/writing/writing.css";
 import { PROJECTS } from "../../../data/projects";
 import {
   ProjectDetailView,

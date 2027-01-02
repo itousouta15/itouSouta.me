@@ -1,17 +1,15 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import PageHead from "../components/PageHead";
 import LikeCategorySection from "../components/likes/LikeCategorySection";
 import LikeFilterGrid from "../components/likes/LikeFilterGrid";
 import MusicGrid from "../components/likes/MusicGrid";
 import MusicSection from "../components/likes/MusicSection";
-import VtuberLiveWarmup from "../components/likes/VtuberLiveWarmup";
 import { localizePath, type Locale } from "../lib/i18n";
 import { likeCategoriesFor } from "../lib/localizedData";
 import { getFallbackTracks, getMusicSnapshot } from "../lib/music";
 import { pageMetadata } from "../lib/seo";
-import { features, site } from "../template/config";
+import { site } from "../template/config";
 import { available } from "../template/availability";
 
 const TEXT = {
@@ -49,14 +47,24 @@ export async function LikesView({ locale }: { locale: Locale }) {
     ? await getMusicSnapshot({ limit: 12, timeRange: "long_term" })
     : { tracks: [] };
 
+  // Spotify 沒資料（沒設定憑證或 API 失敗）時，跟 /likes/music 一樣改用手動整理的
+  // 代表曲目，音樂這一區才不會整個消失
+  const fallback = music.tracks.length === 0;
+  const tracks = !available.spotify
+    ? []
+    : fallback
+      ? getFallbackTracks().slice(0, 12)
+      : music.tracks;
+
   return (
     <section style={{ paddingBottom: 8 }}>
-      {features.vtuberLive && <VtuberLiveWarmup />}
-      <PageHead title={TEXT[locale].title} locale={locale} />
+      <PageHead title={TEXT[locale].title} />
       {likeCategoriesFor(locale).map((cat, i) => (
         <LikeCategorySection cat={cat} key={cat.key} priorityImages={i === 0} />
       ))}
-      {music.tracks.length > 0 && <MusicSection {...music} />}
+      {tracks.length > 0 && (
+        <MusicSection tracks={tracks} fallback={fallback} />
+      )}
     </section>
   );
 }
@@ -89,10 +97,8 @@ export function LikeCategoryView({
 
   return (
     <section style={{ paddingBottom: 8 }}>
-      <PageHead title={cat.label} back="/likes" locale={locale} />
-      <Suspense fallback={null}>
-        <LikeFilterGrid items={cat.items} layout={cat.layout} />
-      </Suspense>
+      <PageHead title={cat.label} />
+      <LikeFilterGrid items={cat.items} layout={cat.layout} />
     </section>
   );
 }
@@ -114,7 +120,7 @@ export async function MusicView({ locale }: { locale: Locale }) {
 
   return (
     <section style={{ paddingBottom: 8 }}>
-      <PageHead title={TEXT[locale].musicTitle} back="/likes" locale={locale} />
+      <PageHead title={TEXT[locale].musicTitle} />
       <MusicGrid
         tracks={fallback ? getFallbackTracks() : music.tracks}
         fallback={fallback}

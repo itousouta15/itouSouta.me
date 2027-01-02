@@ -2,6 +2,8 @@
 
 [繁體中文](README.zh.md) · English
 
+**First website?** [Download v1.2.0](https://github.com/itousouta15/itouSouta.me/archive/refs/tags/v1.2.0.zip) → [Install, customize and publish](docs/integrations.md) → [Switches and services](docs/integrations.md#switch-reference). The demo needs no accounts, domain or API keys.
+
 This is the reusable template for [itousouta.me](https://itousouta.me), built with Next.js 14. It includes a homepage, about page, timeline, projects, likes, Markdown articles, links, and dark/light themes. The `template` branch has replaceable sample content; the original site's content lives on `main`.
 
 ## Sites built with this template
@@ -33,16 +35,18 @@ Visit <http://localhost:3000>. The sample site runs without API keys; optional i
 
 ## Optional integrations
 
-All are off by default. Enable the relevant flags in `app/template/config.ts`, add public GitHub/Discord IDs there if needed, and put secret credentials in an untracked `.env.local` locally or in your hosting provider's environment settings:
+External services are off by default. Only the local watercolor effect is on. Enable flags in `app/template/config.ts` and use [.env.example](.env.example) to set up `.env.local` or your host's environment settings:
 
-| Feature                                               | Settings                                                                                  |
-| ----------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| GitHub activity, contributions, project stars         | `features.github`, `githubUsername`; optional `GITHUB_TOKEN`                              |
-| Discord presence                                      | `features.discord`, `discordUserId`                                                       |
-| Spotify music                                         | `features.spotify`, `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET`, `SPOTIFY_REFRESH_TOKEN` |
-| Threads activity                                      | `features.threads`, `THREADS_ACCESS_TOKEN`                                                |
-| KV activity, guestbook, impressions, reactions        | Corresponding flags and `KV_REST_API_URL`, `KV_REST_API_TOKEN`                            |
-| VTuber live status, visitor counter, public API index | Corresponding flags                                                                       |
+| Feature                                        | Settings                                                                                  |
+| ---------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| GitHub activity, contributions, project stars  | `features.github`, `githubUsername`; optional `GITHUB_TOKEN`                              |
+| Discord presence                               | `features.discord`, `discordUserId`                                                       |
+| Spotify music                                  | `features.spotify`, `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET`, `SPOTIFY_REFRESH_TOKEN` |
+| Threads activity                               | `features.threads`, `THREADS_ACCESS_TOKEN`                                                |
+| KV activity, guestbook, impressions, reactions | Corresponding flags and `KV_REST_API_URL`, `KV_REST_API_TOKEN`                            |
+| Visitor counter                                | `visitorCounter`, `KV_REST_API_URL`, `KV_REST_API_TOKEN`; starts at zero                  |
+| VTuber live status, public API index           | `vtuberLive`, `publicApi`                                                                 |
+| Selection effect, Vercel Analytics             | `watercolorSelection`, `vercelAnalytics` (also enable Analytics in Vercel)                |
 
 Guestbook GitHub OAuth additionally requires `GITHUB_OAUTH_CLIENT_ID`, `GITHUB_OAUTH_CLIENT_SECRET`, `GUESTBOOK_GH_SECRET`; notification email requires `RESEND_API_KEY` and `RESEND_FROM`. Unconfigured features are hidden; their APIs return 404. Rebuild after changing feature flags or environment variables.
 

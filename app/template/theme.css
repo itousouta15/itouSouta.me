@@ -53,15 +53,3 @@
   --viewer-ink: var(--tx);
   --viewer-scrim: var(--modal-scrim);
 }
-
-.root {
-  min-height: 100vh;
-  color: var(--tx);
-  font-family: "LINE Seed TW", "Noto Sans TC", system-ui, sans-serif;
-  background:
-    radial-gradient(1100px 560px at 72% -12%, var(--bg-glow), transparent 60%),
-    var(--bg);
-  transition:
-    background 0.35s ease,
-    color 0.35s ease;
-}

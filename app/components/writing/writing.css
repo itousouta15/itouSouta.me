@@ -1,34 +1,39 @@
-.writing-feed {
-  display: flex;
-  justify-content: flex-end;
-  margin: 0 0 28px;
-  border-bottom: 1px solid var(--bd2);
-  padding-bottom: 14px;
-}
-.writing-feed-link {
-  color: var(--dim);
-  font-size: 12px;
-  text-decoration: none;
-}
 .writing-layout {
   display: grid;
   grid-template-columns: 220px minmax(0, 1fr);
   gap: 28px;
   align-items: start;
 }
+/* 捲軸顏色要能 transition 才做得出淡入，所以註冊成 <color> 型別的自訂屬性 */
+@property --filters-thumb {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
 .writing-filters {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: 22px;
+  /* 右側少留一點，把空間讓給下面預留的捲軸位置，左右看起來才一樣寬 */
+  padding: 22px 14px 22px 22px;
   background: var(--panel);
   position: sticky;
-  top: 100px;
+  top: var(--sticky-top);
   min-width: 0;
-  max-height: calc(100dvh / 1.15 - 124px);
+  max-height: calc(100dvh / var(--site-zoom) - 124px);
   overflow-y: auto;
+  /* 事先留好捲軸的位置：展開年份讓內容變長、捲軸出現時，內容寬度不會被擠窄，
+     捲軸也不會蓋到內容 */
+  scrollbar-gutter: stable;
   scrollbar-width: thin;
-  scrollbar-color: var(--bd2) transparent;
+  /* 捲軸平常透明，滑鼠移進側欄或聚焦在裡面時才淡入 */
+  --filters-thumb: transparent;
+  scrollbar-color: var(--filters-thumb) transparent;
+  transition: --filters-thumb 0.3s ease;
+}
+.writing-filters:hover,
+.writing-filters:focus-within {
+  --filters-thumb: var(--bd2);
 }
 .writing-filters label,
 .writing-filter-label {
@@ -63,44 +68,94 @@
   border-radius: 3px;
 }
 .writing-month-button > span:last-child {
-  font:
-    11px "JetBrains Mono",
-    monospace;
+  font: 11px var(--font-mono);
   opacity: 0.7;
 }
 .writing-month-button:hover {
   background: var(--inset);
 }
-.writing-timeline-all {
-  color: var(--dim);
-  padding: 4px 0 8px;
-  border: 0;
-  background: transparent;
-  cursor: pointer;
-  font: inherit;
-  font-size: 12px;
-}
-.writing-timeline-hint {
-  display: none;
-}
-.writing-timeline-all[aria-pressed="true"] {
-  color: var(--blue);
-}
 .writing-timeline-year + .writing-timeline-year {
-  margin-top: 18px;
+  margin-top: 2px;
 }
 .writing-timeline-year h3 {
-  margin: 4px 0 8px;
+  margin: 0;
+  font-size: inherit;
+}
+/* A year is a row; its months open beneath it. */
+.writing-year-button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--dim);
+  font: 700 14px var(--font-mono);
+  text-align: left;
+  cursor: pointer;
+}
+.writing-year-label {
+  flex: 1;
+}
+.writing-year-count {
+  font-size: 11px;
+  font-weight: 400;
+  opacity: 0.7;
+}
+.writing-year-chevron {
+  flex: none;
   color: var(--mute);
-  font:
-    12px "JetBrains Mono",
-    monospace;
+}
+.writing-timeline-year.is-open .writing-year-chevron {
+  transform: rotate(90deg);
+}
+.writing-year-button[aria-expanded="true"] {
+  color: var(--tx);
+}
+.writing-year-button[data-active] {
+  color: var(--blue);
+}
+.writing-year-button:hover,
+.writing-year-button:focus-visible {
+  background: var(--inset);
+}
+/* 0fr -> 1fr opens the panel without measuring its height. The clip box is
+   padded left (and pulled back with a negative margin) so the month dots,
+   which sit just outside the list's border, are not cut off. */
+.writing-year-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+}
+.writing-timeline-year.is-open .writing-year-panel {
+  grid-template-rows: 1fr;
+}
+.writing-year-clip {
+  min-height: 0;
+  overflow: hidden;
+  padding: 0 0 0 10px;
+  margin-left: -10px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .writing-year-panel {
+    transition: grid-template-rows 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .writing-year-chevron {
+    transition: transform 0.3s var(--spring);
+  }
+  .writing-year-button {
+    transition:
+      background 0.2s ease,
+      color 0.2s ease;
+  }
 }
 .writing-timeline-months {
   list-style: none;
   padding: 0 0 0 10px;
-  margin: 0 0 0 4px;
-  border-left: 1px solid var(--bd2);
+  margin: 2px 0 8px 14px;
+  border-left: 2px solid var(--bd2);
 }
 .writing-timeline-months > li {
   margin: 2px 0;
@@ -138,7 +193,7 @@
   font: inherit;
   font-size: 11px;
   padding: 5px 8px;
-  border: 1px solid var(--bd2);
+  border: 2px solid var(--bd2);
   background: var(--inset);
   color: var(--dim);
   cursor: pointer;
@@ -152,7 +207,7 @@
   padding: 8px;
   background: transparent;
   color: var(--blue);
-  border: 1px solid var(--bd2);
+  border: 2px solid var(--bd2);
   cursor: pointer;
   font: inherit;
   font-size: 12px;
@@ -182,21 +237,10 @@
   transition: box-shadow 0.2s ease;
 }
 .writing-post-card:hover {
-  box-shadow: 0 0 0 1px var(--bd2);
+  box-shadow: 0 0 0 2px var(--bd2);
 }
 .writing-post-card--plain {
   display: block;
-}
-.writing-post-cover-frame {
-  width: 100%;
-  aspect-ratio: 18 / 9;
-  overflow: hidden;
-}
-.writing-post-cover {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
 }
 .writing-post-card-body {
   flex: 1;
@@ -215,7 +259,7 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 12px;
-  font-family: "Shippori Mincho", "Noto Serif TC", serif;
+  font-family: var(--font-sans);
   font-weight: 700;
   font-size: 24px;
   line-height: 1.4;
@@ -250,14 +294,22 @@
   background: var(--inset);
   text-decoration: none;
 }
-.blog-article {
-  min-width: 0;
-}
 .blog-article-header {
   margin: 28px 0 36px;
 }
+.blog-article-tags {
+  margin-bottom: 6px;
+}
+.blog-article-tags > span,
+.blog-article-tags > a {
+  font-size: 13px;
+}
+.blog-article-tags > a:hover,
+.blog-article-tags > a:focus-visible {
+  color: var(--blue);
+}
 .blog-article-header h1 {
-  font-family: "Shippori Mincho", "Noto Serif TC", serif;
+  font-family: var(--font-sans);
   font-size: clamp(40px, 5vw, 50px);
   font-weight: 700;
   line-height: 1.4;
@@ -269,7 +321,27 @@
   font-size: 15px;
   line-height: 1.9;
   max-width: 75ch;
+  margin: 0 0 20px;
+}
+.blog-article-info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 22px;
+  list-style: none;
   margin: 0 0 28px;
+  padding: 0;
+  color: var(--dim);
+  font-size: 14px;
+}
+.blog-article-info > li {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.blog-article-info svg {
+  flex: none;
+  color: var(--mute);
 }
 .blog-article-cover {
   display: block;
@@ -287,115 +359,157 @@
 }
 .blog-article-layout {
   display: grid;
-  grid-template-columns: 210px minmax(0, 1fr);
-  gap: clamp(28px, 4vw, 60px);
+  grid-template-columns: minmax(0, 1fr) 220px;
+  gap: clamp(32px, 4vw, 64px);
   align-items: start;
 }
 .blog-article-sidebar {
   position: sticky;
-  top: 100px;
+  top: var(--sticky-top);
   min-width: 0;
-  max-height: calc(100dvh / 1.15 - 120px);
-  overflow-y: auto;
-  scrollbar-width: thin;
-  padding-right: 8px;
 }
-.blog-article-meta {
-  display: grid;
-  gap: 20px;
-  margin: 0;
-}
-.blog-article-meta dt {
-  color: var(--dim);
-  font-size: 14px;
-  margin-bottom: 7px;
-}
-.blog-article-meta dd {
-  margin: 0;
-  font-size: 16px;
-}
-.blog-article-sidebar .writing-card-tags > span,
-.blog-article-sidebar .writing-card-tags > a {
-  font-size: 14px;
-}
-.blog-pinned {
-  margin-left: 8px;
+.writing-pin-icon,
+.blog-article-info .writing-pin-icon {
+  flex: none;
+  align-self: center;
   color: var(--blue);
-  font-size: 13px;
 }
 .blog-translations {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 12px;
-  font-size: 14px;
-  margin-top: 24px;
+  gap: 10px;
 }
 .blog-translations > span {
-  width: 100%;
-  color: var(--dim);
-  font-size: 13px;
+  color: var(--mute);
 }
 .blog-translations a {
   color: var(--blue);
   text-decoration: none;
 }
-.blog-toc {
-  margin-top: 26px;
-  border-top: 1px solid var(--bd2);
-  padding-top: 18px;
-}
-.blog-toc--mobile {
-  display: none;
-}
-.blog-toc summary {
-  cursor: pointer;
-  color: var(--dim);
+
+/* ---- Contents: desktop column ---- */
+.blog-toc-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 14px;
+  color: var(--tx);
   font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
 }
-.blog-toc-position {
-  float: right;
-  font:
-    12px "JetBrains Mono",
-    monospace;
-  color: var(--mute);
-  padding-top: 3px;
-}
-.blog-toc nav {
+.blog-toc-list {
   position: relative;
-  max-height: clamp(120px, calc(100dvh / 1.15 - 420px), 440px);
+  flex: 1;
+  min-height: 0;
   overflow-y: auto;
   scrollbar-width: thin;
   scrollbar-color: var(--bd2) transparent;
-  padding-right: 4px;
 }
-.blog-toc ol {
+.blog-toc-list ol,
+.blog-bar-list ol,
+.blog-rail-list ol {
   list-style: none;
-  margin: 12px 0 0;
+  margin: 0;
   padding: 0;
 }
-.blog-toc li {
-  margin: 7px 0;
+/* 卡片底，後面接 emtech 的做法：淡色小圓點當項目符號，目前章節放大、拉長圓點 */
+.blog-toc {
+  display: flex;
+  flex-direction: column;
+  /* 整張卡片不超過螢幕：扣掉 sticky 頂部與底部留白，超出的目錄在內部捲動 */
+  max-height: calc(100dvh / var(--site-zoom) - var(--sticky-top) - 24px);
+  padding: 20px 18px 14px 20px;
+  border-radius: var(--r-lg);
+  background: var(--panel);
 }
-.blog-toc a {
+/* 圓點畫在連結自己身上、用 top: 50% 置中，才會永遠對齊文字
+   （不管字級、換行），不要用寫死的 px 去猜 */
+.blog-toc-list a::before,
+.project-tech-title::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 50%;
+  width: 5px;
+  height: 5px;
+  margin-top: -2.5px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--blue) 35%, transparent);
+  transition:
+    background-color 0.25s ease,
+    height 0.25s ease,
+    margin-top 0.25s ease;
+}
+.blog-toc-list a[aria-current="location"]::before,
+.project-detail-sidebar:is(:hover, :focus-within) .project-tech-title::before {
+  height: 14px;
+  margin-top: -7px;
+  background: var(--blue);
+}
+.blog-toc-list a,
+.project-tech-title {
+  position: relative;
   display: block;
-  color: var(--dim);
-  font-size: 15px;
-  line-height: 1.7;
+  padding: 5px 4px 5px 20px;
+  color: color-mix(in srgb, var(--blue) 55%, var(--dim));
+  font-size: 14px;
+  line-height: 1.6;
   text-decoration: none;
   overflow-wrap: anywhere;
-  padding: 4px 7px;
   transition:
     color 0.15s ease,
-    background 0.15s ease;
+    font-size 0.15s ease;
 }
-.blog-toc a[aria-current="location"] {
+.blog-toc-list li[data-depth="3"] a {
+  padding-left: 32px;
+  font-size: 13px;
+}
+.blog-toc-list li[data-depth="3"] a::before {
+  left: 14px;
+}
+.blog-toc-list li[data-depth="4"] a {
+  padding-left: 44px;
+  font-size: 13px;
+}
+.blog-toc-list li[data-depth="4"] a::before {
+  left: 26px;
+}
+.blog-toc-list a:hover,
+.blog-toc-list a:focus-visible {
+  color: var(--tx);
+}
+.blog-toc-list a[aria-current="location"],
+.project-detail-sidebar:is(:hover, :focus-within) .project-tech-title {
   color: var(--blue);
-  background: var(--inset);
+  font-size: 16px;
   font-weight: 700;
 }
-.blog-toc a:hover,
-.blog-toc a:focus-visible {
+.blog-article-title {
+  overflow: hidden;
+}
+
+/* ---- Contents: narrow screens (bar under the header + edge rail) ---- */
+.blog-bar,
+.blog-rail {
+  display: none;
+  /* Portalled to <body>, outside .root, so restate its text styles. */
+  color: var(--tx);
+  font-family: "LINE Seed TW", system-ui, sans-serif;
+}
+.blog-bar-list a,
+.blog-rail-list a {
+  display: flex;
+  gap: 12px;
+  color: var(--dim);
+  font-size: 14px;
+  line-height: 1.55;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.blog-bar-list a[aria-current="location"],
+.blog-rail-list a[aria-current="location"] {
   color: var(--blue);
+  background: var(--inset);
   font-weight: 700;
 }
 .blog-article-content {
@@ -427,25 +541,71 @@
   font-weight: 700;
 }
 .blog-prose h2 {
-  font-family: "Shippori Mincho", "Noto Serif TC", serif;
+  font-family: var(--font-sans);
   font-size: 40px;
-  border-bottom: 2px solid color-mix(in srgb, var(--blue) 55%, transparent);
-  padding-bottom: 10px;
+  line-height: 1.3;
+  margin-block: 1em 0.55em;
 }
 .blog-prose h2::before {
   content: "#";
   margin-right: 0.35em;
   color: var(--blue);
-  font-family: "JetBrains Mono", monospace;
+  font-family: var(--font-mono);
   font-size: 1.1em;
 }
 .blog-prose h3 {
   font-size: 28px;
-  border-bottom: 1px solid color-mix(in srgb, var(--blue) 55%, transparent);
-  padding-bottom: 6px;
+}
+/* 標題底線，仿舊部落格（Reimu）：一條淡淡的細線，左端壓著一顆帶光暈的圓角小藥丸，
+   滑鼠移到標題上時藥丸從 1em 長到 3em。藥丸垂直置中在細線上。 */
+.blog-prose h1,
+.blog-prose h2,
+.blog-prose h3 {
+  position: relative;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--bd2);
+}
+.blog-prose h2 {
+  padding-bottom: 8px;
+}
+.blog-prose h1::after,
+.blog-prose h2::after,
+.blog-prose h3::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -4px; /* 細線在 padding 邊外 1px，藥丸高 7px，所以中心對在線上 */
+  width: 1em;
+  height: 7px;
+  border-radius: 10px;
+  background: var(--blue);
+  box-shadow: 0 2px 12px color-mix(in srgb, var(--blue) 50%, transparent);
+  transition: width 0.3s ease;
+}
+.blog-prose h1:hover::after,
+.blog-prose h2:hover::after,
+.blog-prose h3:hover::after {
+  width: 3em;
+}
+/* 主標緊接子標時視為一組，只在整組下方畫分隔線。 */
+.blog-prose :is(h1:has(+ h2), h2:has(+ h3)) {
+  margin-bottom: 0;
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+.blog-prose :is(h1:has(+ h2), h2:has(+ h3))::after {
+  content: none;
+}
+.blog-prose h1 + h2,
+.blog-prose h2 + h3 {
+  margin-top: 0.4em;
 }
 .blog-prose h4 {
-  font-size: 19px;
+  /* 同時有 h1、h2、h3 時，h3 會被往下平移成 h4：要比內文明顯 */
+  font-size: 22px;
+  font-weight: 700;
+  padding-left: 12px;
+  border-left: 4px solid var(--blue);
 }
 .blog-prose h5,
 .blog-prose h6 {
@@ -480,6 +640,41 @@
 .blog-prose a:hover {
   color: var(--purple);
 }
+/* 特定連結前面的旋轉頭像裝飾：Markdown 寫 [文字](網址 "spin") */
+/* 連結的底線是 background 畫的、會鋪滿整個連結方塊。頭像若在方塊裡，底線就會
+   連頭像下面一起畫，所以改成：連結用 margin-left 讓出位置，頭像絕對定位在這個
+   空位上（在方塊外面），底線就只會在文字下面 */
+.blog-prose a.blog-link-spin {
+  position: relative;
+  margin-left: 1.8em;
+}
+.blog-prose a.blog-link-spin::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: -1.8em;
+  width: 1.4em;
+  height: 1.4em;
+  margin-top: -0.7em;
+  border-radius: 50%;
+  background: url("/assets/brand/avatar.webp") center / cover no-repeat;
+  /* 平常停住，hover 才轉；移開時暫停在當下角度，下次 hover 接著轉（同音樂卡片的 CD） */
+  animation: blog-link-spin 4s linear infinite paused;
+}
+.blog-prose a.blog-link-spin:hover::before,
+.blog-prose a.blog-link-spin:focus-visible::before {
+  animation-play-state: running;
+}
+@keyframes blog-link-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .blog-prose a.blog-link-spin::before {
+    animation: none;
+  }
+}
 .blog-prose blockquote {
   margin: 24px 0;
   padding: 14px 20px;
@@ -490,7 +685,7 @@
   margin-bottom: 0;
 }
 .blog-prose code {
-  font-family: "JetBrains Mono", monospace;
+  font-family: var(--font-mono);
   font-size: 0.85em;
 }
 .blog-prose :not(pre) > code {
@@ -504,41 +699,114 @@
   margin: 24px 0;
   min-width: 0;
 }
+.blog-prose > .blog-code-block {
+  margin: 24px 0;
+}
 .blog-code-block {
   position: relative;
   max-width: 100%;
+  border: 2px solid var(--bd);
+  background: var(--inset);
+}
+.blog-code-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 38px;
+  padding-left: 16px;
+  border-bottom: 2px solid var(--bd);
+  background: var(--panel);
+}
+.blog-code-lang {
+  color: var(--dim);
+  font: 12px var(--font-mono);
+  letter-spacing: 0.04em;
 }
 .blog-code-copy {
-  position: absolute;
-  right: 10px;
-  top: 8px;
-  z-index: 1;
-  border: 1px solid var(--bd2);
-  border-radius: 4px;
-  background: var(--panel);
+  align-self: stretch;
+  border: 0;
+  border-left: 2px solid var(--bd);
+  background: transparent;
   color: var(--dim);
-  padding: 5px 9px;
+  padding: 0 16px;
   cursor: pointer;
   font:
-    11px "LINE Seed TW",
-    "Noto Sans TC",
+    12px "LINE Seed TW",
+    sans-serif;
+  transition: color 0.15s ease;
+}
+.blog-code-copy:hover,
+.blog-code-copy:focus-visible {
+  color: var(--blue);
+}
+.blog-code-body {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  overflow: hidden;
+}
+/* Gutter shares the code's font metrics so every number lines up with its
+   row: code is 0.85em of the prose size with a 1.75 line-height. */
+.blog-code-lines {
+  flex: none;
+  padding: 16px 12px 16px 14px;
+  border-right: 2px solid var(--bd);
+  color: var(--mute);
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  line-height: 1.75;
+  text-align: right;
+  white-space: pre;
+  user-select: none;
+}
+.blog-code-block.is-collapsed .blog-code-body {
+  max-height: calc(var(--code-collapsed-lines) * 1.75 * 0.85em + 16px);
+}
+.blog-code-block[data-collapsible] .blog-code-body::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 72px;
+  background: linear-gradient(transparent, var(--inset));
+  pointer-events: none;
+  opacity: 0;
+}
+.blog-code-block.is-collapsed .blog-code-body::after {
+  opacity: 1;
+}
+.blog-code-expand {
+  display: block;
+  width: 100%;
+  padding: 10px;
+  border: 0;
+  border-top: 2px solid var(--bd);
+  background: var(--panel);
+  color: var(--blue);
+  cursor: pointer;
+  font:
+    13px "LINE Seed TW",
     sans-serif;
 }
-.blog-code-copy:hover {
-  color: var(--blue);
-  border-color: var(--blue);
+.blog-code-expand:hover,
+.blog-code-expand:focus-visible {
+  background: var(--inset);
 }
 .blog-prose pre {
+  flex: 1;
+  min-width: 0;
   overflow-x: auto;
   max-width: 100%;
-  padding: 42px 20px 20px;
+  padding: 16px 20px 16px 16px;
   margin: 0;
-  border: 1px solid var(--bd);
-  background: var(--inset);
+  border: 0;
+  background: transparent;
   line-height: 1.75;
   white-space: pre;
   overflow-wrap: normal;
   tab-size: 2;
+  scrollbar-width: thin;
+  scrollbar-color: var(--bd2) transparent;
 }
 .blog-prose pre > code {
   display: grid;
@@ -566,33 +834,11 @@
 .blog-prose--deferred-highlight .cpp-directive {
   color: #ffa657;
 }
-:root[data-theme="light"] .blog-prose--deferred-highlight .cpp-comment {
-  color: #6e7781;
-}
-:root[data-theme="light"] .blog-prose--deferred-highlight .cpp-string {
-  color: #0a3069;
-}
-:root[data-theme="light"] .blog-prose--deferred-highlight .cpp-number,
-:root[data-theme="light"] .blog-prose--deferred-highlight .cpp-type {
-  color: #0550ae;
-}
-:root[data-theme="light"] .blog-prose--deferred-highlight .cpp-keyword {
-  color: #cf222e;
-}
-:root[data-theme="light"] .blog-prose--deferred-highlight .cpp-function {
-  color: #8250df;
-}
-:root[data-theme="light"] .blog-prose--deferred-highlight .cpp-directive {
-  color: #953800;
-}
 .blog-prose [data-line] {
   padding: 0 2px;
 }
 .blog-prose code[data-theme] span {
   color: var(--shiki-dark);
-}
-:root[data-theme="light"] .blog-prose code[data-theme] span {
-  color: var(--shiki-light);
 }
 .blog-prose .katex {
   font-size: 1.08em;
@@ -607,25 +853,38 @@
   overflow-x: auto;
   max-width: 100%;
   margin: 24px 0;
+  -webkit-overflow-scrolling: touch;
+  /* No outline: the rounded corners (set with the other shapes below) clip the
+     header fill, and the table reads through that fill and faint row rules. */
 }
 .blog-prose table {
-  border-collapse: collapse;
+  border-collapse: separate;
+  border-spacing: 0;
+  width: max-content;
   min-width: 100%;
   font-size: 14px;
 }
 .blog-prose th,
 .blog-prose td {
-  padding: 10px 14px;
-  border: 1px solid var(--bd2);
+  padding: 12px 18px;
+  border: 0;
+  /* A quiet row rule: the faint --bd tone, no column lines. */
+  border-bottom: 2px solid var(--bd);
   text-align: left;
+}
+.blog-prose tbody tr:last-child > *,
+.blog-prose table > tr:last-child > * {
+  border-bottom: 0;
 }
 .blog-prose th {
   background: var(--panel);
-  font-weight: 500;
+  color: var(--tx);
+  font-weight: 700;
+  border-bottom-color: transparent;
 }
 .blog-prose hr {
   border: 0;
-  border-top: 1px solid var(--bd2);
+  border-top: 2px solid var(--bd2);
   margin: 32px 0;
 }
 .blog-prose .contains-task-list {
@@ -638,11 +897,47 @@
 }
 .blog-image {
   display: block;
-  margin: 22px 0;
+  margin: 22px auto;
+}
+.blog-image,
+.blog-linked-image:not(.blog-linked-avatar) {
+  max-width: min(80%, 520px);
+}
+@media (max-width: 760px) {
+  .blog-image,
+  .blog-linked-image:not(.blog-linked-avatar) {
+    max-width: 100%;
+  }
+}
+.blog-image-caption {
+  display: block;
+  margin-top: 6px;
+  color: var(--dim);
+  font-size: 13px;
+  line-height: 1.6;
+  text-align: center;
 }
 .blog-linked-image {
   display: block;
-  margin: 20px 0;
+  margin: 20px auto;
+}
+/* Markdown 裡相鄰、中間不空行的圖片會落在同一段，並排顯示；手機版改回直排 */
+.blog-prose p:has(.blog-image ~ .blog-image) {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.blog-prose p:has(.blog-image ~ .blog-image) > .blog-image {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: none;
+  margin: 22px 0;
+}
+@media (max-width: 760px) {
+  .blog-prose p:has(.blog-image ~ .blog-image) {
+    flex-direction: column;
+    gap: 0;
+  }
 }
 .blog-linked-image img {
   display: block;
@@ -689,7 +984,7 @@
   gap: 16px;
 }
 .blog-image-dialog::backdrop {
-  background: var(--viewer-scrim);
+  background: transparent;
 }
 .blog-image-dialog-head {
   display: flex;
@@ -702,25 +997,18 @@
   flex: none;
   width: 44px;
   height: 44px;
-  border: 1px solid #ffffff40;
+  border: 2px solid #ffffff40;
+  border-radius: 50%;
   color: #fff;
   background: #ffffff12;
   cursor: pointer;
-}
-:root[data-theme="light"] .blog-image-dialog-head button {
-  border-color: var(--bd2);
-  color: var(--tx);
-  background: var(--panel2);
-}
-:root[data-theme="light"] .blog-image-dialog-head button:hover {
-  border-color: var(--control-accent);
-  background: var(--inset);
 }
 .blog-image-dialog > img {
   flex: 1;
   min-height: 0;
   width: 100%;
   object-fit: contain;
+  pointer-events: none;
 }
 .blog-image-dialog > a {
   text-align: center;
@@ -731,7 +1019,7 @@
   display: flex;
   justify-content: space-between;
   gap: 24px;
-  border-top: 1px solid var(--bd2);
+  border-top: 2px solid var(--bd2);
   margin-top: 48px;
   padding-top: 24px;
 }
@@ -766,197 +1054,341 @@
   line-height: 1.7;
   font-size: 15px;
 }
-.guestbook-history-badge {
-  color: var(--dim);
-  font-size: 10px;
-  padding: 1px 5px;
-  border: 1px solid var(--bd2);
-}
-.guestbook-history-body {
-  font-size: 14px;
-  line-height: 1.8;
-  white-space: normal;
-  overflow-wrap: anywhere;
-}
-.guestbook-history-body > :first-child {
-  margin-top: 0;
-}
-.guestbook-history-body > :last-child {
-  margin-bottom: 0;
-}
-.guestbook-history-body a {
-  color: var(--blue);
-}
-.guestbook-history-body img {
-  max-width: 100%;
-  max-height: 260px;
-}
-.guestbook-history-body pre {
-  overflow-x: auto;
-  padding: 12px;
-  background: var(--inset);
-}
-.guestbook-readonly-note {
-  font-size: 12px;
-  color: var(--dim);
-}
 @media (max-width: 960px) {
   .writing-layout {
     grid-template-columns: 190px minmax(0, 1fr);
     gap: 20px;
   }
   .writing-filters {
-    padding: 16px;
+    padding: 16px 10px 16px 16px;
   }
   .writing-post-card-body {
     padding: 18px;
   }
   .blog-article-layout {
-    grid-template-columns: 180px minmax(0, 1fr);
-    gap: 24px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .blog-article-sidebar {
+    display: none;
+  }
+  /* Headings must clear the site header plus the article bar. */
+  .blog-prose h2,
+  .blog-prose h3,
+  .blog-prose h4,
+  .blog-prose h5,
+  .blog-prose h6 {
+    scroll-margin-top: 150px;
+  }
+
+  /* Floats under the capsule header, in the same rounded style; hidden, it
+     tucks fully up behind the header. */
+  .blog-bar {
+    display: block;
+    position: fixed;
+    left: 10px;
+    right: 10px;
+    z-index: 48;
+    overflow: hidden;
+    border-radius: var(--r-lg);
+    background: var(--panel2);
+    box-shadow: 0 10px 28px rgb(0 0 0 / 28%);
+    transform: translateY(calc(-100% - 80px));
+    visibility: hidden;
+  }
+  .blog-bar.is-visible {
+    transform: none;
+    visibility: visible;
+  }
+  .blog-bar.is-open {
+    box-shadow: 0 18px 32px var(--shadow);
+  }
+  .blog-bar-inner {
+    display: flex;
+    align-items: stretch;
+    min-height: 56px;
+  }
+  .blog-bar-back {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 16px;
+    border-right: 2px solid var(--bd2);
+    color: var(--blue);
+    font-size: 13px;
+    text-decoration: none;
+  }
+  .blog-bar-toggle {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 16px;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  .blog-bar-text {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+  }
+  .blog-bar-inner > .blog-bar-text {
+    padding: 8px 16px;
+  }
+  .blog-bar-text small,
+  .blog-bar-text strong {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .blog-bar-text small {
+    color: var(--mute);
+    font-size: 11px;
+  }
+  .blog-bar-text strong {
+    color: var(--tx);
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .blog-bar-chevron {
+    flex: none;
+    display: flex;
+    color: var(--blue);
+  }
+  .blog-bar.is-open .blog-bar-chevron {
+    transform: rotate(180deg);
+  }
+  /* 0fr → 1fr lets the list slide open without measuring its height. */
+  .blog-bar-panel {
+    display: grid;
+    grid-template-rows: 0fr;
+  }
+  .blog-bar.is-open .blog-bar-panel {
+    grid-template-rows: 1fr;
+  }
+  .blog-bar-list {
+    min-height: 0;
+    max-height: min(60dvh, 460px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    counter-reset: blog-toc;
+  }
+  .blog-bar.is-open .blog-bar-list {
+    border-top: 2px solid var(--bd2);
+  }
+  .blog-bar-list a {
+    padding: 12px 20px;
+    border-bottom: 2px solid var(--bd);
+  }
+  .blog-bar-list a::before {
+    flex: none;
+    min-width: 2.4ch;
+    padding-top: 2px;
+    color: var(--mute);
+    font: 12px var(--font-mono);
+    content: "·";
+    text-align: center;
+  }
+  .blog-bar-list li[data-depth="2"] {
+    counter-increment: blog-toc;
+  }
+  .blog-bar-list li[data-depth="2"] a::before {
+    content: counter(blog-toc, decimal-leading-zero);
+    text-align: left;
+  }
+  .blog-bar-list li[data-depth="3"] a,
+  .blog-bar-list li[data-depth="4"] a {
+    padding-left: 36px;
+    font-size: 13px;
+  }
+  .blog-bar-list a[aria-current="location"]::before {
+    color: var(--blue);
+  }
+
+  /* Edge rail, after emtech's mobile TOC: one tick per heading; opening it
+     shrinks the ticks to dots, stands the current one upright and slides
+     every label out next to its tick. */
+  .blog-rail {
+    display: block;
+    position: fixed;
+    right: 0;
+    top: 50%;
+    z-index: 47;
+    transform: translateY(-50%);
+    max-width: calc(100vw - 48px);
+    border: 2px solid var(--bd2);
+    border-right: 0;
+    border-radius: 10px 0 0 10px;
+    background: color-mix(in srgb, var(--panel) 88%, transparent);
+  }
+  .blog-rail.is-open {
+    background: var(--panel);
+    box-shadow: 0 12px 32px var(--shadow);
+  }
+  .blog-rail.is-muted {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .blog-rail-toggle {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    width: 100%;
+    border: 0;
+    border-radius: inherit;
+    background: transparent;
+    cursor: pointer;
+  }
+  .blog-rail-list {
+    max-height: min(70dvh, 460px);
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+    padding: 12px 8px 12px 9px;
+  }
+  .blog-rail.is-open .blog-rail-list {
+    padding: 10px 14px 10px 12px;
+  }
+  .blog-rail-list ol {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 7px;
+  }
+  .blog-rail.is-open .blog-rail-list ol {
+    align-items: stretch;
+    gap: 2px;
+  }
+  /* Closed, the hidden labels must not hold a line box open. */
+  .blog-rail-list a {
+    align-items: center;
+    gap: 0;
+    min-height: 4px;
+    padding: 0;
+    background: none;
+    line-height: 0;
+  }
+  .blog-rail.is-open .blog-rail-list a {
+    line-height: 1.55;
+  }
+  .blog-rail-list a[aria-current="location"] {
+    background: none;
+  }
+  .blog-rail.is-open .blog-rail-list a {
+    min-height: 34px;
+  }
+  .blog-rail-tick {
+    flex: none;
+    width: 10px;
+    height: 3px;
+    margin-right: 0;
+    border-radius: 2px;
+    background: var(--bd2);
+  }
+  .blog-rail-list li[data-depth="3"] .blog-rail-tick,
+  .blog-rail-list li[data-depth="4"] .blog-rail-tick {
+    width: 6px;
+  }
+  .blog-rail-list li.is-read .blog-rail-tick {
+    background: color-mix(in srgb, var(--blue) 45%, transparent);
+  }
+  .blog-rail-list li.is-active .blog-rail-tick {
+    width: 18px;
+    background: var(--blue);
+  }
+  .blog-rail.is-open .blog-rail-tick {
+    width: 4px;
+    height: 4px;
+    margin-right: 12px;
+    border-radius: 1px;
+  }
+  .blog-rail.is-open li.is-active .blog-rail-tick {
+    width: 4px;
+    height: 22px;
+  }
+  .blog-rail.is-open li[data-depth="3"] .blog-rail-tick,
+  .blog-rail.is-open li[data-depth="4"] .blog-rail-tick {
+    margin-left: 12px;
+  }
+  .blog-rail-label {
+    max-width: 0;
+    overflow: hidden;
+    opacity: 0;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .blog-rail.is-open .blog-rail-label {
+    max-width: min(260px, calc(100vw - 110px));
+    opacity: 1;
+  }
+  .blog-rail-list li[data-depth="3"] .blog-rail-label,
+  .blog-rail-list li[data-depth="4"] .blog-rail-label {
+    font-size: 13px;
   }
 }
 @media (max-width: 760px) {
-  .writing-layout,
-  .blog-article-layout {
+  .writing-layout {
     grid-template-columns: minmax(0, 1fr);
+    gap: var(--card-gap);
   }
   .writing-filters {
     position: static;
     max-height: none;
     overflow: visible;
+    /* 這裡不捲動、沒有捲軸位置，左右內距回到一樣 */
+    padding: 16px;
   }
-  .writing-timeline {
-    display: flex;
-    gap: 20px;
-    overflow-x: auto;
-    min-width: 0;
-    max-width: 100%;
-    padding-bottom: 4px;
-    scrollbar-width: thin;
-  }
-  .writing-timeline-hint {
-    display: inline;
-    float: right;
-    color: var(--mute);
-    font-size: 10px;
-  }
-  .writing-timeline-all {
-    flex: none;
-    align-self: center;
-    min-height: 44px;
-  }
-  .writing-timeline-year {
-    flex: none;
-  }
-  .writing-timeline-year + .writing-timeline-year {
-    margin-top: 0;
-  }
+  /* Years stay a vertical list; an opened year lays its months out as a
+     row of pills instead of the desktop's dotted rail. */
   .writing-timeline-months {
     display: flex;
+    flex-wrap: wrap;
     gap: 8px;
-    position: relative;
     border-left: 0;
-    margin-left: 0;
-    padding: 18px 0 4px;
-  }
-  .writing-timeline-months::before {
-    content: "";
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 8px;
-    height: 1px;
-    background: var(--bd2);
+    margin: 2px 0 8px 0;
+    padding: 4px 10px 4px;
   }
   .writing-timeline-months > li {
-    flex: 0 0 64px;
     margin: 0;
   }
   .writing-month-button {
+    width: auto;
     min-height: 44px;
-    padding: 8px 6px;
+    padding: 8px 16px;
+    gap: 10px;
+    border-radius: var(--r-pill);
+    background: var(--inset);
   }
   .writing-month-button::before {
-    left: calc(50% - 4px);
-    top: -14px;
+    display: none;
+  }
+  .writing-month-button[aria-pressed="true"] {
+    background: color-mix(in srgb, var(--blue) 22%, transparent);
+  }
+  .writing-year-button {
+    min-height: 48px;
   }
   .writing-post-list {
     grid-template-columns: minmax(0, 1fr);
+    gap: var(--card-gap);
   }
   .writing-post-card h2 {
     font-size: 25px;
-  }
-  .blog-article-sidebar {
-    position: static;
-    max-height: none;
-    overflow: visible;
-    padding: 20px;
-    background: var(--panel);
-  }
-  .blog-article-meta {
-    grid-template-columns: 1fr 1fr;
-    gap: 16px;
-  }
-  .blog-article-meta > div:last-child {
-    grid-column: 1/-1;
-  }
-  .blog-toc--desktop {
-    display: none;
-  }
-  .blog-toc--mobile {
-    display: block;
-    position: fixed;
-    right: 20px;
-    bottom: 20px;
-    z-index: 70;
-    width: 48px;
-    height: 48px;
-    margin: 0;
-    padding: 0;
-    border: 1px solid var(--bd2);
-    border-radius: 50%;
-    background: var(--inset);
-    color: var(--tx);
-    box-shadow: 0 14px 26px var(--shadow);
-  }
-  .blog-toc--mobile.is-raised {
-    bottom: 80px;
-  }
-  .blog-toc--mobile summary {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 100%;
-    height: 100%;
-    list-style: none;
-  }
-  .blog-toc--mobile summary::-webkit-details-marker {
-    display: none;
-  }
-  .blog-toc--mobile nav {
-    position: absolute;
-    right: 0;
-    bottom: calc(100% + 12px);
-    width: min(320px, calc(100vw - 40px));
-    max-height: min(50dvh, 380px);
-    padding: 8px 10px;
-    border: 1px solid var(--bd2);
-    background: var(--panel);
-    box-shadow: 0 12px 32px var(--shadow);
-    overscroll-behavior: contain;
-  }
-  .blog-toc--mobile ol {
-    margin: 0;
-  }
-  .blog-toc--mobile a {
-    font-size: 16px;
   }
   .blog-prose {
     font-size: 17px;
   }
   .blog-prose h2 {
-    font-size: 36px;
+    font-size: 32px;
     font-weight: 700;
   }
   .blog-prose h3 {
@@ -964,7 +1396,14 @@
     font-weight: 700;
   }
   .blog-prose pre {
-    padding-inline: 14px;
+    padding-right: 14px;
+  }
+  .blog-code-lines {
+    padding-inline: 10px 8px;
+  }
+  .blog-article-info {
+    gap: 6px 16px;
+    font-size: 13px;
   }
   .blog-article-cover {
     aspect-ratio: auto;
@@ -978,7 +1417,11 @@
   .writing-post-card {
     transition: none;
   }
-  .blog-toc a {
+  .blog-toc-list a,
+  .blog-toc-list a::before,
+  .project-tech-title,
+  .project-tech-title::before,
+  .blog-code-copy {
     transition: none;
   }
   .blog-adjacent > a,
@@ -997,38 +1440,109 @@
     transform: scale(1);
   }
 }
-@keyframes blog-toc-open {
-  from {
-    opacity: 0;
-    transform: translateY(10px) scale(0.98);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-@keyframes blog-toc-active {
-  from {
-    background: transparent;
-    opacity: 0.6;
-    transform: translateY(4px);
-  }
-  to {
-    background: var(--inset);
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
 @media (prefers-reduced-motion: no-preference) {
-  .blog-toc--mobile {
-    transition: bottom 0.25s ease;
+  .blog-bar {
+    transition:
+      transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+      visibility 0s 0.3s,
+      box-shadow 0.25s ease;
   }
-  .blog-toc--mobile[open] nav {
-    transform-origin: bottom right;
-    animation: blog-toc-open 0.25s ease-out both;
+  .blog-bar.is-visible {
+    transition:
+      transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.25s ease;
   }
-  .blog-toc a[aria-current="location"] {
-    animation: blog-toc-active 0.25s ease-out both;
+  .blog-bar-panel {
+    transition: grid-template-rows 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .blog-bar-chevron {
+    transition: transform 0.25s ease;
+  }
+  /* emtech's TOC rail easing: cubic-bezier(0.4, 0, 0.2, 1). */
+  .blog-rail {
+    transition:
+      opacity 0.2s ease,
+      background 0.3s ease,
+      box-shadow 0.3s ease;
+  }
+  .blog-rail-list {
+    transition: padding 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .blog-rail-list a {
+    transition:
+      min-height 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+      line-height 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .blog-rail-list ol {
+    transition: gap 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .blog-rail-tick {
+    transition:
+      width 0.25s cubic-bezier(0.4, 0, 0.2, 1),
+      height 0.25s cubic-bezier(0.4, 0, 0.2, 1),
+      margin 0.25s cubic-bezier(0.4, 0, 0.2, 1),
+      border-radius 0.25s cubic-bezier(0.4, 0, 0.2, 1),
+      background 0.25s ease;
+  }
+  .blog-rail-label {
+    transition:
+      max-width 0.35s cubic-bezier(0.4, 0, 0.2, 1),
+      opacity 0.25s cubic-bezier(0.4, 0, 0.2, 1) 0.05s,
+      color 0.3s ease;
+  }
+  /* Labels roll out top to bottom when opening. */
+  .blog-rail.is-open .blog-rail-label {
+    transition-delay: 0s, calc(0.05s + min(var(--i), 12) * 0.02s), 0s;
+  }
+  .blog-rail-list li {
+    --i: 0;
+  }
+
+  /* Desktop contents: the current entry grows, as in emtech's sidebar. */
+  .blog-toc-list a,
+  .project-tech-title {
+    transition:
+      color 0.3s ease,
+      border-color 0.3s ease,
+      font-size 0.3s ease;
+  }
+
+  /* Code blocks open by height instead of jumping. */
+  .blog-code-block[data-collapsible] .blog-code-body {
+    max-height: calc(var(--code-lines) * 1.75 * 0.85em + 64px);
+    transition: max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .blog-code-block[data-collapsible].is-collapsed .blog-code-body {
+    max-height: calc(var(--code-collapsed-lines) * 1.75 * 0.85em + 16px);
+  }
+  .blog-code-block .blog-code-body::after {
+    transition: opacity 0.3s ease;
+  }
+
+  /* Article entrance, after emtech's post header: the title swings up from
+     its bottom-left corner inside a clipping box (spinIn), the details drop
+     in from above (slideInTop), and the cover sharpens from a blurred zoom. */
+  .blog-article-title h1 {
+    transform-origin: bottom left;
+    animation: blog-spin-in 0.5s cubic-bezier(1, 0, 0, 1) 0.1s both;
+  }
+  .blog-article-tags,
+  .blog-article-header > p,
+  .blog-article-info {
+    animation: blog-drop-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .blog-article-tags {
+    animation-delay: 0s;
+  }
+  .blog-article-header > p {
+    animation-delay: 0.35s;
+  }
+  .blog-article-info {
+    animation-delay: 0.45s;
+  }
+  .blog-article-cover-frame
+    .blog-article-cover[data-enhanced="true"][data-ready="true"] {
+    animation: blog-cover-reveal 0.6s ease-in-out both;
   }
   .blog-preview-image[data-enhanced="true"][data-ready="false"] {
     opacity: 0;
@@ -1040,6 +1554,48 @@
     transition: transform 0.45s ease;
   }
 }
+/* On a full page load the splash screen covers the article; hold the entrance
+   until it has slid away, like the site header. Without scripting the class is
+   never added, so only pause when scripts run. */
+@media (scripting: enabled) {
+  body:not(.site-revealed) .blog-article-title h1,
+  body:not(.site-revealed) .blog-article-tags,
+  body:not(.site-revealed) .blog-article-header > p,
+  body:not(.site-revealed) .blog-article-info {
+    animation-play-state: paused;
+  }
+}
+@keyframes blog-spin-in {
+  from {
+    opacity: 0;
+    transform: rotate(90deg);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(0deg);
+  }
+}
+@keyframes blog-drop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes blog-cover-reveal {
+  from {
+    opacity: 0;
+    filter: blur(10px);
+    transform: scale(1.2);
+  }
+  to {
+    filter: blur(0);
+    transform: scale(1);
+  }
+}
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .writing-post-card:hover .writing-post-cover {
     transform: scale(1.025);
@@ -1049,7 +1605,7 @@
 .blog-untranslated {
   margin: 16px 0 0;
   padding: 12px 16px;
-  border: 1px solid var(--bd2);
+  border: 2px solid var(--bd2);
   background: var(--inset);
   color: var(--dim);
   font-size: 13px;
@@ -1057,4 +1613,199 @@
 }
 .blog-untranslated a {
   color: var(--blue);
+}
+
+/* ===========================================================================
+   Shape and motion for the writing pages (see the matching section at the end
+   of globals.css for the tokens and the reasoning).
+   =========================================================================== */
+.writing-filters,
+.writing-post-card {
+  border-radius: var(--r-xl);
+}
+.writing-post-card {
+  position: relative;
+}
+.writing-month-button {
+  border-radius: var(--r-sm);
+}
+.writing-card-tags > span,
+.writing-card-tags > a,
+.writing-tag-list button,
+.writing-clear {
+  border-radius: var(--r-pill);
+}
+.writing-card-tags > span,
+.writing-card-tags > a {
+  padding-inline: 9px;
+}
+/* Buttons carry no outline (see globals.css); the outline-only ones get a
+   fill, and the code-block copy button loses its divider. */
+.writing-tag-list button,
+.writing-clear,
+.blog-image-dialog-head button {
+  border: 0;
+}
+.writing-clear {
+  background: color-mix(in srgb, var(--tx) 8%, transparent);
+}
+.writing-tag-list button[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--blue) 22%, transparent);
+}
+.blog-code-copy {
+  border-left: 0;
+}
+.blog-bar-back {
+  border-right: 0;
+}
+/* No outlines around shapes either (see globals.css). */
+.blog-code-block,
+.blog-untranslated,
+.blog-rail {
+  border: 0;
+}
+.blog-bar {
+  border-bottom: 0;
+}
+/* Room for the arrow notch in the card's bottom-right corner. */
+.writing-post-card .writing-card-tags {
+  padding-right: 44px;
+}
+
+/* The date line stands up into the cover as a tab, the way emtech's hero
+   title bites into its artwork. It is flush with the card's left edge, has a
+   rounded top-right corner, and where its right edge meets the cover's bottom
+   edge the card flares out in an inverted (concave) corner. The tab rises
+   --tab-rise above the card body, whose top edge is the cover's bottom edge,
+   so the flare is a --tab-join square whose bottom sits exactly on that edge.
+   Both radii fit inside the rise: the flare must not climb past the tab's
+   rounded corner. */
+.writing-post-cover-frame + .writing-post-card-body .writing-post-meta {
+  --tab-rise: 40px;
+  --tab-join: 18px;
+  --tab-pad-x: 24px; /* the body's own side padding */
+  --tab-pad-top: 22px; /* ...and its top padding */
+  position: relative;
+  width: fit-content;
+  max-width: calc(100% - 32px);
+  /* The body has 22px of top padding; pull the tab up past it and out of the
+     body by the rise. The bottom margin keeps the title where it was. */
+  margin: calc(-1 * (var(--tab-pad-top) + var(--tab-rise))) 0 12px
+    calc(-1 * var(--tab-pad-x));
+  padding: 14px 22px 12px var(--tab-pad-x);
+  background: var(--panel);
+  border-top-right-radius: var(--r-lg);
+}
+.writing-post-cover-frame + .writing-post-card-body .writing-post-meta::after {
+  content: "";
+  position: absolute;
+  left: 100%;
+  top: calc(var(--tab-rise) - var(--tab-join));
+  width: var(--tab-join);
+  height: var(--tab-join);
+  background: radial-gradient(
+    circle at 100% 0,
+    transparent calc(var(--tab-join) - 0.5px),
+    var(--panel) var(--tab-join)
+  );
+  pointer-events: none;
+}
+@media (max-width: 960px) {
+  .writing-post-cover-frame + .writing-post-card-body .writing-post-meta {
+    --tab-pad-x: 18px;
+    --tab-pad-top: 18px; /* .writing-post-card-body is 18px all round here */
+    --tab-rise: 36px;
+    --tab-join: 16px;
+  }
+}
+.blog-article-cover-frame,
+.blog-code-block {
+  border-radius: var(--r-lg);
+  overflow: hidden;
+}
+.blog-prose blockquote,
+.blog-table-scroll,
+.blog-image-open,
+.blog-linked-image:not(.blog-linked-avatar) img,
+.blog-untranslated {
+  border-radius: var(--r-md);
+}
+.blog-prose :not(pre) > code {
+  border-radius: var(--r-xs);
+}
+@media (max-width: 960px) {
+  .blog-rail {
+    border-radius: var(--r-md) 0 0 var(--r-md);
+  }
+}
+@supports (corner-shape: squircle) {
+  .writing-filters,
+  .writing-post-card,
+  .blog-article-cover-frame,
+  .blog-code-block {
+    corner-shape: squircle;
+  }
+}
+
+/* Links draw their underline from the left on hover and retract to the right
+   on leave (emtech's post links); a faint rule keeps them recognisable. */
+.blog-prose :not(h2, h3, h4, h5, h6) > a:not(.blog-linked-image) {
+  text-decoration: none;
+  background:
+    linear-gradient(currentColor, currentColor) 100% 100% / 0 1px no-repeat,
+    linear-gradient(
+        color-mix(in srgb, currentColor 35%, transparent),
+        color-mix(in srgb, currentColor 35%, transparent)
+      )
+      0 100% / 100% 1px no-repeat;
+  padding-bottom: 2px;
+}
+.blog-prose :not(h2, h3, h4, h5, h6) > a:not(.blog-linked-image):hover {
+  background-position:
+    0 100%,
+    0 100%;
+  background-size:
+    100% 1px,
+    100% 1px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .blog-prose :not(h2, h3, h4, h5, h6) > a:not(.blog-linked-image) {
+    transition:
+      background-size 0.3s ease,
+      color 0.3s ease;
+  }
+  .writing-post-card {
+    transition:
+      border-radius 0.5s var(--spring),
+      scale 0.2s ease;
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  /* No outline ring: it would trace the full rectangle around the notch. */
+  .writing-post-card:hover {
+    border-radius: var(--r-xl) var(--r-sm) var(--r-xl) var(--r-sm);
+    box-shadow: none;
+  }
+  .writing-post-card:active {
+    scale: 0.98;
+  }
+  .writing-post-card h2 {
+    transition: color 0.3s ease;
+  }
+  .writing-post-card:hover h2 {
+    color: var(--blue);
+  }
+  .writing-card-tags > a,
+  .writing-tag-list button {
+    transition:
+      background 0.3s ease,
+      color 0.3s ease,
+      border-color 0.3s ease;
+  }
+  .writing-card-tags > a:hover,
+  .writing-tag-list button:not([aria-pressed="true"]):hover {
+    background: var(--blue);
+    border-color: var(--blue);
+    color: var(--bg);
+  }
 }

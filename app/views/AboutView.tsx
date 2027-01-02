@@ -4,7 +4,7 @@ import { likeCategoriesFor } from "../lib/localizedData";
 import Link from "next/link";
 import PageHead from "../components/PageHead";
 import { MUSIC_ARTISTS } from "../data";
-import { likeThumb, cardBgThumb, artistAvatarThumb } from "../lib/imageThumb";
+import { cardBgThumb, avatarThumb } from "../lib/imageThumb";
 import { getTopTracks } from "../lib/spotify";
 import { pageMetadata } from "../lib/seo";
 import { site } from "../template/config";
@@ -73,7 +73,7 @@ export async function AboutView({ locale }: { locale: Locale }) {
     .slice(0, 6);
   return (
     <section style={{ paddingBottom: 8 }}>
-      <PageHead title={t.title} locale={locale} />
+      <PageHead title={t.title} />
       <div className="about-grid">
         <div className="about-main">
           <div className="about-lead">{t.lead}</div>
@@ -131,7 +131,7 @@ export async function AboutView({ locale }: { locale: Locale }) {
                 key={item.title}
                 className="mini-interest-stack-img"
                 style={{ "--i": i } as React.CSSProperties}
-                src={likeThumb(item.cover!)}
+                src={item.cover!}
                 alt={item.title}
                 loading="lazy"
                 decoding="async"
@@ -176,7 +176,7 @@ export async function AboutView({ locale }: { locale: Locale }) {
                       key={a.name}
                       className="mini-music-avatar"
                       style={{ "--i": i } as React.CSSProperties}
-                      src={artistAvatarThumb(a.avatar!)}
+                      src={avatarThumb(a.avatar!)}
                       alt={a.name}
                       loading="lazy"
                       decoding="async"

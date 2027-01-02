@@ -42,12 +42,23 @@ export default function SmoothScroll() {
   useEffect(() => {
     const desktop = window.matchMedia("(min-width: 761px)");
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const apply = () => setEnabled(desktop.matches && !reducedMotion.matches);
+    // 遮罩期間捲動仍上鎖，等解鎖再讓 Lenis 量測頁面尺寸。
+    const observer = new MutationObserver(() => apply());
+    const apply = () => {
+      if (!document.body.classList.contains("site-revealed")) return;
+      observer.disconnect();
+      setEnabled(desktop.matches && !reducedMotion.matches);
+    };
 
+    observer.observe(document.body, {
+      attributes: true,
+      attributeFilter: ["class"],
+    });
     apply();
     desktop.addEventListener("change", apply);
     reducedMotion.addEventListener("change", apply);
     return () => {
+      observer.disconnect();
       desktop.removeEventListener("change", apply);
       reducedMotion.removeEventListener("change", apply);
     };

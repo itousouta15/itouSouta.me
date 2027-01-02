@@ -9,6 +9,7 @@ import { sortLikesByRating } from "../../lib/sortLikes";
 import { localizePath } from "../../lib/i18n";
 import { useLocale } from "../../lib/useLocale";
 import LikeCard from "./LikeCard";
+import LikeBookModal from "./LikeBookModal";
 import LikeModalShell from "./LikeModalShell";
 import { features } from "../../template/config";
 
@@ -28,14 +29,16 @@ export default function LikeCategorySection({
   const sentinelRef = useRef<HTMLDivElement>(null);
   useHorizontalWheelScroll(trackRef);
   const [visibleCount, setVisibleCount] = useState(INITIAL_COUNT);
-  const [selectedLike, setSelectedLike] = useState<Like | null>(null);
+  const [selected, setSelected] = useState<{
+    like: Like;
+    origin: HTMLElement | null;
+  } | null>(null);
 
   useEffect(() => {
     setVisibleCount(INITIAL_COUNT);
   }, [cat.key]);
 
-  // circle 版（目前只有 vtuber）才需要開台偵測；hub 頁一進來就先熱這個 API 的快取，
-  // 這裡直接複用同一份 60s 快取，不會額外多打
+  // 只有圓形頻道卡片需要開台偵測。
   const liveMap = useVtuberLiveStatus(
     features.vtuberLive && cat.layout === "circle"
   );
@@ -102,14 +105,15 @@ export default function LikeCategorySection({
     <div className="like-category">
       <div className="like-cat-head">
         <div className="like-cat-head-text">
-          <span className="like-cat-en">{cat.en}</span>
           <h2 className="like-cat-title">{cat.label}</h2>
         </div>
         <Link
-          className="like-expand-btn"
+          className="btn-ghost like-expand-btn"
           href={localizePath(`/likes/${cat.key}`, locale)}
+          style={{ textDecoration: "none" }}
         >
-          {locale === "en" ? "See more →" : "查看更多 →"}
+          {locale === "en" ? "See more" : "查看更多"}{" "}
+          <span className="btn-arrow inset">→</span>
         </Link>
       </div>
       <div className="likes-track" ref={trackRef} data-lenis-prevent-wheel>
@@ -120,7 +124,18 @@ export default function LikeCategorySection({
             layout={cat.layout}
             priority={priorityImages && i < 2}
             key={`${cat.key}-${l.href ?? l.title}`}
-            onClick={useModal ? () => setSelectedLike(l) : undefined}
+            onClick={
+              useModal
+                ? (e) =>
+                    setSelected({
+                      like: l,
+                      origin:
+                        e.currentTarget.querySelector<HTMLElement>(
+                          "[data-like-book]"
+                        ),
+                    })
+                : undefined
+            }
             live={l.href ? liveMap[l.href] : undefined}
           />
         ))}
@@ -128,12 +143,20 @@ export default function LikeCategorySection({
           <div ref={sentinelRef} className="likes-track-sentinel" aria-hidden />
         )}
       </div>
-      {useModal && selectedLike && (
-        <LikeModalShell
-          like={selectedLike}
-          onClose={() => setSelectedLike(null)}
-        />
-      )}
+      {useModal &&
+        selected &&
+        (cat.layout === "book" ? (
+          <LikeBookModal
+            like={selected.like}
+            origin={selected.origin}
+            onClose={() => setSelected(null)}
+          />
+        ) : (
+          <LikeModalShell
+            like={selected.like}
+            onClose={() => setSelected(null)}
+          />
+        ))}
     </div>
   );
 }

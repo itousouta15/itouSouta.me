@@ -2,6 +2,8 @@
 
 [English](README.md) · 繁體中文
 
+**第一次架站？** [下載 v1.2.0 ZIP](https://github.com/itousouta15/itouSouta.me/archive/refs/tags/v1.2.0.zip) → [從安裝到上線，跟著做](docs/integrations.zh.md) → [功能開關與服務串接](docs/integrations.zh.md#開關總表)。範例不需要帳號、網域或 API 金鑰。
+
 這是 [itousouta.me](https://itousouta.me) 的網站模板，使用 Next.js 14 製作。包含首頁、關於、經歷、作品、收藏、Markdown 文章、友鏈和深淺色主題。`template` 分支放的是可替換的示例資料；原站內容則保留在 `main` 分支。
 
 ## 使用這份模板的網站
@@ -31,7 +33,7 @@ npm run dev
 
 ## 可選功能
 
-功能預設全部關閉。在 [`app/template/config.ts`](app/template/config.ts) 的 `features` 將需要的功能設為 `true`，並視功能填入公開識別碼（GitHub 使用者名稱／Discord 使用者 ID）。**Token 與私密金鑰只填在不納入版本控制的 `.env.local` 或部署平台的環境變數，不要放在設定檔。**
+外部服務預設全部關閉，只有本機水彩反白預設開啟。在 [`app/template/config.ts`](app/template/config.ts) 的 `features` 將需要的功能設為 `true`。金鑰請參照 [環境變數範本](.env.example) 填入 `.env.local` 或部署平台。
 
 | 功能                            | 開關                                                    | 必要設定                                                              |
 | ------------------------------- | ------------------------------------------------------- | --------------------------------------------------------------------- |
@@ -41,7 +43,8 @@ npm run dev
 | Threads 動態                    | `threads`                                               | `THREADS_ACCESS_TOKEN`                                                |
 | KV 動態、留言板、訪客留印、按讚 | `liveThoughts`、`guestbook`、`impressions`、`reactions` | `KV_REST_API_URL`、`KV_REST_API_TOKEN`                                |
 | VTuber 開台                     | `vtuberLive`                                            | 在 `app/data/likes.ts` 設定頻道連結                                   |
-| 網站訪客計數                    | `visitorCounter`                                        | 無；使用外部計數服務                                                  |
+| 網站訪客計數                    | `visitorCounter`                                        | `KV_REST_API_URL`、`KV_REST_API_TOKEN`，起始值預設 0                  |
+| 水彩反白、Vercel 流量分析       | `watercolorSelection`、`vercelAnalytics`                | 反白不需設定；分析須在 Vercel 啟用                                    |
 | 公開端點目錄                    | `publicApi`                                             | 無                                                                    |
 
 OAuth 登入留言板另需 `GITHUB_OAUTH_CLIENT_ID`、`GITHUB_OAUTH_CLIENT_SECRET`、`GUESTBOOK_GH_SECRET`；郵件通知另需 `RESEND_API_KEY` 與 `RESEND_FROM`。缺少必要憑證的功能不會顯示，對應 API 會回傳 404。更改設定或憑證後請重新建置並部署。

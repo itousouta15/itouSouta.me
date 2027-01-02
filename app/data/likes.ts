@@ -14,13 +14,14 @@ export interface LikeCategory {
   key: string;
   label: string;
   en: string;
-  layout?: "circle";
+  layout?: "circle" | "book";
   items: Like[];
 }
 
 export const LIKE_CATEGORIES: LikeCategory[] = [
   {
     key: "novel",
+    layout: "book",
     label: "閱讀",
     en: "READING",
     items: [

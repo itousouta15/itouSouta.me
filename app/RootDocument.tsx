@@ -1,9 +1,12 @@
-import Script from "next/script";
+import { preload } from "react-dom";
 import { Analytics } from "@vercel/analytics/react";
+import { LINE_SEED_PRELOAD } from "./line-seed.generated";
+import "./line-seed.generated.css";
 import "./globals.css";
 import "./template/theme.css";
-import "katex/dist/katex.min.css";
-import "./components/writing/writing.css";
+// 文章專用的 writing.css 與 KaTeX 只在文章頁載入（見 WritingViews.tsx）
+import "./components/writing/writing-shared.css";
+import "./components/chrome/interactive-effects.css";
 import ThemeProvider from "./components/ThemeProvider";
 import Header from "./components/chrome/Header";
 import Footer from "./components/chrome/Footer";
@@ -13,9 +16,11 @@ import SiteLoader from "./components/chrome/SiteLoader";
 import CommandPalette from "./components/command-palette/CommandPalette";
 import GravityModeLoader from "./components/easter-eggs/GravityModeLoader";
 import SmoothScroll from "./components/chrome/SmoothScroll";
+import SquirclePolyfill from "./components/chrome/SquirclePolyfill";
 import { NowPlayingProvider } from "./components/status/LanyardCards";
 import NowPlayingBar from "./components/status/NowPlayingBar";
 import NoiseOverlay from "./components/chrome/NoiseOverlay";
+import WatercolorSelection from "./components/chrome/WatercolorSelection";
 import ServiceWorkerRegistration from "./components/chrome/ServiceWorkerRegistration";
 import GuestbookSection from "./components/guestbook/GuestbookSection";
 import ChapterNavigation from "./components/chrome/ChapterNavigation";
@@ -40,6 +45,9 @@ export default function RootDocument({
   children: React.ReactNode;
 }) {
   const description = locale === "en" ? SITE_DESCRIPTION_EN : SITE_DESCRIPTION;
+  // LINE Seed 第 0 片每頁都會用到：不等 CSS 解析、排版算出用字才開始抓
+  for (const href of LINE_SEED_PRELOAD)
+    preload(href, { as: "font", type: "font/woff2", crossOrigin: "anonymous" });
   return (
     <html lang={HTML_LANG[locale]} suppressHydrationWarning>
       <head>
@@ -53,6 +61,7 @@ export default function RootDocument({
 }catch(e){}})();`,
           }}
         />
+
         {/* Reveal the splash once the document is parsed. The loader only
             covers FOUC and the theme is already applied above, so there is no
             reason to wait for React hydration: the slide runs in parallel with
@@ -89,48 +98,6 @@ export default function RootDocument({
           title={`${SITE_TITLE} articles (English)`}
           href="/en/writing/feed.xml"
         />
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link
-          rel="preconnect"
-          href="https://fonts.gstatic.com"
-          crossOrigin="anonymous"
-        />
-        {/* These stylesheets are large (Google Fonts CJK weights + a homepage-only
-            webfont service) and were render-blocking ~3.8s of first paint.
-            They're fetched eagerly but applied via JS once the browser is idle
-            so initial paint isn't gated on them; existing font-stacks already
-            fall back to system fonts. ChenYuLuoYan 已自架子集（見 globals.css
-            的 @font-face），不再走 emfont。 */}
-        <link
-          rel="preload"
-          as="style"
-          href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+TC:wght@300;400;500;700;900&family=Noto+Serif+TC:wght@400;700&family=Shippori+Mincho:wght@500;600;700&display=swap"
-        />
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `(function(){
-  var hrefs=["https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+TC:wght@300;400;500;700;900&family=Noto+Serif+TC:wght@400;700&family=Shippori+Mincho:wght@500;600;700&display=swap"];
-  var homeFont="https://font.emtech.cc/css/LXGWHeartSerif";
-  if(location.pathname==="/"||location.pathname==="/en"){
-    var connect=document.createElement('link');connect.rel='preconnect';connect.href='https://font.emtech.cc';document.head.appendChild(connect);
-    var preload=document.createElement('link');preload.rel='preload';preload.as='style';preload.href=homeFont;preload.setAttribute('data-home-quote-font','');document.head.appendChild(preload);
-    hrefs.push(homeFont);
-  }
-  function apply(){hrefs.forEach(function(href){var l=document.createElement('link');l.rel='stylesheet';l.href=href;if(href===homeFont)l.setAttribute('data-home-quote-font','');document.head.appendChild(l);});}
-  if('requestIdleCallback' in window) requestIdleCallback(apply); else setTimeout(apply,0);
-})();`,
-          }}
-        />
-        <noscript>
-          <link
-            rel="stylesheet"
-            href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+TC:wght@300;400;500;700;900&family=Noto+Serif+TC:wght@400;700&family=Shippori+Mincho:wght@500;600;700&display=swap"
-          />
-          <link
-            rel="stylesheet"
-            href="https://font.emtech.cc/css/LXGWHeartSerif"
-          />
-        </noscript>
       </head>
       <body>
         {/* Describe the site and its author using one configurable identity. */}
@@ -175,25 +142,24 @@ export default function RootDocument({
               {available.guestbook && <GuestbookSection />}
               <ChapterNavigation />
             </main>
-            <Footer />
+            <Footer showVisitors={available.visitorCounter} />
             <DeferredMount name="backToTop" />
             <CommandPalette />
             <GravityModeLoader />
             <SmoothScroll />
+            <SquirclePolyfill />
             <NoiseOverlay />
             <DeferredMount name="konami" />
             <DeferredMount name="confetti" />
+            <DeferredMount name="scrollReveal" />
             {(available.spotify || available.discord) && <NowPlayingBar />}
             <ServiceWorkerRegistration />
           </NowPlayingProvider>
         </ThemeProvider>
-        {features.visitorCounter && (
-          <Script
-            src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"
-            strategy="lazyOnload"
-          />
+        {features.watercolorSelection && <WatercolorSelection />}
+        {features.vercelAnalytics && process.env.VERCEL === "1" && (
+          <Analytics />
         )}
-        <Analytics />
       </body>
     </html>
   );

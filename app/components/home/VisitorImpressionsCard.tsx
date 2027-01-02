@@ -26,7 +26,6 @@ const TEXT = {
     lengthError: (max: number) => `印象需 1～${max} 字`,
     sendError: "留印失敗，請稍後再試",
     success: (tag: string) => `已留下「${tag}」，謝謝你來過！`,
-    title: "留下些什麼吧！",
     cloudLabel: "大家留下的印象",
     loading: "印記載入中…",
     reload: "重新載入",
@@ -45,7 +44,6 @@ const TEXT = {
     lengthError: (max: number) => `An impression must be 1–${max} characters`,
     sendError: "Couldn't leave your impression. Please try again later.",
     success: (tag: string) => `Left “${tag}”. Thanks for stopping by!`,
-    title: "Leave something behind!",
     cloudLabel: "Impressions left by visitors",
     loading: "Loading impressions…",
     reload: "Reload",
@@ -154,22 +152,23 @@ export default function VisitorImpressionsCard() {
 
   useEffect(() => {
     const el = cloudRef.current;
-    if (!el) return;
+    if (!el || !cloud.length) return;
     if (!cloudSeed.current)
       cloudSeed.current = Math.floor(Math.random() * 4294967295) + 1;
     const canvas = document.createElement("canvas");
     const context = canvas.getContext("2d");
     if (!context) return;
-    let stopped = false;
     let frame = 0;
+    let width = 0;
+    let height = 0;
     const draw = () => {
-      if (stopped || !el.clientWidth || !el.clientHeight) return;
+      if (!width || !height) return;
       const font = getComputedStyle(el).fontFamily;
       setLayout(
         layoutImpressionCloud(
           cloud,
-          el.clientWidth,
-          el.clientHeight,
+          width,
+          height,
           cloudSeed.current,
           (text, size) => {
             context.font = `700 ${size}px ${font}`;
@@ -186,15 +185,15 @@ export default function VisitorImpressionsCard() {
         draw();
       });
     };
-    const observer = new ResizeObserver(schedule);
-    observer.observe(el);
-    draw();
-    document.fonts.addEventListener("loadingdone", schedule);
-    void document.fonts.ready.then(() => {
-      if (!stopped) schedule();
+    // ResizeObserver 首次回報就有排版後的尺寸，避免 hydration 時強制同步排版。
+    const observer = new ResizeObserver(([entry]) => {
+      width = entry.contentRect.width;
+      height = entry.contentRect.height;
+      schedule();
     });
+    observer.observe(el);
+    document.fonts.addEventListener("loadingdone", schedule);
     return () => {
-      stopped = true;
       observer.disconnect();
       document.fonts.removeEventListener("loadingdone", schedule);
       cancelAnimationFrame(frame);
@@ -275,14 +274,13 @@ export default function VisitorImpressionsCard() {
       className="card impressions-card"
       aria-labelledby="impressions-title"
     >
-      <div className="impressions-heading">
-        <h2 id="impressions-title">{t.title}</h2>
-      </div>
+      <h2 className="sr-only" id="impressions-title">
+        {t.cloudLabel}
+      </h2>
 
       <div
         ref={cloudRef}
         className="impressions-cloud"
-        aria-label={t.cloudLabel}
         aria-busy={status === "loading"}
       >
         {status === "loading" ? (

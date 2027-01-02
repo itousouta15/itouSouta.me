@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useLocale } from "../../lib/useLocale";
 import ThoughtReaction from "./ThoughtReaction";
 import type { MergedThoughtItem } from "../../lib/mergedThoughts";
 import type { Thought } from "../../data";
@@ -18,6 +19,7 @@ export default function ThoughtsList({
   reactionCounts: Record<string, number> | null;
   fallback: Thought[];
 }) {
+  const locale = useLocale();
   const useRemote = items.length > 0;
   const fallbackList = [...fallback].reverse();
   const total = useRemote ? items.length : fallbackList.length;
@@ -43,7 +45,9 @@ export default function ThoughtsList({
                     </a>
                   )}
                   {item.kind === "discord" && (
-                    <span className="thought-tag">Discord</span>
+                    <span className="thought-tag">
+                      {locale === "en" ? "Update" : "動態"}
+                    </span>
                   )}
                   {item.kind === "github" && (
                     <a
@@ -89,7 +93,7 @@ export default function ThoughtsList({
           className="thoughts-more"
           onClick={() => setVisible((v) => Math.min(v + PAGE_SIZE, total))}
         >
-          顯示更多
+          {locale === "en" ? "Show more" : "顯示更多"}
         </button>
       )}
     </>

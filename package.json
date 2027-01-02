@@ -1,6 +1,6 @@
 {
   "name": "personal-site-template",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "private": true,
   "license": "Apache-2.0",
   "description": "Configurable personal-site template (Next.js App Router)",
@@ -11,6 +11,7 @@
     "typecheck": "tsc --noEmit",
     "test:features": "node --test tests/site-features.test.cjs",
     "test:blog": "node --test tests/blog.test.cjs",
+    "images:thumbs": "node scripts/project-thumbs.mjs",
     "lint": "next lint",
     "format": "prettier . --write",
     "format:check": "prettier . --check",
